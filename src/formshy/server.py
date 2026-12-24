@@ -541,10 +541,19 @@ def _trimmed(answers: dict[str, str]) -> dict[str, str]:
 def fill_form(
     path: Annotated[str, Field(description="Full path of the PDF")],
     answers: Answers,
+    sign_on_page: Annotated[
+        int | None,
+        Field(
+            ge=1,
+            description="If the form has to be signed and no box is for that: the page "
+            "with the place to sign. The person then clicks where it goes.",
+        ),
+    ] = None,
 ) -> str:
     """Write a filled copy next to the form and open it. The original stays as it is.
 
-    With {signature} in a box, a page opens where the person checks and signs it.
+    With {signature} in a box, or with sign_on_page, it opens on a page where the
+    person checks and signs it.
     """
     answers = _trimmed(answers)
     here = [key for key, answer in answers.items() if answer == "{signature}"]
@@ -579,7 +588,8 @@ def fill_form(
             state="Filled in",
         ),
     )
-    if not here:
+    signing = bool(here or sign_on_page)
+    if not signing:
         page.open_it(str(out))
     quiet = bulk.unspoken(blank, answers)
     problems = {key: why for key, why in problems.items() if key not in quiet}
@@ -587,7 +597,7 @@ def fill_form(
     filled = len(ready) - len(quiet) - len(empty) - len(problems)
     lines = [
         f"Saved as {out.name}, next to the original"
-        + (", and opened it." if not here else "."),
+        + ("." if signing else ", and opened it."),
         f"Filled {filled} boxes.",
     ]
     if quiet:
@@ -598,8 +608,8 @@ def fill_form(
         lines.append(f"Left empty, as the person prefers: {', '.join(empty)}.")
     lines += [f"Problem with {key}: {why}." for key, why in problems.items()]
     lines.append(
-        _sign(out, here, item=item)
-        if here
+        _sign(out, here, sign_on_page or 1, item)
+        if signing
         else "Ask the person to check it. If the form has to be signed, offer to call "
         "sign_form with that copy."
     )

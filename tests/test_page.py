@@ -132,6 +132,18 @@ async def test_nothing_is_signed_by_accident(
     assert not list(w9.parent.glob("*signed*"))
 
 
+async def test_one_window_when_no_box_is_for_the_signature(
+    w9: Path, person: Person
+) -> None:
+    details.save(JANE)
+    answers = {"p1-1": "{first_name}"}
+    await call("fill_form", path=str(w9), answers=answers, sign_on_page=1)
+    assert len(person.opened) == 1
+    assert person.go().view() == "sign"
+    person.sign({"page": 1, "x": 100, "y": 500, "width": 120})
+    assert [item.state for item in work.every()] == ["Signed"]
+
+
 async def test_what_they_checked_is_what_gets_signed(w9: Path, person: Person) -> None:
     await call("sign_form", path=str(w9))
     person.go()
