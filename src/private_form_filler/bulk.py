@@ -24,8 +24,17 @@ class Done:
     made: list[Path] = field(default_factory=list)
     left: int = 0
     empty: Counter[str] = field(default_factory=Counter)  # Column to rows.
-    # Box and reason to rows. Never about ticks, as that would say who is what.
+    # Box and reason to rows. Leaves out the unspoken ones.
     problems: Counter[tuple[str, str]] = field(default_factory=Counter)
+
+
+def unspoken(blank: Blank, answers: dict[str, str]) -> set[str]:
+    """Ticks and choices that go by a detail. How they went would give it away."""
+    return {
+        key
+        for key, answer in answers.items()
+        if blank.boxes[key].kind != "text" and names_in(answer)
+    }
 
 
 def _listed(folder: Path) -> list[tuple[str, ...]]:
@@ -101,6 +110,7 @@ def run(
     before = {line[0] for line in lines}
     rows = [row for row in sheet.rows if str(row.number) not in before]
     used = list(dict.fromkeys(n for x in answers.values() for n in names_in(x)))
+    quiet = unspoken(blank, answers)
     done, until = Done(folder), time.monotonic() + seconds
     digits = max(3, len(str(sheet.rows[-1].number)))
     try:
@@ -116,7 +126,7 @@ def run(
 
             empty = [n for n in used if not row.values[n] and n not in row.unreadable]
             done.empty.update(empty)
-            done.problems.update(problems.items())
+            done.problems.update((k, v) for k, v in problems.items() if k not in quiet)
             check = _to_check(row, sheet.titles, used, answers)
             for key, why in problems.items():
                 box = blank.boxes[key]
@@ -135,6 +145,6 @@ def run(
         _save_list(folder, lines)
     for name in used:
         if unread := sum(name in row.unreadable for row in rows[: len(done.made)]):
-            done.problems[(sheet.titles[name], "unreadable in the sheet")] = unread
+            done.problems[(name, "unreadable in the sheet")] = unread
     done.left = len(rows) - len(done.made)
     return done

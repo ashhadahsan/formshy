@@ -4,6 +4,7 @@ The AI writes answers like "{first_name} {last_name}". The real values go in her
 on this computer, and only names ever travel back.
 """
 
+import hashlib
 import json
 import os
 import re
@@ -82,12 +83,34 @@ def load() -> dict[str, str]:
 
 
 def save(details: dict[str, str]) -> None:
+    _write("details.json", details)
+
+
+def _mark(titles: list[str]) -> str:
+    return hashlib.sha256(json.dumps(titles).encode()).hexdigest()
+
+
+def _marks() -> list[str]:
+    path = folder() / "column-names.json"
+    return list(json.loads(path.read_bytes())) if path.exists() else []
+
+
+def approved(titles: list[str]) -> bool:
+    """Whether the person has said that this first row holds column names."""
+    return _mark(titles) in _marks()
+
+
+def approve(titles: list[str]) -> None:
+    _write("column-names.json", [*_marks(), _mark(titles)])
+
+
+def _write(name: str, what: object) -> None:
     """Private from the first byte, and never half written."""
-    path = folder() / "details.json"
+    path = folder() / name
     new = path.with_suffix(".new")
     new.unlink(missing_ok=True)
     with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
-        json.dump(details, file, indent=2)
+        json.dump(what, file, indent=2)
     new.replace(path)
 
 

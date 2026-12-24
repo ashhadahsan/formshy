@@ -20,7 +20,7 @@ from socketserver import TCPServer
 from string import Template
 from urllib.parse import parse_qs
 
-from .details import GROUPS, NAME, OPTIONS, is_date, load, save
+from .details import GROUPS, NAME, OPTIONS, approve, is_date, load, save
 
 LIFETIME = 30 * 60
 REOPEN_AFTER = 60
@@ -60,8 +60,8 @@ def _inputs(names: list[str], saved: dict[str, str]) -> str:
     )
 
 
-def _render(nonce: str, needed: list[str], done: bool) -> str:
-    saved = load()
+def _render(nonce: str, needed: list[str], titles: list[str], done: bool) -> str:
+    saved = {} if titles else load()
     known = [name for names in GROUPS.values() for name in names]
     other = [name for name in saved if name not in known and name not in needed]
     groups = {**GROUPS, "Other": other}
@@ -73,7 +73,8 @@ def _render(nonce: str, needed: list[str], done: bool) -> str:
     )
     return PAGE.substitute(
         nonce=nonce,
-        view="done" if done else "form",
+        view="done" if done else "check" if titles else "form",
+        titles="".join(f"<li>{html.escape(title)}</li>" for title in titles),
         title="This form needs a few details" if needed else "Your details",
         needed=_inputs(needed, saved),
         sections=sections,
@@ -105,7 +106,7 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _send(self, done: bool = False) -> None:
         nonce = secrets.token_urlsafe(16)
-        body = _render(nonce, self.server.needed, done).encode()
+        body = _render(nonce, self.server.needed, self.server.titles, done).encode()
         self.send_response(200)
         for name, value in {
             "Content-Type": "text/html; charset=utf-8",
@@ -144,8 +145,19 @@ class _Handler(BaseHTTPRequestHandler):
         body = self.rfile.read(int(size)).decode("utf-8", "replace")
         if not self._allowed():
             return
+        fields = parse_qs(body, keep_blank_values=True)
+        if self.server.titles:
+            if fields.get("column_names") == ["yes"]:
+                approve(self.server.titles)
+        else:
+            self._keep(fields)
+        self._send(done=True)
+        self.server.saved.set()
+        threading.Thread(target=self.server.shutdown).start()
+
+    def _keep(self, fields: dict[str, list[str]]) -> None:
         details = load()
-        for name, values in parse_qs(body, keep_blank_values=True).items():
+        for name, values in fields.items():
             value = " ".join(values[0].split())
             # Blank counts as an answer only for what this form asked about.
             if NAME.fullmatch(name) and (
@@ -153,15 +165,12 @@ class _Handler(BaseHTTPRequestHandler):
             ):
                 details[name] = value
         save(details)
-        self._send(done=True)
-        self.server.saved.set()
-        threading.Thread(target=self.server.shutdown).start()
 
 
 class _Page(ThreadingHTTPServer):
-    def __init__(self, needed: list[str]) -> None:
+    def __init__(self, needed: list[str], titles: list[str]) -> None:
         super().__init__(("127.0.0.1", 0), _Handler)
-        self.needed = needed
+        self.needed, self.titles = needed, titles
         self.saved = threading.Event()
         self.shown = 0.0
         self.host = f"127.0.0.1:{self.server_address[1]}"
@@ -220,17 +229,21 @@ def open_it(what: str) -> None:
             pipe.write(what if is_page else "")
 
 
-def show(needed: list[str]) -> _Page:
-    """The open page, or a new one. Doesn't open a second tab for the same page."""
+def show(needed: list[str], titles: list[str] | None = None) -> _Page:
+    """The open page, or a new one. Doesn't open a second tab for the same page.
+
+    With titles, it asks whether those are column names instead of asking for details.
+    """
+    asked = (needed, titles or [])
     global _page
     with _lock:
         # A page that has just been saved is closing, so it can't be handed out again.
-        if _page and (_page.needed != needed or _page.saved.is_set()):
+        if _page and ((_page.needed, _page.titles) != asked or _page.saved.is_set()):
             if _page.thread.is_alive():
                 _page.shutdown()
             _page.thread.join()
         if not (_page and _page.thread.is_alive()):
-            _page = _Page(needed)
+            _page = _Page(*asked)
             _page.thread.start()
         if time.monotonic() - _page.shown > REOPEN_AFTER:
             _page.shown = time.monotonic()

@@ -21,6 +21,7 @@ from .details import (
     OPTIONS,
     PART,
     TICK_IF,
+    approved,
     dated,
     fill_in,
     load,
@@ -156,7 +157,8 @@ HOW = (
     "{date_of_birth:YYYY} for a box that takes one part. Split numbers: {tax_id:1-3} "
     "is the first three characters. Tick boxes: yes, or a condition like {sex=Female} "
     "on every box of the group. Only the right one gets ticked, and you won't be told "
-    "which. Choices: the exact option. Leave out boxes that stay empty."
+    "which. Choices: the exact option, or a detail that may match one. Leave out boxes "
+    "that stay empty."
 )
 
 
@@ -174,6 +176,27 @@ def _blank(path: str, answers: dict[str, str]) -> Blank:
         k for k, answer in answers.items() if kinds[k] != "text" and PART.search(answer)
     ):
         raise ToolError(f"Parts like {{tax_id:1-3}} only go in text boxes: {sliced}")
+    # Two boxes that are one field: whether both answers fit would tell if they match.
+    fields: dict[str, set[str]] = {}
+    for key, answer in answers.items():
+        if kinds[key] in ("text", "choice"):
+            fields.setdefault(blank.boxes[key].name, set()).add(answer)
+    if double := [name for name, given in fields.items() if len(given) > 1]:
+        same = sorted(k for k in answers if blank.boxes[k].name in double)
+        raise ToolError(
+            f"These boxes are linked, so they always show the same: {', '.join(same)}. "
+            "Give an answer for only one of each."
+        )
+    if told := sorted(
+        key
+        for key, answer in answers.items()
+        if kinds[key] in ("tick", "radio")
+        and names_in(answer)
+        and not TICK_IF.search(answer)
+    ):
+        raise ToolError(
+            f"Tick boxes take yes, or a condition like {{sex=Female}}: {told}"
+        )
     # Anywhere else, whether it gives an error would tell the AI the answer.
     if wrong := sorted(
         key
@@ -224,15 +247,18 @@ def fill_form(
     out = free(form.parent, f"{form.stem} - filled", ".pdf")
     problems = write(blank, {key: value for key, value in ready.items() if value}, out)
     page.open_it(str(out))
-    ticks = sorted(key for key, answer in answers.items() if TICK_IF.search(answer))
-    empty = sorted(k for k, value in ready.items() if not value and k not in ticks)
-    filled = len(ready) - len(ticks) - len(empty) - len(problems)
+    quiet = bulk.unspoken(blank, answers)
+    problems = {key: why for key, why in problems.items() if key not in quiet}
+    empty = sorted(k for k, value in ready.items() if not value and k not in quiet)
+    filled = len(ready) - len(quiet) - len(empty) - len(problems)
     lines = [
         f"Saved as {out.name}, next to the original, and opened it.",
         f"Filled {filled} boxes.",
     ]
-    if ticks:
-        lines.append(f"Ticked by saved details, where they match: {ticks}.")
+    if quiet:
+        lines.append(
+            f"Ticked or chosen by saved details, if they match: {sorted(quiet)}."
+        )
     if empty:
         lines.append(f"Left empty, as the person prefers: {', '.join(empty)}.")
     lines += [f"Problem with {key}: {why}." for key, why in problems.items()]
@@ -245,10 +271,27 @@ def _rows(count: int) -> str:
 
 
 def _sheet(path: str, number: int, day_first: bool | None) -> Sheet:
+    """The sheet, once the person has said that its first row holds column names."""
     try:
-        return read(_path(path), number, day_first)
+        found = read(_path(path), number, day_first)
     except SheetError as error:
         raise ToolError(str(error)) from error
+    titles = list(found.titles.values())
+    if approved(titles):
+        return found
+    answered = page.show([], titles).saved.wait(WAIT)
+    if approved(titles):
+        return found
+    if answered:
+        raise ToolError(
+            "The person says the first row isn't column names. Ask them to add a first "
+            "row with names such as 'Last name', save the file and tell you."
+        )
+    raise ToolError(
+        "A page is open in their browser. It asks if the first row holds column names, "
+        "because you'll see that row. Ask them to answer it and tell you when they're "
+        "done, then call this again."
+    )
 
 
 @mcp.tool(
@@ -379,7 +422,7 @@ def fill_forms(
         "The folder and the first copy are open on their screen. Ask the person to "
         "check the first copy box by box, because a mistake there is in all of them. "
         f'Then "{bulk.LIST}" in the folder, which says per row what was empty or needs '
-        "a look, also where no tick matched. You can't see that one. If ticks are "
+        "a look, also where no tick or choice matched. You can't see it. If ticks are "
         "missing, ask which words the sheet uses. Each person signs their own copy."
     )
     return "\n".join(lines)

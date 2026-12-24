@@ -1,7 +1,7 @@
 """Read an Excel sheet with one person per row.
 
-Only the column names go to the AI. A first row that looks like a person instead of
-column names is refused for that reason.
+Only the column names go to the AI. So a first row that looks like a person is refused
+here, and the person is asked about any other before the AI sees it.
 """
 
 import re
@@ -64,13 +64,21 @@ def _cells(path: Path, number: int) -> tuple[Any, int]:
     return seen[number - 1], len(seen)
 
 
+def _same(cell: Any) -> str:
+    return " ".join(str(cell.value).split()).casefold()
+
+
 def _names(first: dict[int, Any], people: list[dict[int, Any]]) -> dict[int, str]:
     """The column names, or an error if this row looks like a person."""
     found = {}
     for column, cell in first.items():
         text = " ".join(str(cell.value).split())
-        below = {str(row[column].value).strip() for row in people if column in row}
-        if not isinstance(cell.value, str) or hide(text) != text or text in below:
+        below = {_same(row[column]) for row in people if column in row}
+        if (
+            not isinstance(cell.value, str)
+            or hide(text) != text
+            or _same(cell) in below
+        ):
             raise SheetError(
                 f"Cell {cell.coordinate} should be a column name, but looks like a "
                 "person's data. The first row must hold the column names, such as "
@@ -163,6 +171,9 @@ def read(path: Path, number: int = 1, day_first: bool | None = None) -> Sheet:
     people = {n: row for n, row in rows.items() if top is not None and n > top}
     if top is None or not people:
         raise SheetError("I found no rows below the column names on this sheet.")
+
+    if top in source.row_dimensions and source.row_dimensions[top].hidden:
+        raise SheetError("The first row is hidden. Ask the person to unhide it.")
 
     named = _names(rows[top], list(people.values()))
     titles: dict[str, str] = {}

@@ -24,7 +24,7 @@ claude "Fill in /path/to/form.pdf for everyone in /path/to/people.xlsx" --strict
 
 You get a folder next to the form with one PDF per row, and `0 Check list.xlsx`, which says per person what was empty or needs a look. Try it with the made-up `examples/20 people.xlsx`.
 
-- **The first row must hold the column names**, such as "Last name". The assistant sees that row and no other. If it looks like a person, the tool refuses, but it can't always tell.
+- **The first row must hold the column names**, such as "Last name". The assistant sees that row and no other, so a page first shows you those words and asks if they are column names. It asks once per set of names.
 - Rows that are hidden or filtered out are skipped.
 - Put first and last names in separate columns if the form asks for them separately.
 - Dates typed as text can be read two ways (3/2). It works that out from the whole column, and asks if it can't.

@@ -40,7 +40,9 @@
     background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer;
   }
   .hint { margin-top: .5rem; font-size: .875rem; }
-  .view-done .form, .view-form .done { display: none; }
+  button.no { margin-top: .75rem; background: transparent; color: var(--accent); border: 1px solid var(--line); }
+  ul { margin: 1rem 0 0; padding: 1rem 1rem 1rem 2.25rem; border: 1px solid var(--line); border-radius: .5rem; overflow-wrap: anywhere; }
+  .view-done section:not(.done), .view-form section:not(.form), .view-check section:not(.check) { display: none; }
   @media (max-width: 30rem) { main { padding: 1.5rem 1.25rem; } }
 </style>
 </head>
@@ -56,6 +58,16 @@
       <h2>$rest</h2>
       $sections
       <button>Save</button>
+    </form>
+  </section>
+  <section class="check">
+    <h1>Are these column names?</h1>
+    <p>This is the first row of your Excel sheet. Your assistant will see these words, but
+      nobody's details from the rows below.</p>
+    <ul>$titles</ul>
+    <form method="post">
+      <button name="column_names" value="yes">Yes, these are column names</button>
+      <button class="no" name="column_names" value="no">No, this is a person's data</button>
     </form>
   </section>
   <section class="done">

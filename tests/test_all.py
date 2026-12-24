@@ -482,3 +482,44 @@ def test_a_huge_label_doesnt_hang_it() -> None:
     started = time.monotonic()
     flat.hide("a" * 1_000_000)
     assert time.monotonic() - started < 1
+
+
+def _with_choice(path: Path, *options: str) -> None:
+    """Turns the second box into a list to choose from, linked to nothing."""
+    writer = PdfWriter(clone_from=path)
+    widget: Any = writer.pages[0]["/Annots"][1].get_object()  # type: ignore[index]
+    widget[NameObject("/FT")] = NameObject("/Ch")
+    widget[NameObject("/Ff")] = NumberObject(1 << 17)
+    widget[NameObject("/Opt")] = ArrayObject(map(TextStringObject, options))
+    writer.write(path)
+
+
+async def test_a_choice_that_doesnt_match_isnt_told(w9: Path) -> None:
+    details.save({"country": "Wales"})
+    answers = []
+    for option in ("Wales", "France"):
+        _with_choice(w9, option, "Other")
+        assert boxes(w9)[1].kind == "choice"
+        answers.append(
+            await call("fill_form", path=str(w9), answers={"p1-2": "{country}"})
+        )
+    said = [answer.replace(" - filled 2.pdf", " - filled.pdf") for answer in answers]
+    assert said[0] == said[1]
+
+
+async def test_linked_boxes_and_ticks_cant_be_used_to_guess(w9: Path) -> None:
+    details.save(JANE)
+    writer = PdfWriter(clone_from=w9)
+    found: Any = writer.pages[0]["/Annots"]
+    for number in (0, 1):
+        box = found[number].get_object()
+        box.pop("/Parent", None)
+        box[NameObject("/T")] = TextStringObject("same")
+        box[NameObject("/FT")] = NameObject("/Tx")
+    writer.write(w9)
+    for answers, why in (
+        ({"p1-1": "{tax_id:1-1}", "p1-2": "1"}, "linked"),
+        ({"p1-3": "{first_name}"}, "Tick boxes take yes"),
+    ):
+        with pytest.raises(ToolError, match=why):
+            await call("fill_form", path=str(w9), answers=answers)
