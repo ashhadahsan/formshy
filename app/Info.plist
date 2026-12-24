@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+  <key>NSDesktopFolderUsageDescription</key>
+  <string>Formshy doesn't need this folder. The setup of your Terminal looks in it when Formshy asks where Codex or Claude is, so you can say no.</string>
+  <key>NSDocumentsFolderUsageDescription</key>
+  <string>Formshy doesn't need this folder. The setup of your Terminal looks in it when Formshy asks where Codex or Claude is, so you can say no.</string>
+  <key>NSDownloadsFolderUsageDescription</key>
+  <string>Formshy doesn't need this folder. The setup of your Terminal looks in it when Formshy asks where Codex or Claude is, so you can say no.</string>
   <key>NSAppTransportSecurity</key>
   <dict>
     <key>NSAllowsLocalNetworking</key>

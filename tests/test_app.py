@@ -87,7 +87,15 @@ class Fake:
 
 
 @pytest.fixture
-def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Fake:
+def fresh(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Nobody's shell was asked yet, and nobody's real one is."""
+    monkeypatch.setenv("SHELL", "/nowhere/sh")
+    monkeypatch.setattr(ai, "_said", {})
+    ai._shell.cache_clear()
+
+
+@pytest.fixture
+def fake(fresh: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Fake:
     around = {
         **os.environ,
         "PATH": str(tmp_path / "bin"),
@@ -380,24 +388,73 @@ def test_only_the_window_gets_in(fake: Fake, window: Callable[[], Window]) -> No
     assert mine.step("nonsense") == 404
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="Windows apps get it all")
-def test_an_app_opened_with_a_click_asks_the_shell(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def shell(tmp_path: Path, monkeypatch: pytest.MonkeyPatch, start: str) -> Path:
+    """The person's shell, with this as what it starts with. Notes when it's asked."""
+    program, asked = tmp_path / "sh", tmp_path / "asked"
+    program.write_text(f'#!/bin/sh\necho x >> "{asked}"\n{start}\neval "$2"\n')
+    program.chmod(0o755)
+    monkeypatch.setenv("SHELL", str(program))
+    return asked
+
+
+on_windows = pytest.mark.skipif(sys.platform == "win32", reason="Apps get it all there")
+
+
+@on_windows
+def test_the_shell_knows_more_than_an_app_opened_with_a_click(
+    fresh: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    shell = tmp_path / "sh"
-    shell.write_text(
-        "#!/bin/sh\necho 'Welcome back! A=1'\nexport PATH=/from/shell:/bin:/usr/bin\n"
-        'export MY_KEY="two\nlines"\neval "$2"\n'
-    )
-    shell.chmod(0o755)
-    monkeypatch.setenv("SHELL", str(shell))
-    found = ai.surroundings.__wrapped__()
+    start = "echo 'Welcome back! A=1'\nexport PATH=/from/shell:/bin:/usr/bin\n"
+    asked = shell(tmp_path, monkeypatch, start + 'export MY_KEY="two\nlines"')
+    node = tmp_path / "node" / "v24" / "bin"
+    node.mkdir(parents=True)
+    monkeypatch.setattr(ai, "USUAL", (str(tmp_path / "node" / "*" / "bin"),))
+    assert "MY_KEY" not in ai.surroundings()
+    assert ai.ask_shell()
+    found = ai.surroundings()
     assert "/from/shell" in found["PATH"].split(":")
-    assert "/opt/homebrew/bin" in found["PATH"].split(":")
+    assert str(node) in found["PATH"].split(":")
     assert found["MY_KEY"] == "two\nlines"
     assert "A" not in found
-    monkeypatch.setenv("SHELL", "/nowhere/sh")
-    assert "MY_KEY" not in ai.surroundings.__wrapped__()
+    assert not ai.ask_shell()  # Nothing new to try with.
+    assert asked.read_text() == "x\n"
+
+
+@on_windows
+def test_the_shell_is_left_alone_if_a_tool_is_ready(
+    fake: Fake, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked = shell(tmp_path, monkeypatch, "")
+    fake.install("codex")
+    assert ai.states() == {"codex": "ready", "claude": "missing"}
+    assert not asked.exists()
+    fake.remove("codex")
+    assert ai.states() == {"codex": "missing", "claude": "missing"}
+    assert asked.exists()
+
+
+@on_windows
+def test_a_key_that_only_the_shell_has(
+    fake: Fake, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked = shell(tmp_path, monkeypatch, "")
+    fake.install("codex")
+    fake.answers("There's no key", PLAN, "Still no", PLAN)
+    assert ai.ask("codex", "form", ai.Job()).questions
+    assert asked.exists()
+    with pytest.raises(ai.AIError, match="Still no"):  # The shell can't help twice.
+        ai.ask("codex", "form", ai.Job())
+
+
+@on_windows
+def test_a_shell_that_hangs_is_ended_with_all_it_started(
+    fresh: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    note = tmp_path / "helper"
+    shell(tmp_path, monkeypatch, f"x=$(sh -c 'echo $$ > \"{note}\"; exec sleep 60')")
+    monkeypatch.setattr(ai, "PATIENCE", 1)
+    assert not ai.ask_shell()
+    soon(lambda: not alive(int(note.read_text())))
 
 
 def test_every_page_of_a_long_form_is_read(

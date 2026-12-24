@@ -112,7 +112,7 @@ class App(Page):
 
     def look_around(self) -> None:
         """Which AI tools can be used."""
-        self.states = {key: tool.state() for key, tool in ai.TOOLS.items()}
+        self.states = ai.states()
         ready = [key for key, state in self.states.items() if state == "ready"]
         if self.settings["tool"] not in ready:
             self.settings["tool"] = ready[0] if ready else ""

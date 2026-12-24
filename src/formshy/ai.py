@@ -16,6 +16,7 @@ from collections.abc import Callable
 from contextlib import suppress
 from dataclasses import dataclass, field
 from functools import cache
+from glob import glob
 from pathlib import Path
 from typing import Any
 
@@ -24,11 +25,14 @@ from pydantic import BaseModel, ConfigDict, ValidationError
 MARK = "--formshy--"
 LONGEST = 15 * 60  # Seconds for one answer.
 SYSTEM = "You turn PDF forms into web pages with clear questions. Answer with data."
-# Where these tools get installed, in case the shell doesn't say.
+PATIENCE = 10  # Seconds for the person's shell to start.
+# Where these tools get installed.
 USUAL = (
     *("~/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "~/.npm-global/bin"),
-    *("~/.bun/bin", "~/.volta/bin", "~/AppData/Roaming/npm"),
+    *("~/.bun/bin", "~/.volta/bin", "~/.nvm/versions/node/*/bin"),
+    *("~/Library/pnpm", "~/.local/share/pnpm", "~/AppData/Roaming/npm"),
 )
+_said: dict[str, str] = {}  # By the person's shell, once it was asked.
 
 
 class AIError(Exception):
@@ -114,31 +118,59 @@ class Job:
 
 
 @cache
-def surroundings() -> dict[str, str]:
-    """What a terminal would give these tools, such as where they are and a key.
+def _shell() -> dict[str, str]:
+    """What a terminal would give these tools, such as where they are and a key."""
+    if sys.platform == "win32":
+        return {}  # Apps get it all there.
+    command = [
+        os.environ.get("SHELL") or "/bin/sh",
+        "-ilc",
+        f"printf %s '{MARK}'; env -0",
+    ]
+    try:
+        process = subprocess.Popen(  # noqa: S603
+            command,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            start_new_session=True,  # Or it could take over a terminal.
+        )
+    except OSError:
+        return {}
+    with process:
+        try:
+            out, _ = process.communicate(timeout=PATIENCE)
+        except subprocess.TimeoutExpired:
+            _end(process)
+            return {}
+    pairs = out.partition(MARK)[2].split("\0")
+    return dict(pair.split("=", 1) for pair in pairs if "=" in pair)
 
-    An app opened with a click gets none of that, so ask the person's shell.
+
+def ask_shell() -> bool:
+    """Whether the person's shell knows anything that could still help.
+
+    Only for when something doesn't work without. What a shell starts with can look into
+    the person's folders, and then a Mac asks them if Formshy may, and holds it up.
     """
-    said: dict[str, str] = {}
-    if sys.platform != "win32":
-        shell = os.environ.get("SHELL") or "/bin/sh"
-        with suppress(OSError, subprocess.SubprocessError):
-            out = subprocess.run(  # noqa: S603
-                [shell, "-ilc", f"printf %s '{MARK}'; env -0"],
-                stdin=subprocess.DEVNULL,
-                capture_output=True,
-                timeout=10,
-                start_new_session=True,  # Or it could take over a terminal.
-            ).stdout.decode("utf-8", "replace")
-            pairs = out.partition(MARK)[2].split("\0")
-            said = dict(pair.split("=", 1) for pair in pairs if "=" in pair)
+    if _said:
+        return False
+    _said.update(_shell())
+    return bool(_said)
+
+
+def surroundings() -> dict[str, str]:
+    """What these tools run with. An app opened with a click gets very little."""
     every = [
         *os.environ.get("PATH", "").split(os.pathsep),
-        *said.get("PATH", "").split(os.pathsep),
-        *map(os.path.expanduser, USUAL),
+        *_said.get("PATH", "").split(os.pathsep),
+        *(found for place in USUAL for found in glob(os.path.expanduser(place))),
     ]
     path = os.pathsep.join(dict.fromkeys(filter(None, every)))
-    return {**said, **os.environ, "PATH": path}
+    return {**_said, **os.environ, "PATH": path}
 
 
 def _found(command: str) -> str | None:
@@ -266,9 +298,25 @@ TOOLS = {
 }
 
 
+def states() -> dict[str, str]:
+    """How it is with each tool."""
+    now = {key: tool.state() for key, tool in TOOLS.items()}
+    if "ready" in now.values() or not ask_shell():
+        return now
+    return {key: tool.state() for key, tool in TOOLS.items()}
+
+
 def ask(which: str, text: str, job: Job) -> Plan:
     """The questions for a form. Raises AIError with something the person can read."""
-    tool = TOOLS[which]
+    try:
+        return _ask(TOOLS[which], text, job)
+    except AIError:
+        if job.stopped or not ask_shell():
+            raise
+        return _ask(TOOLS[which], text, job)
+
+
+def _ask(tool: Tool, text: str, job: Job) -> Plan:
     if not (found := _found(tool.command)):
         raise AIError(f"{tool.name} isn't on this computer any more.")
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
