@@ -1,8 +1,10 @@
 name: app
 # Builds the desktop app for Windows and Linux, installs it the way people do, and uses it
-# in its real window. Started by hand: gh workflow run app
+# in its real window. Started by a push to desktop-app, or by hand.
 on:
   workflow_dispatch:
+  push:
+    branches: [desktop-app]
 permissions:
   contents: read
 env:
