@@ -26,15 +26,16 @@ NAME = "found_"  # What the boxes made here are called, so others can tell.
 SQUARES = "☐□❏❑❒\uf0a8\uf06f\uf071\uf072"
 THIN, WIDE_GAP, TWO_LINES = 2.5, 20.0, 24.0
 PRIVATE = re.compile(
-    r"\S+@\S+"  # An email address.
-    r"|\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b"  # 3/2/90
+    r"(?<!\S)[^\s@]{1,256}@\S+"  # An email address.
+    r"|\b\d{1,2} ?[./-] ?\d{1,2} ?[./-] ?\d{2,4}\b"  # 3/2/90
     r"|\b(?=\w*\d\w*\d\w*\d)\w{5,}"  # X1234567, AB12C345
-    r"|\d(?:[ ./-]?\d){4,}"  # 555 0100, 123-45-6789
+    r"|\d(?:[ ./-]{0,3}\d){4,}"  # 555 0100
 )
-# Only alone or right after a question: "born before January 2, 1962" is the form's.
+# Only first on a line or after a colon: "born before January 2, 1962" is the form's.
 WRITTEN_DATE = re.compile(
     r"(^|: *)(?:\d{1,2}(?:st|nd|rd|th)?[ ./-]*[^\W\d_]{3,9}[ .,/-]*\d{4}"
-    r"|[^\W\d_]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?,? \d{4})\.?$"
+    r"|[^\W\d_]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?,? \d{4})(?!\w)",
+    re.M,
 )
 Rect = tuple[float, float, float, float]  # left, bottom, right, top
 
@@ -45,7 +46,8 @@ def hide(text: str) -> str:
     A flat form may have been filled in before, and then answers are plain words.
     Give it the text as printed: cut or tidied text can hide what it was.
     """
-    return PRIVATE.sub("#", text)
+    text = WRITTEN_DATE.sub(r"\1#", text[:4000])
+    return PRIVATE.sub("#", re.sub(r"\s+", " ", text))
 
 
 @dataclass

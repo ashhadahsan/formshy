@@ -74,7 +74,7 @@ def _around(text: Any, rect: list[float], tick: bool) -> str:
 
     def words(left: float, bottom: float, right: float, top: float) -> str:
         found = text.get_text_bounded(left, bottom, right, top)
-        return hide(re.sub(r"\s+", " ", found).strip())
+        return hide(found).strip()
 
     left = tidy(words(x0 - 260, y0 - 1, x0, y1 + 1)[-110:])
     above = tidy(words(x0 - 3, y1, max(x1, x0 + 200), y1 + 22)[:140])

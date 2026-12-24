@@ -3,6 +3,7 @@
 import re
 import shutil
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +22,7 @@ from pypdf.generic import (
     TextStringObject,
 )
 
-from private_form_filler import details, form, page, server
+from private_form_filler import details, flat, form, page, server
 from private_form_filler.form import boxes
 
 JANE = {
@@ -421,6 +422,8 @@ async def test_a_page_without_blanks_says_so(home: Path) -> None:
         "3.2.90",
         "03 Feb 1990",
         "February 3, 1990",
+        "03 / 02 / 1990",
+        "0 3 0 2 1 9 9 0",
         "jane.b.doe@mail.example.com",
     ],
 )
@@ -430,7 +433,7 @@ async def test_answers_printed_on_a_flat_form_stay_private(
     path = _flat_form(home, "1. Surname:", answer, "Other surname:")
     listed = await call("read_form", path=str(path))
     assert "Other surname" in listed
-    for part in re.findall(r"\w{3,}", answer):
+    for part in re.findall(r"\w{3,}|\d \d", answer):
         assert part not in listed.partition("Saved details")[0]
     path = _flat_form(home, f"1. Surname: {answer}")
     assert "Surname" not in await call("read_form", path=str(path))
@@ -439,3 +442,27 @@ async def test_answers_printed_on_a_flat_form_stay_private(
 async def test_a_forms_own_dates_stay_readable(home: Path) -> None:
     path = _flat_form(home, "Born before January 2, 1962:")
     assert "Born before January 2, 1962" in await call("read_form", path=str(path))
+
+
+async def test_a_date_before_the_next_question_stays_private(home: Path) -> None:
+    listed = await call("read_form", path=str(_flat_form(home, "03 Feb 1990 Tel:")))
+    assert "Tel" in listed
+    assert "Feb" not in listed
+
+
+async def test_a_date_printed_next_to_a_real_box_stays_private(home: Path) -> None:
+    path = _flat_form(home, "1. Surname:", "03 Feb 1990")
+    with form._open(path) as reader:
+        writer = PdfWriter(clone_from=reader)
+    for box in writer.pages[0]["/Annots"]:  # type: ignore[attr-defined]
+        box.get_object().pop("/TU", None)
+    writer.write(path)
+    listed = await call("read_form", path=str(path))
+    assert "Surname" in listed
+    assert "Feb" not in listed
+
+
+def test_a_huge_label_doesnt_hang_it() -> None:
+    started = time.monotonic()
+    flat.hide("a" * 1_000_000)
+    assert time.monotonic() - started < 1
