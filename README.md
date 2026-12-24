@@ -2,7 +2,7 @@
 
 Your AI assistant fills in your PDF forms, and never sees your personal details.
 
-![20-second demo: Claude reads a visa form, you type your details on a private page, and the form is filled while Claude sees only codes such as {passport_number}](docs/demo.gif)
+![20-second demo: the assistant reads a visa form, you type your details on a private page, and the form is filled while the AI sees only codes such as {passport_number}](docs/demo.gif)
 
 A real run in Claude Code, sped up, with made-up people.
 
