@@ -95,6 +95,12 @@ def names_in(answer: str) -> list[str]:
     return [match[1] for how in (SLOT, TICK_IF) for match in how.finditer(answer)]
 
 
+def dated(answer: str) -> set[str]:
+    """The names that are asked for as a date, like {date_of_birth:YYYY}."""
+    found = SLOT.finditer(answer)
+    return {x[1] for x in found if x[2] and not re.fullmatch(r"\d+-\d+", x[2])}
+
+
 def _one(value: str, how: str | None) -> str:
     if not how or not value:
         return value
@@ -117,13 +123,29 @@ def _one(value: str, how: str | None) -> str:
 
 
 def matches(answer: str, details: dict[str, str]) -> bool:
-    """Whether a tick like {sex=Female} applies to this person."""
+    """Whether a tick like {sex=Female} or {sex=Female|F} applies to this person."""
     if not (wanted := TICK_IF.fullmatch(answer.strip())):
         return False
-    return details[wanted[1]].lower() == wanted[2].strip().lower()
+    words = [word.strip().lower() for word in wanted[2].split("|")]
+    return bool(have := details[wanted[1]].lower()) and have in words
 
 
 def put_in(answer: str, details: dict[str, str]) -> str:
     """Swap each {name}, {name:DD/MM/YYYY} or {name:1-3} for the real value."""
+    have = [bool(details[match[1]]) for match in SLOT.finditer(answer)]
+    if have and not any(have):
+        return ""  # And not just the "Mr" of "Mr {last_name}".
     text = SLOT.sub(lambda match: _one(details[match[1]], match[2]), answer)
+    if not all(have):  # "{street}, {city}" without a street is just the city.
+        text = re.sub(r"[,;/-]\s*(?=[,;/-])", "", text).strip(" ,;/-")
     return " ".join(text.split())
+
+
+def fill_in(answers: dict[str, str], details: dict[str, str]) -> dict[str, str]:
+    """Every answer with the real values in it, or nothing where they're blank."""
+    return {
+        key: ("yes" if matches(answer, details) else "")
+        if TICK_IF.search(answer)
+        else put_in(answer, details)
+        for key, answer in answers.items()
+    }

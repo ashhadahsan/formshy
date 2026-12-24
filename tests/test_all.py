@@ -100,12 +100,13 @@ async def test_reading_a_filled_form_shows_no_values(w9: Path) -> None:
 
 async def test_problems_name_the_box_but_not_the_value(w9: Path) -> None:
     details.save(JANE | {"last_name": "例"})
-    answers = {"p1-19": "{tax_id}", "p1-1": "{last_name}", "p1-3": "maybe", "x": "y"}
+    with pytest.raises(ToolError, match="no such boxes: x"):
+        await call("fill_form", path=str(w9), answers={"x": "y"})
+    answers = {"p1-19": "{tax_id}", "p1-1": "{last_name}", "p1-3": "maybe"}
     answer = await call("fill_form", path=str(w9), answers=answers)
     assert "p1-19: too long, it only fits 3 characters" in answer
     assert "p1-1: has letters" in answer
     assert "p1-3: a tick box takes yes or no" in answer
-    assert "x: there is no such box" in answer
     assert "123" not in answer
     assert "例" not in answer
 
@@ -460,6 +461,21 @@ async def test_a_date_printed_next_to_a_real_box_stays_private(home: Path) -> No
     listed = await call("read_form", path=str(path))
     assert "Surname" in listed
     assert "Feb" not in listed
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "  03 Feb 1990",
+        "\xa003  Feb\t1990",
+        "Born:   03 Feb 1990",
+        "3. 1985jane@mail.com",
+        "555 0100/jane@mail.com",
+        "x" * 300 + "jane@mail.com",
+    ],
+)
+def test_odd_spacing_doesnt_give_an_answer_away(text: str) -> None:
+    assert not re.search("Feb|jane|mail", flat.hide(text))
 
 
 def test_a_huge_label_doesnt_hang_it() -> None:

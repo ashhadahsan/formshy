@@ -341,17 +341,39 @@ def _misdrawn(path: Path, known: dict[str, Box], values: dict[str, str]) -> list
     return wrong
 
 
-def fill(path: Path, answers: dict[str, str]) -> tuple[Path, dict[str, str]]:
-    """Write a filled copy next to the form. Returns it, and what went wrong."""
+def free(folder: Path, name: str, end: str = "") -> Path:
+    """A path nothing exists at yet."""
+    path, number = folder / f"{name}{end}", 2
+    while path.exists():
+        path, number = folder / f"{name} {number}{end}", number + 1
+    return path
+
+
+@dataclass
+class Blank:
+    """A form that was opened once and can be filled in many times."""
+
+    boxes: dict[str, Box]
+    data: bytes
+
+
+def blank_of(path: Path) -> Blank:
     known = {box.id: box for box in boxes(path)}
+    writer = PdfWriter(clone_from=_open(path))
+    _defuse(writer)
+    data = BytesIO()
+    writer.write(data)
+    return Blank(known, data.getvalue())
+
+
+def write(blank: Blank, answers: dict[str, str], out: Path) -> dict[str, str]:
+    """Write a filled copy. Returns what went wrong, by box."""
+    known = blank.boxes
     values: dict[str, str] = {}
     problems: dict[str, str] = {}
     texts: dict[str, str] = {}
     for key, value in answers.items():
-        box = known.get(key)
-        if box is None:
-            problems[key] = "there is no such box"
-            continue
+        box = known[key]
         try:
             fitted = _fit(box, value)
         except FormError as error:
@@ -362,8 +384,7 @@ def fill(path: Path, answers: dict[str, str]) -> tuple[Path, dict[str, str]]:
             if box.kind == "text":
                 texts[key] = fitted
 
-    writer = PdfWriter(clone_from=_open(path))
-    _defuse(writer)
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(blank.data)))
     for name in _prepare(writer, values):
         del values[name]
         for key in [key for key in texts if known[key].name == name]:
@@ -372,13 +393,8 @@ def fill(path: Path, answers: dict[str, str]) -> tuple[Path, dict[str, str]]:
     writer.update_page_form_field_values(
         list(writer.pages), values, auto_regenerate=False
     )
-    out = path.with_name(f"{path.stem} - filled.pdf")
-    number = 2
-    while out.exists():
-        out = path.with_name(f"{path.stem} - filled {number}.pdf")
-        number += 1
     out.touch(mode=0o600)
     writer.write(out)
     for key in _misdrawn(out, known, texts):
         problems[key] = "filled in, but it may not show correctly, so check this one"
-    return out, problems
+    return problems

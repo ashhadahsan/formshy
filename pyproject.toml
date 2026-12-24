@@ -3,13 +3,26 @@ name = "private-form-filler"
 version = "0.0.1"
 description = "Fills in PDF forms without the AI seeing your personal details."
 requires-python = ">=3.11"
-dependencies = ["fastmcp>=4.2,<5", "pydantic>=2.12,<3", "pypdf[crypto]>=6", "pypdfium2>=5"]
+dependencies = [
+    "fastmcp>=4.2,<5",
+    "openpyxl>=3.1,<4",
+    "pydantic>=2.12,<3",
+    "pypdf[crypto]>=6",
+    "pypdfium2>=5",
+]
 
 [project.scripts]
 private-form-filler = "private_form_filler.server:main"
 
 [dependency-groups]
-dev = ["httpx>=0.28", "mypy>=1.18", "pytest>=9", "pytest-asyncio>=1.2", "ruff>=0.14"]
+dev = [
+    "httpx>=0.28",
+    "mypy>=1.18",
+    "pytest>=9",
+    "pytest-asyncio>=1.2",
+    "ruff>=0.14",
+    "types-openpyxl>=3.1.5.20261216",
+]
 
 [build-system]
 requires = ["hatchling"]

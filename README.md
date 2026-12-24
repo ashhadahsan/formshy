@@ -14,6 +14,22 @@ claude "Fill in this form for me: /path/to/form.pdf" --strict-mcp-config --mcp-c
 
 To see or change your details: `uv run private-form-filler details`
 
+## One form for many people
+
+Give it an Excel sheet with one person per row:
+
+```bash
+claude "Fill in /path/to/form.pdf for everyone in /path/to/people.xlsx" --strict-mcp-config --mcp-config .mcp.json --tools ""
+```
+
+You get a folder next to the form with one PDF per row, and `0 Check list.xlsx`, which says per person what was empty or needs a look. Try it with the made-up `examples/20 people.xlsx`.
+
+- **The first row must hold the column names**, such as "Last name". The assistant sees that row and no other. If it looks like a person, the tool refuses, but it can't always tell.
+- Rows that are hidden or filtered out are skipped.
+- Put first and last names in separate columns if the form asks for them separately.
+- Dates typed as text can be read two ways (3/2). It works that out from the whole column, and asks if it can't.
+- Your own saved details never go on these forms.
+
 ## Good to know
 
 - Details are saved in `~/.private-form-filler/details.json`. Only your user account can open it, but it isn't encrypted yet.
