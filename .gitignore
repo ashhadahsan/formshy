@@ -1,0 +1,7 @@
+.venv/
+__pycache__/
+dist/
+.*_cache/
+*.pdf
+.DS_Store
+!tests/forms/*.pdf

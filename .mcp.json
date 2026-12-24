@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "private-form-filler": {
+      "command": "uv",
+      "args": ["run", "--frozen", "private-form-filler"]
+    }
+  }
+}

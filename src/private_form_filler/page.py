@@ -1,0 +1,199 @@
+"""The details page: a small website on this computer, open only until it's saved.
+
+Details go from the person's browser into a private file, never through the chat.
+The address holds a random secret, and requests from elsewhere get a 404.
+"""
+
+import html
+import os
+import secrets
+import subprocess
+import sys
+import threading
+import time
+from contextlib import suppress
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from socketserver import TCPServer
+from string import Template
+from urllib.parse import parse_qs
+
+from .details import GROUPS, NAME, is_date, load, save
+
+LIFETIME = 30 * 60
+REOPEN_AFTER = 60
+PAGE = Template(
+    Path(__file__).with_name("data").joinpath("details.html").read_text("utf-8")
+)
+# Takes what to open as input, because everyone logged in to this computer can read
+# a command line.
+OPENER = "import sys, webbrowser; webbrowser.open(sys.stdin.read())"
+
+
+def label(name: str) -> str:
+    words = name.replace("_", " ").capitalize()
+    return words.replace(" id", " ID").replace("Tax ID", "Tax ID or SSN")
+
+
+def _inputs(names: list[str], saved: dict[str, str]) -> str:
+    return "".join(
+        f"<label>{html.escape(label(name))}"
+        f'<input name="{name}" type="{"date" if is_date(name) else "text"}" '
+        f'value="{html.escape(saved.get(name, ""))}" autocomplete="off" '
+        'spellcheck="false"></label>'
+        for name in names
+    )
+
+
+def _render(nonce: str, needed: list[str], done: bool) -> str:
+    saved = load()
+    known = [name for names in GROUPS.values() for name in names]
+    other = [name for name in saved if name not in known and name not in needed]
+    groups = {**GROUPS, "Other": other}
+    sections = "".join(
+        f"<details {'' if needed else 'open'}><summary>{title}</summary>"
+        f"{_inputs(names, saved)}</details>"
+        for title, group in groups.items()
+        if (names := [name for name in group if name not in needed])
+    )
+    return PAGE.substitute(
+        nonce=nonce,
+        view="done" if done else "form",
+        title="This form needs a few details" if needed else "Your details",
+        needed=_inputs(needed, saved),
+        sections=sections,
+        rest="Everything else you've saved" if needed else "",
+    )
+
+
+class _Handler(BaseHTTPRequestHandler):
+    server: "_Page"
+    timeout = 10
+
+    def log_message(self, format: str, *args: object) -> None:
+        """Quiet: the address is a secret."""
+
+    def _allowed(self) -> bool:
+        ok = (
+            secrets.compare_digest(self.path.encode(), self.server.path.encode())
+            and self.headers.get("Host") == self.server.host
+            and self.headers.get("Origin") in (None, f"http://{self.server.host}")
+        )
+        if not ok:
+            self.send_error(404)
+        return ok
+
+    def _send(self, done: bool = False) -> None:
+        nonce = secrets.token_urlsafe(16)
+        body = _render(nonce, self.server.needed, done).encode()
+        self.send_response(200)
+        for name, value in {
+            "Content-Type": "text/html; charset=utf-8",
+            "Content-Length": str(len(body)),
+            "Cache-Control": "no-store",
+            "Referrer-Policy": "same-origin",
+            "X-Content-Type-Options": "nosniff",
+            "Content-Security-Policy": (
+                f"default-src 'none'; style-src 'nonce-{nonce}'; form-action 'self'; "
+                "base-uri 'none'; frame-ancestors 'none'"
+            ),
+        }.items():
+            self.send_header(name, value)
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        if self._allowed():
+            self._send()
+
+    def do_POST(self) -> None:
+        size = self.headers.get("Content-Length", "")
+        if not size.isdecimal() or int(size) > 50_000:
+            self.send_error(404)
+            return
+        # Read before refusing, or the connection drops instead of saying 404.
+        body = self.rfile.read(int(size)).decode("utf-8", "replace")
+        if not self._allowed():
+            return
+        details = load()
+        for name, values in parse_qs(body, keep_blank_values=True).items():
+            value = " ".join(values[0].split())
+            # Blank counts as an answer only for what this form asked about.
+            if NAME.fullmatch(name) and (
+                value or name in {*details, *self.server.needed}
+            ):
+                details[name] = value
+        save(details)
+        self._send(done=True)
+        self.server.saved.set()
+        threading.Thread(target=self.server.shutdown).start()
+
+
+class _Page(ThreadingHTTPServer):
+    def __init__(self, needed: list[str]) -> None:
+        super().__init__(("127.0.0.1", 0), _Handler)
+        self.needed = needed
+        self.saved = threading.Event()
+        self.shown = 0.0
+        self.host = f"127.0.0.1:{self.server_address[1]}"
+        self.path = "/" + secrets.token_urlsafe(24)
+        self.thread = threading.Thread(target=self._run, daemon=True)
+        self.timer = threading.Timer(LIFETIME, self.shutdown)
+        self.timer.daemon = True
+
+    @property
+    def url(self) -> str:
+        return f"http://{self.host}{self.path}"
+
+    def server_bind(self) -> None:
+        # Skips HTTPServer's own version, which asks DNS for this computer's name
+        # and can hang for many seconds.
+        TCPServer.server_bind(self)
+        self.server_name, self.server_port = "127.0.0.1", self.server_address[1]
+
+    def _run(self) -> None:
+        self.timer.start()
+        with self:
+            self.serve_forever(poll_interval=0.1)
+        self.timer.cancel()
+
+
+_lock = threading.Lock()
+_page: _Page | None = None
+
+
+def open_it(what: str) -> None:
+    """Open a page or a file, in a separate process so nothing it prints gets out."""
+    if sys.platform == "win32" and not what.startswith("http"):
+        os.startfile(what)  # noqa: S606
+        return
+    opens_files = "open" if sys.platform == "darwin" else "xdg-open"
+    is_page = what.startswith("http")
+    process = subprocess.Popen(  # noqa: S603
+        [sys.executable, "-c", OPENER] if is_page else [opens_files, what],
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        text=True,
+    )
+    if process.stdin:
+        with suppress(OSError), process.stdin as pipe:
+            pipe.write(what if is_page else "")
+
+
+def show(needed: list[str]) -> _Page:
+    """The open page, or a new one. Doesn't open a second tab for the same page."""
+    global _page
+    with _lock:
+        # A page that has just been saved is closing, so it can't be handed out again.
+        if _page and (_page.needed != needed or _page.saved.is_set()):
+            if _page.thread.is_alive():
+                _page.shutdown()
+            _page.thread.join()
+        if not (_page and _page.thread.is_alive()):
+            _page = _Page(needed)
+            _page.thread.start()
+        if time.monotonic() - _page.shown > REOPEN_AFTER:
+            _page.shown = time.monotonic()
+            open_it(_page.url)
+        return _page

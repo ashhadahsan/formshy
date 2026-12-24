@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your details · Private Form Filler</title>
+<style nonce="$nonce">
+  :root {
+    color-scheme: light dark;
+    --page: #f2f4f1; --card: #fff; --text: #1a231c; --soft: #58645b;
+    --line: #c2ccc4; --accent: #1c6b3f; --on-accent: #fff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --page: #101411; --card: #1a201c; --text: #e8eee9; --soft: #a6b3a9;
+      --line: #465249; --accent: #86d8a6; --on-accent: #06251a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: clamp(1rem, 6vh, 4rem) 1rem; background: var(--page);
+    color: var(--text); font: 1rem/1.5 system-ui, sans-serif;
+  }
+  main { max-width: 31rem; margin: 0 auto; padding: 2rem; background: var(--card); border-radius: 1rem; }
+  .brand { margin: 0 0 1.5rem; color: var(--soft); font-weight: 600; font-size: .9rem; }
+  h1 { margin: 0 0 .5rem; font-size: 1.6rem; line-height: 1.2; letter-spacing: -.01em; }
+  h2 { margin: 2rem 0 0; font-size: 1rem; color: var(--soft); }
+  h2:empty { display: none; }
+  p { margin: 0 0 .5rem; color: var(--soft); }
+  label { display: block; margin-top: 1rem; font-weight: 600; }
+  input {
+    display: block; width: 100%; margin-top: .3rem; padding: .65rem .8rem; border: 1px solid var(--line);
+    border-radius: .5rem; background: transparent; color: inherit; font: inherit; font-weight: 400;
+  }
+  :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  details { margin-top: 1.25rem; }
+  summary { color: var(--accent); font-weight: 600; cursor: pointer; }
+  button {
+    width: 100%; margin-top: 1.75rem; padding: .8rem; border: 0; border-radius: .5rem;
+    background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer;
+  }
+  .hint { margin-top: .5rem; font-size: .875rem; }
+  .view-done .form, .view-form .done { display: none; }
+  @media (max-width: 30rem) { main { padding: 1.5rem 1.25rem; } }
+</style>
+</head>
+<body>
+<main class="view-$view">
+  <p class="brand">Private Form Filler</p>
+  <section class="form">
+    <h1>$title</h1>
+    <p>Saved on this computer only. Your assistant fills them in without seeing them. Leave
+      anything blank that you don't want on forms.</p>
+    <form method="post" autocomplete="off">
+      $needed
+      <h2>$rest</h2>
+      $sections
+      <button>Save</button>
+    </form>
+  </section>
+  <section class="done">
+    <h1>Saved</h1>
+    <p role="status">Go back to your assistant. You can close this page.</p>
+  </section>
+</main>
+</body>
+</html>
