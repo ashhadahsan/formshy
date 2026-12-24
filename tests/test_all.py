@@ -475,7 +475,7 @@ async def test_a_date_before_the_next_question_stays_private(home: Path) -> None
 
 async def test_a_date_printed_next_to_a_real_box_stays_private(home: Path) -> None:
     path = _flat_form(home, "1. Surname:", "03 Feb 1990")
-    with form._open(path) as reader:
+    with form.open_form(path) as reader:
         writer = PdfWriter(clone_from=reader)
     for box in writer.pages[0]["/Annots"]:  # type: ignore[attr-defined]
         box.get_object().pop("/TU", None)

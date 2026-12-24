@@ -13,6 +13,7 @@ import os
 import re
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 import keyring
 from cryptography.fernet import Fernet, InvalidToken
@@ -116,11 +117,10 @@ def make_key() -> str:
     return key
 
 
-def load() -> dict[str, str]:
-    """Every saved detail. An empty one means: leave it blank on forms."""
-    path = folder() / "details.enc"
+def _load(name: str) -> Any:
+    path = folder() / name
     if not path.exists():
-        return {}
+        return None
     try:
         plain = Fernet(_key() or "").decrypt(path.read_bytes())
     except (InvalidToken, ValueError) as error:
@@ -128,11 +128,29 @@ def load() -> dict[str, str]:
             "The key to the saved details is gone from this computer's keychain, so "
             f"nobody can open them. To start again, delete {path}."
         ) from error
-    return dict(json.loads(plain))
+    return json.loads(plain)
+
+
+def _save(name: str, what: Any) -> None:
+    _write(name, Fernet(make_key()).encrypt(json.dumps(what).encode()))
+
+
+def load() -> dict[str, str]:
+    """Every saved detail. An empty one means: leave it blank on forms."""
+    return dict(_load("details.enc") or {})
 
 
 def save(details: dict[str, str]) -> None:
-    _write("details.enc", Fernet(make_key()).encrypt(json.dumps(details).encode()))
+    _save("details.enc", details)
+
+
+def load_signature() -> Any:
+    """The signature the person drew, as sign.Ink takes it, or nothing."""
+    return _load("signature.enc")
+
+
+def save_signature(ink: Any) -> None:
+    _save("signature.enc", ink)
 
 
 def _mark(titles: list[str]) -> str:

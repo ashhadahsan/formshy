@@ -10,6 +10,7 @@ from formshy import page
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     """Every test gets no saved details, and nothing real opens on the screen."""
     monkeypatch.setenv("FORMSHY_HOME", str(tmp_path / "home"))
+    monkeypatch.setenv("FORMSHY_FILES", str(tmp_path / "files"))
     monkeypatch.setenv("BROWSER", "true")
     monkeypatch.setattr(page, "open_it", lambda what: None)
     keys: dict[tuple[str, str], str] = {}  # And the real keychain stays out of it.

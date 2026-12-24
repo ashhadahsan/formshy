@@ -1,4 +1,6 @@
-"""The details page: a small website on this computer, open only until it's saved.
+"""The private page: a small website on this computer, open only until it's answered.
+
+It asks for details, for column names, for a file, or for a signature.
 
 Details go from the person's browser into a private file, never through the chat.
 The address works once and leaves a cookie in that browser; anything without the
@@ -7,26 +9,79 @@ the browser's history, is no use to anyone.
 """
 
 import html
+import json
 import os
+import re
 import secrets
 import subprocess
 import sys
 import threading
 import time
 from contextlib import suppress
+from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from socketserver import TCPServer
 from string import Template
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, unquote
 
-from .details import GROUPS, NAME, OPTIONS, approve, is_date, load, save
+from pydantic import BaseModel, TypeAdapter, ValidationError
+
+from . import paper, work
+from .details import (
+    GROUPS,
+    NAME,
+    OPTIONS,
+    approve,
+    is_date,
+    load,
+    load_signature,
+    save,
+    save_signature,
+)
+from .form import FormError, blank_of, boxes, free, write
+from .sign import Ink, Mark, Page, Signing, prepare, sign
+from .work import Work
 
 LIFETIME = 30 * 60
+LONG = 4 * 60 * 60  # A tax return takes a while. Counts from the last click.
 REOPEN_AFTER = 60
-PAGE = Template(
-    Path(__file__).with_name("data").joinpath("details.html").read_text("utf-8")
-)
+DATA = Path(__file__).with_name("data")
+PAGE = Template(DATA.joinpath("details.html").read_text("utf-8"))
+SCRIPT = DATA.joinpath("page.js").read_text("utf-8")
+# What a kind of file ends with, starts with, and is asked for with.
+KINDS = {
+    ".pdf": (
+        b"%PDF-",
+        "Choose your form",
+        "A PDF, or photos of a paper form, one for each page. Your assistant reads the "
+        "questions on it. Choose an empty form, because it may also be able to read "
+        "answers that are already there.",
+    ),
+    ".xlsx": (
+        b"PK",
+        "Choose your Excel sheet",
+        "An .xlsx file with one person per row. Your assistant sees the column names, "
+        "and nobody's details.",
+    ),
+}
+MOST = {
+    "pick": 50_000_000,
+    "sign": 500_000,
+    "fill": 500_000,
+}  # Bytes. Anything else is short.
+MARKS = TypeAdapter(list[Mark])
+
+
+class Step(BaseModel):
+    """What the page for filling in a form asks for."""
+
+    do: str
+    values: dict[str, str] = {}
+    id: str = ""
+    anyway: bool = False
+
+
 # Takes what to open as input, because everyone logged in to this computer can read
 # a command line.
 OPENER = "import sys, webbrowser; webbrowser.open(sys.stdin.read())"
@@ -60,8 +115,51 @@ def _inputs(names: list[str], saved: dict[str, str]) -> str:
     )
 
 
-def _render(nonce: str, needed: list[str], titles: list[str], done: bool) -> str:
-    saved = {} if titles else load()
+def files() -> Path:
+    """Where chosen files go. Not in Documents, which Macs ask permission for."""
+    path = Path(os.environ.get("FORMSHY_FILES") or Path.home() / "Formshy")
+    path.mkdir(mode=0o700, parents=True, exist_ok=True)
+    return path
+
+
+def _pages(pages: list[Page]) -> str:
+    return "".join(
+        f'<figure data-width="{page.width}" data-height="{page.height}">'
+        f'<img src="/{number}" alt="Page {number}" width="{page.width:.0f}" '
+        f'height="{page.height:.0f}"></figure>'
+        for number, page in enumerate(pages, 1)
+    )
+
+
+def _rows(works: list[Work]) -> str:
+    """The list of forms."""
+    if not works:
+        return "<p>Forms you fill in will be listed here.</p>"
+    return "".join(
+        f'<article data-id="{item.id}"><div><b>{html.escape(item.name)}</b>'
+        f"<span>{item.state}, {datetime.fromisoformat(item.changed):%d %b %Y, %H:%M}"
+        '</span></div><button class="no" data-do="open">Open</button>'
+        '<button class="no" data-do="delete">Delete</button></article>'
+        for item in works
+    )
+
+
+def _render(nonce: str, page: "_Page", done: bool) -> str:
+    needed, titles, job = page.needed, page.titles, page.signing
+    if done and job and job.out:
+        ended = "Signed", f'Saved as "{html.escape(job.out.name)}". You can close this.'
+    elif done and job:
+        problem = html.escape(job.problem) or "The form stays as it is."
+        ended = "Not signed", f"{problem} You can close this page."
+        if job.kept:
+            name = html.escape(job.kept.name)
+            ended = "Saved", f'Saved as "{name}", not signed. You can close this page.'
+    else:
+        ended = "Saved", "Go back to your assistant. You can close this page."
+    view = "done" if done else page.view
+    _, pick, why = KINDS[page.kind or ".pdf"]
+    signature = load_signature() if view == "sign" else None
+    saved = load() if view == "form" else {}
     known = [name for names in GROUPS.values() for name in names]
     other = [name for name in saved if name not in known and name not in needed]
     groups = {**GROUPS, "Other": other}
@@ -73,7 +171,26 @@ def _render(nonce: str, needed: list[str], titles: list[str], done: bool) -> str
     )
     return PAGE.substitute(
         nonce=nonce,
-        view="done" if done else "check" if titles else "form",
+        view=view,
+        done=ended[0],
+        after=ended[1],
+        pick=pick,
+        why=why,
+        accept=".pdf,image/*" if page.kind == ".pdf" else page.kind,
+        many="multiple" if page.kind == ".pdf" else "",
+        ink=html.escape(json.dumps(signature)),
+        places=html.escape(json.dumps(job.places if job else [])),
+        first=job.first if job else 1,
+        pages=_pages(page.pages()) if view == "sign" else "",
+        shown=_pages(page.pages()) if view == "look" else "",
+        leave="Save without signing" if page.work else "Don't sign",
+        back="" if page.work else "hidden",
+        form=html.escape(page.work.name if page.work else ""),
+        work=html.escape(json.dumps(page.fields())) if view == "fill" else "",
+        works=_rows(work.every()) if view == "history" else "",
+        script=f'<script nonce="{nonce}">{SCRIPT}</script>'
+        if view in ("sign", "pick", "fill", "history")
+        else "",
         titles="".join(f"<li>{html.escape(title)}</li>" for title in titles),
         title="This form needs a few details" if needed else "Your details",
         needed=_inputs(needed, saved),
@@ -92,7 +209,7 @@ class _Handler(BaseHTTPRequestHandler):
     def _allowed(self) -> bool:
         cookies = (self.headers.get("Cookie") or "").split("; ")
         ok = (
-            self.path == "/"
+            self.path in self.server.paths
             and any(
                 secrets.compare_digest(cookie.encode(), self.server.cookie.encode())
                 for cookie in cookies
@@ -106,16 +223,26 @@ class _Handler(BaseHTTPRequestHandler):
 
     def _send(self, done: bool = False) -> None:
         nonce = secrets.token_urlsafe(16)
-        body = _render(nonce, self.server.needed, self.server.titles, done).encode()
+        if self.path == "/":
+            body = _render(nonce, self.server, done).encode()
+            kind = "text/html; charset=utf-8"
+        else:
+            body = self.server.pages()[int(self.path[1:]) - 1].picture
+            kind = "image/png"
+        self._answer(kind, body, nonce)
+
+    def _answer(self, kind: str, body: bytes, nonce: str = "") -> None:
         self.send_response(200)
         for name, value in {
-            "Content-Type": "text/html; charset=utf-8",
+            "Content-Type": kind,
             "Content-Length": str(len(body)),
             "Cache-Control": "no-store",
             "Referrer-Policy": "same-origin",
             "X-Content-Type-Options": "nosniff",
             "Content-Security-Policy": (
-                f"default-src 'none'; style-src 'nonce-{nonce}'; form-action 'self'; "
+                f"default-src 'none'; style-src 'nonce-{nonce}'; script-src "
+                f"'nonce-{nonce}'; img-src 'self' data:; connect-src 'self'; "
+                "form-action 'self'; "
                 "base-uri 'none'; frame-ancestors 'none'"
             ),
         }.items():
@@ -138,15 +265,40 @@ class _Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         size = self.headers.get("Content-Length", "")
-        if not size.isdecimal() or int(size) > 50_000:
+        if not size.isdecimal() or int(size) > MOST.get(self.server.view, 50_000):
             self.send_error(404)
             return
         # Read before refusing, or the connection drops instead of saying 404.
-        body = self.rfile.read(int(size)).decode("utf-8", "replace")
+        body = self.rfile.read(int(size))
         if not self._allowed():
             return
-        fields = parse_qs(body, keep_blank_values=True)
-        if self.server.titles:
+        self.server.rest()
+        if self.headers.get("Content-Type") == "application/json":
+            self._step(body)
+            return
+        if self.server.view not in ("form", "check", "look", "pick", "sign"):
+            self.send_error(404)
+            return
+        if self.server.kind:
+            if not self._take(body):
+                self.send_error(415)
+                return
+            fields = {}
+        else:
+            text = body.decode("utf-8", "replace")
+            fields = parse_qs(text, keep_blank_values=True)
+        if self.server.work and fields.get("answer") == ["back"]:
+            self.server.fill(self.server.work)
+            self.send_response(303)
+            self.send_header("Location", "/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if self.server.signing:
+            self._sign(self.server.signing, fields)
+        elif self.server.kind:
+            pass
+        elif self.server.titles:
             if fields.get("column_names") == ["yes"]:
                 approve(self.server.titles)
         else:
@@ -157,6 +309,77 @@ class _Handler(BaseHTTPRequestHandler):
             self._send(done=True)
         finally:
             threading.Thread(target=self.server.shutdown).start()
+
+    def _step(self, body: bytes) -> None:
+        """One click on the page for filling in a form, or on the list of forms."""
+        page, answer = self.server, {}
+        try:
+            step = Step.model_validate_json(body)
+            with page.busy:
+                if step.do == "history" and page.view in ("fill", "history"):
+                    page.history()
+                elif step.do == "open" and page.view == "history":
+                    page.fill(work.find(step.id))
+                elif step.do == "delete" and page.view == "history":
+                    work.find(step.id).delete()
+                elif step.do in ("save", "finish") and page.view == "fill":
+                    page.keep(step.values)
+                    if step.do == "finish":
+                        answer = page.finish(step.anyway)
+                else:
+                    self.send_error(404)
+                    return
+        except ValidationError:
+            self.send_error(400)
+            return
+        except FormError as error:
+            answer = {"wrong": str(error)}
+        self._answer("application/json", json.dumps(answer).encode())
+
+    def _take(self, body: bytes) -> bool:
+        """Keep the chosen file, if it's what it says it is."""
+        end = self.server.kind
+        name = Path(unquote(self.headers.get("X-File-Name") or "").replace("\\", "/"))
+        sizes = self.headers.get("X-Photos") or ""
+        if end == ".pdf" and re.fullmatch(r"\d{1,9}(,\d{1,9}){0,49}", sizes):
+            photos, start = [], 0
+            for size in map(int, sizes.split(",")):
+                photos.append(body[start : start + size])
+                start += size
+            try:
+                body = paper.pdf_of(photos)
+            except FormError:
+                return False
+        elif name.suffix.lower() != end or KINDS[end][0] not in body[:1024]:
+            return False
+        stem = " ".join(re.sub(r"[^\w .()-]+", " ", name.stem).split())[:80]
+        path = free(files(), stem.strip(" .") or "form", end)
+        path.touch(mode=0o600)
+        path.write_bytes(body)
+        chosen[end] = path
+        return True
+
+    def _sign(self, job: Signing, fields: dict[str, list[str]]) -> None:
+        item = self.server.work
+        if fields.get("answer") == ["sign"]:
+            try:
+                ink = Ink.model_validate_json(fields["ink"][0])
+                sign(job, ink, MARKS.validate_json(fields["marks"][0])[:50])
+                save_signature(ink.model_dump(mode="json"))
+            except FormError as error:
+                job.problem = str(error)
+            except (ValidationError, KeyError):
+                job.problem = "Something went wrong, so please try again."
+        if item:
+            if not job.out and job.path == item.draft:
+                stem = f"{item.name} - filled"
+                job.kept = free(job.folder or files(), stem, ".pdf")
+                job.kept.touch(mode=0o600)
+                job.kept.write_bytes(item.draft.read_bytes())
+            item.draft.unlink(missing_ok=True)
+            item.state = "Signed" if job.out else "Filled in"
+            item.save()
+        open_it(str(job.out or job.kept or job.path))
 
     def _keep(self, fields: dict[str, list[str]]) -> None:
         details = load()
@@ -171,9 +394,28 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 class _Page(ThreadingHTTPServer):
-    def __init__(self, needed: list[str], titles: list[str]) -> None:
+    def __init__(
+        self,
+        needed: list[str],
+        titles: list[str],
+        kind: str,
+        signing: Signing | None,
+        item: Work | None,
+        history: bool,
+        look: Path | None,
+    ) -> None:
         super().__init__(("127.0.0.1", 0), _Handler)
-        self.needed, self.titles = needed, titles
+        self.asked = needed, titles, kind, signing, item, history, look
+        self.needed, self.titles, self.kind, self.signing = self.asked[:4]
+        self.work, self.busy = item, threading.Lock()
+        self.empty: list[Page] = prepare(look).pages if look else []
+        views = ("look", look), ("sign", signing), ("pick", kind), ("check", titles)
+        self.view = next((view for view, asked in views if asked), "form")
+        self.paths = {"/", *(f"/{n + 1}" for n in range(len(self.pages())))}
+        if history:
+            self.history()
+        elif item and not signing:
+            self.fill(item)
         self.saved = threading.Event()
         self.shown = float("-inf")
         self.host = f"127.0.0.1:{self.server_address[1]}"
@@ -181,7 +423,67 @@ class _Page(ThreadingHTTPServer):
         self.launches: set[str] = set()
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.timer = threading.Timer(LIFETIME, self.shutdown)
+        self.rest()
+
+    def rest(self) -> None:
+        """Start counting again until the page closes by itself."""
+        self.timer.cancel()
+        long = self.work or self.view == "history"
+        self.timer = threading.Timer(LONG if long else LIFETIME, self.shutdown)
         self.timer.daemon = True
+        self.timer.start()
+
+    def pages(self) -> list[Page]:
+        return self.signing.pages if self.signing else self.empty
+
+    def _show(self, view: str) -> None:
+        self.view = view
+        self.paths = {"/", *(f"/{n + 1}" for n in range(len(self.pages())))}
+
+    def history(self) -> None:
+        self.work, self.signing, self.empty = None, None, []
+        self._show("history")
+
+    def fill(self, item: Work) -> None:
+        """Ask the questions of a form, with the answers so far."""
+        item.draft.unlink(missing_ok=True)
+        self.work, self.signing = item, None
+        self.empty = prepare(item.blank).pages
+        self._show("fill")
+
+    def fields(self) -> dict[str, object]:
+        if not self.work:
+            return {}
+        found = work.fields(self.work, boxes(self.work.blank), self.empty)
+        sizes = [(page.width, page.height) for page in self.empty]
+        return {"fields": found, "values": self.work.values, "pages": sizes}
+
+    def keep(self, values: dict[str, str]) -> None:
+        if self.work and values:
+            self.work.values.update(values)
+            self.work.state = "Not finished"
+            self.work.save()
+
+    def finish(self, anyway: bool) -> dict[str, object]:
+        """Fill in the form and show it to the person, or say what doesn't fit."""
+        if not (item := self.work):
+            return {}
+        blank = blank_of(item.blank)
+        ready = {
+            key: value or ("no" if blank.boxes[key].kind in ("tick", "radio") else "")
+            for key, value in item.values.items()
+            if key in blank.boxes and blank.boxes[key].kind != "signature"
+        }
+        problems = write(blank, ready, item.draft)
+        if problems and not anyway:
+            item.draft.unlink()
+            return {"problems": problems}
+        self.signing = prepare(item.draft, item.sign_at)
+        self.signing.stem = item.name
+        home = Path(item.folder)
+        self.signing.folder = home if home.is_dir() else files()
+        self._show("sign")
+        return {}
 
     def launch(self) -> str:
         """An address that opens the page once."""
@@ -203,14 +505,14 @@ class _Page(ThreadingHTTPServer):
         self.server_name, self.server_port = "127.0.0.1", self.server_address[1]
 
     def _run(self) -> None:
-        self.timer.start()
         with self:
             self.serve_forever(poll_interval=0.1)
         self.timer.cancel()
 
 
 _lock = threading.Lock()
-_page: _Page | None = None
+_pages_open: dict[bool, _Page] = {}  # A form in the works, and any other question.
+chosen: dict[str, Path] = {}  # Files the person chose and nobody has asked for yet.
 
 
 def open_it(what: str) -> None:
@@ -232,23 +534,36 @@ def open_it(what: str) -> None:
             pipe.write(what if is_page else "")
 
 
-def show(needed: list[str], titles: list[str] | None = None) -> _Page:
+def show(
+    needed: list[str],
+    titles: list[str] | None = None,
+    kind: str = "",
+    signing: Signing | None = None,
+    item: Work | None = None,
+    history: bool = False,
+    look: Path | None = None,
+) -> _Page:
     """The open page, or a new one. Doesn't open a second tab for the same page.
 
     With titles, it asks whether those are column names instead of asking for details.
+    With a kind, like ".pdf", it asks for a file, and with signing, for a signature.
+    With a file to look at, it asks whether the AI may, and titles is what to approve.
+    With an item it's the page to fill in that form, and with history, all of them.
     """
-    asked = (needed, titles or [])
-    global _page
+    asked = needed, titles or [], kind, signing, item, history, look
+    # Asking for a detail in between mustn't close the form someone is working on.
+    long = bool(signing or item or history)
     with _lock:
+        page = _pages_open.get(long)
         # A page that has just been saved is closing, so it can't be handed out again.
-        if _page and ((_page.needed, _page.titles) != asked or _page.saved.is_set()):
-            if _page.thread.is_alive():
-                _page.shutdown()
-            _page.thread.join()
-        if not (_page and _page.thread.is_alive()):
-            _page = _Page(*asked)
-            _page.thread.start()
-        if time.monotonic() - _page.shown > REOPEN_AFTER:
-            _page.shown = time.monotonic()
-            open_it(_page.launch())
-        return _page
+        if page and (page.asked != asked or page.saved.is_set()):
+            if page.thread.is_alive():
+                page.shutdown()
+            page.thread.join()
+        if not (page and page.thread.is_alive()):
+            page = _pages_open[long] = _Page(*asked)
+            page.thread.start()
+        if time.monotonic() - page.shown > REOPEN_AFTER:
+            page.shown = time.monotonic()
+            open_it(page.launch())
+        return page

@@ -2,11 +2,13 @@
 
 import re
 import secrets
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from functools import wraps
 from io import BytesIO
 from pathlib import Path
-from typing import Any
+from threading import RLock
+from typing import Any, ParamSpec, TypeVar
 
 import pypdfium2 as pdfium  # type: ignore[import-untyped]
 from pypdf import PdfReader, PdfWriter
@@ -27,6 +29,22 @@ READ_ONLY, MULTILINE, RADIO, PUSH = 1, 1 << 12, 1 << 15, 1 << 16
 COMB = 1 << 24
 FONT, SMALLEST = "/FormshyHelv", 4.5
 HELVETICA = CORE_FONT_METRICS["Helvetica"]
+_drawing = RLock()
+
+
+P = ParamSpec("P")
+R = TypeVar("R")
+
+
+def alone(work: Callable[P, R]) -> Callable[P, R]:
+    """One at a time: PDFium breaks when two threads use it."""
+
+    @wraps(work)
+    def wait(*args: P.args, **kwargs: P.kwargs) -> R:
+        with _drawing:
+            return work(*args, **kwargs)
+
+    return wait
 
 
 class FormError(Exception):
@@ -38,12 +56,14 @@ class Box:
     id: str
     page: int
     name: str
-    kind: str  # text, tick, radio or choice
+    kind: str  # text, tick, radio, choice or signature
     label: str
     max_length: int = 0
     options: tuple[str, ...] = ()
     state: str = ""  # What a tick box is called inside the file when it's on.
     filled: bool = False
+    lines: bool = False  # Room for more than one line.
+    rect: tuple[float, ...] = ()
 
 
 def tidy(text: object, limit: int = 140) -> str:
@@ -99,7 +119,7 @@ def _widgets(pages: Any) -> Iterator[tuple[int, int, Any]]:
                 yield page, number, widget
 
 
-def _open(path: Path) -> PdfReader:
+def open_form(path: Path) -> PdfReader:
     if not path.is_file():
         raise FormError(f"There is no file at {path}.")
     try:
@@ -114,14 +134,16 @@ def _open(path: Path) -> PdfReader:
             reader = PdfReader(copy)
     except (PyPdfError, OSError) as error:
         raise FormError(
-            "I can't open this file. It may be locked or not a PDF."
+            "I can't open this file. It may be locked or not a PDF. If it's a photo, "
+            "call choose_file, which takes those."
         ) from error
     return reader
 
 
+@alone
 def boxes(path: Path) -> list[Box]:
     """Every box a person could fill in, in page order. Never says what's in one."""
-    reader = _open(path)
+    reader = open_form(path)
     document = pdfium.PdfDocument(path)
     texts: dict[int, Any] = {}
     found: list[Box] = []
@@ -158,6 +180,8 @@ def boxes(path: Path) -> list[Box]:
                 str(x[1] if isinstance(x, ArrayObject) else x)
                 for x in _up(widget, "/Opt") or []
             )
+        elif what == "/Sig" and not _up(widget, "/V"):
+            kind = "signature"
         else:
             continue
         label = tidy(hide(str(_up(widget, "/TU") or "")), 1000)
@@ -183,13 +207,15 @@ def boxes(path: Path) -> list[Box]:
                 options=options,
                 state=state,
                 filled=bool(value) and value != "/Off" and str(value).strip() != "",
+                lines=kind == "text" and bool(flags & MULTILINE),
+                rect=tuple(rect),
             )
         )
     document.close()
     if not found:
         raise FormError(
-            "I found nothing to fill in on this PDF. It's probably a scan, and I "
-            "can't read those yet."
+            "I found nothing to fill in on this PDF. It's probably a scan or a photo, "
+            "so call look_at_form and then add_boxes."
         )
     return found
 
@@ -220,15 +246,17 @@ def _defuse(writer: PdfWriter) -> None:
     """Take out everything that runs by itself or sends the form somewhere."""
     root: Any = writer.root_object
     names = root.get("/Names")
+    form: Any = root.get("/AcroForm")
+    form = form.get_object() if form else {}  # A form to sign may have no boxes.
     for holder, key in (
         (root, "/OpenAction"),
         (root, "/AA"),
         (root, "/Perms"),
         (names.get_object() if names else {}, "/JavaScript"),
-        (root["/AcroForm"].get_object(), "/CO"),
+        (form, "/CO"),
         # Government forms carry a second copy of the form, and a seal that breaks
         # when the file changes. Readers would show those, not what we fill in.
-        (root["/AcroForm"].get_object(), "/XFA"),
+        (form, "/XFA"),
     ):
         holder.pop(key, None)
     for page in writer.pages:
@@ -390,15 +418,29 @@ class Blank:
     data: bytes
 
 
+def values(path: Path) -> dict[str, str]:
+    """What a form already says, by box. Only for the person's own page."""
+    found = {}
+    for page, number, widget in _widgets(open_form(path).pages):
+        value = str(widget.get("/AS") if "/AS" in widget else _own_value(widget) or "")
+        if "/AS" in widget:
+            value = "" if value == "/Off" else "yes"
+        if value.strip():
+            found[f"p{page + 1}-{number}"] = value
+    return found
+
+
+@alone
 def blank_of(path: Path) -> Blank:
     known = {box.id: box for box in boxes(path)}
-    writer = PdfWriter(clone_from=_open(path))
+    writer = PdfWriter(clone_from=open_form(path))
     _defuse(writer)
     data = BytesIO()
     writer.write(data)
     return Blank(known, data.getvalue())
 
 
+@alone
 def write(blank: Blank, answers: dict[str, str], out: Path) -> dict[str, str]:
     """Write a filled copy. Returns what went wrong, by box."""
     known = blank.boxes
@@ -416,6 +458,9 @@ def write(blank: Blank, answers: dict[str, str], out: Path) -> dict[str, str]:
             values[box.name] = fitted
             if box.kind == "text":
                 texts[key] = fitted
+        elif box.filled:  # The person took out what was there.
+            empty = "/Off" if box.kind in ("tick", "radio") else ""
+            values.setdefault(box.name, empty)
 
     writer = PdfWriter(clone_from=PdfReader(BytesIO(blank.data)))
     for name in _prepare(writer, values):

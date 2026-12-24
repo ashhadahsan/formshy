@@ -42,8 +42,73 @@
   .hint { margin-top: .5rem; font-size: .875rem; }
   button.no { margin-top: .75rem; background: transparent; color: var(--accent); border: 1px solid var(--line); }
   ul { margin: 1rem 0 0; padding: 1rem 1rem 1rem 2.25rem; border: 1px solid var(--line); border-radius: .5rem; overflow-wrap: anywhere; }
-  .view-done section:not(.done), .view-form section:not(.form), .view-check section:not(.check) { display: none; }
-  @media (max-width: 30rem) { main { padding: 1.5rem 1.25rem; } }
+  .view-done section:not(.done), .view-form section:not(.form), .view-check section:not(.check),
+  .view-pick section:not(.pick), .view-sign section:not(.sign), .view-fill section:not(.fill),
+  .view-history section:not(.history), .view-look section:not(.look), [hidden] { display: none !important; }
+  button:disabled { opacity: .45; cursor: default; }
+  .wrong:empty { display: none; }
+  .wrong { margin-top: 1rem; color: var(--text); font-weight: 600; }
+  main.view-sign { max-width: 60rem; }
+  main.view-fill { max-width: 84rem; }
+  main.view-history, main.view-look { max-width: 44rem; }
+  .look figure { cursor: default; }
+  textarea { display: block; width: 100%; margin-top: .3rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: transparent; color: inherit; font: inherit; font-weight: 400; resize: vertical; }
+  .link { width: auto; margin: 0; padding: 0; background: none; color: var(--accent); text-decoration: underline; }
+  .fill header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .25rem 1.5rem; }
+  .fill header h1 { flex: 1 1 16rem; margin: 0; overflow-wrap: anywhere; }
+  #saved { margin: 0; font-size: .875rem; }
+  #steps { display: flex; flex-wrap: wrap; gap: .5rem; margin: 1.25rem 0 0; padding: 0; border: 0; list-style: none; }
+  #steps button { width: auto; margin: 0; padding: .4rem .9rem; border: 1px solid var(--line); border-radius: 2rem; background: none; color: inherit; font-weight: 400; }
+  #steps [aria-current] { border-color: var(--accent); background: var(--accent); color: var(--on-accent); font-weight: 600; }
+  .sides { display: grid; grid-template-columns: minmax(20rem, 5fr) 7fr; gap: 2.5rem; align-items: start; }
+  .sides aside { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow: auto; }
+  .sides figure { margin-top: 1.5rem; cursor: default; }
+  #step { margin-top: 1.5rem; color: inherit; font-size: 1.25rem; }
+  .tick { display: flex; gap: .7rem; align-items: baseline; font-weight: 400; }
+  .tick input { flex: none; width: auto; margin: 0; accent-color: var(--accent); }
+  fieldset { margin: 1rem 0 0; padding: 0; border: 0; }
+  legend { padding: 0; font-weight: 600; }
+  fieldset .tick { margin-top: .5rem; }
+  .bad { margin: .35rem 0 0; color: inherit; font-size: .875rem; font-weight: 600; }
+  .bad::before { content: "! "; }
+  .turn { display: flex; gap: .75rem; }
+  .turn button { flex: 1; }
+  .turn .no { margin-top: 1.75rem; }
+  .spot { position: absolute; overflow: hidden; color: #10305c; font-family: Helvetica, Arial, sans-serif; line-height: 1.15; white-space: pre-wrap; pointer-events: none; }
+  .spot.now { outline: 2px solid #1c6b3f; outline-offset: 1px; background: #1c6b3f22; }
+  article { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; padding: 1rem 0; border-top: 1px solid var(--line); }
+  article div { flex: 1 1 14rem; overflow-wrap: anywhere; }
+  article span { display: block; color: var(--soft); font-size: .875rem; }
+  article button.no { width: auto; margin: 0; padding: .45rem 1rem; }
+  #draw { max-width: 31rem; }
+  #pad { display: block; width: 100%; margin-top: 1rem; border: 1px solid var(--line); border-radius: .5rem; background: #fff; touch-action: none; cursor: crosshair; }
+  figure {
+    position: relative; margin: 1.25rem 0 0; container-type: inline-size; overflow: hidden;
+    border: 1px solid var(--line); background: #fff; cursor: crosshair;
+  }
+  figure > img { display: block; width: 100%; height: auto; }
+  button.mark {
+    position: absolute; width: auto; margin: 0; padding: 0; border-radius: 2px; background: none; color: #000;
+    font: 400 1rem/1 Helvetica, Arial, sans-serif; white-space: nowrap; outline: 1px dashed #1c6b3f; outline-offset: 3px;
+  }
+  .mark img { display: block; width: 100%; }
+  #tools {
+    position: sticky; bottom: 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem;
+    margin: 1.25rem -2rem -2rem; padding: 1rem 2rem; border-top: 1px solid var(--line); border-radius: 0 0 1rem 1rem; background: var(--card);
+  }
+  #tools label { display: flex; align-items: center; gap: .5rem; margin: 0; }
+  #tools input { width: auto; margin: 0; }
+  #tools #today { width: 8.5rem; padding: .35rem .6rem; }
+  #tools button { width: auto; margin: 0; padding: .65rem 1.25rem; }
+  #tools .answers { display: flex; gap: .75rem; margin-left: auto; }
+  #again { width: auto; margin: 0; padding: 0; background: none; color: var(--accent); text-decoration: underline; }
+  @media (max-width: 56rem) { .sides { grid-template-columns: 1fr; gap: 0; } .sides aside { position: static; max-height: none; } }
+  @media (max-width: 30rem) {
+    main { padding: 1.5rem 1.25rem; }
+    #tools { margin: 1.25rem -1.25rem -1.5rem; padding: 1rem 1.25rem; }
+    #tools .answers { width: 100%; }
+    #tools .answers button { flex: 1; }
+  }
 </style>
 </head>
 <body>
@@ -70,10 +135,84 @@
       <button class="no" name="column_names" value="no">No, this is a person's data</button>
     </form>
   </section>
+  <section class="look">
+    <h1>Is this form empty?</h1>
+    <p>Your assistant needs to look at it to see where the answers go. It sees everything on these
+      pages, so only say yes if nobody's details are on them.</p>
+    <form method="post">
+      <button name="column_names" value="yes">Yes, it's empty. My assistant may look</button>
+      <button class="no" name="column_names" value="no">No, don't show it</button>
+    </form>
+    $shown
+  </section>
+  <section class="pick">
+    <h1>$pick</h1>
+    <p>$why</p>
+    <label>File<input id="file" type="file" accept="$accept" $many data-hint="$pick, up to 50 MB."></label>
+    <p class="wrong" id="wrong" role="alert"></p>
+  </section>
+  <section class="sign" id="sign" data-ink="$ink" data-places="$places" data-first="$first">
+    <h1>Sign this form</h1>
+    <div id="draw" hidden>
+      <p>Draw your signature with a mouse, trackpad or finger. It's encrypted and saved on this computer only, so you
+        draw it once. Your assistant never sees it.</p>
+      <canvas id="pad" width="720" height="240" role="img" aria-label="Space to draw your signature"></canvas>
+      <label>Or use a photo of your signature on white paper<input id="photo" type="file" accept="image/*"></label>
+      <button type="button" id="keep" disabled>Use this signature</button>
+      <button type="button" class="no" id="clear">Clear</button>
+    </div>
+    <div id="place" hidden>
+      <p>Check every answer. Then click where your signature goes, or click a signature to take it off.
+        <button type="button" id="again">Draw a new signature</button></p>
+      <p class="hint">This puts a picture of your signature on the form. Some offices only accept ink on paper, so
+        check that first.</p>
+      $pages
+      <form method="post" id="tools">
+        <label><input type="radio" name="what" checked>Signature</label>
+        <label><input type="radio" name="what" id="date">Date or other text</label>
+        <input id="today" aria-label="Date or text to put on the form" maxlength="100" autocomplete="off">
+        <label>Size<input type="range" id="size" min="0.5" max="2" step="0.05" value="1"></label>
+        <input type="hidden" name="ink" id="ink">
+        <input type="hidden" name="marks" id="marks">
+        <div class="answers">
+          <button class="no" name="answer" value="back" $back>Change answers</button>
+          <button class="no" name="answer" value="no">$leave</button>
+          <button name="answer" value="sign" id="yes" disabled>Sign</button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <section class="fill" id="fill" data-work="$work">
+    <header>
+      <h1>$form</h1>
+      <p id="saved" role="status">Saved</p>
+      <button type="button" class="link" id="all">All your forms</button>
+    </header>
+    <p>Every answer is encrypted and saved on this computer as you type. Your assistant doesn't see them.</p>
+    <ol id="steps"></ol>
+    <div class="sides">
+      <div>
+        <h2 id="step" tabindex="-1"></h2>
+        <div id="asks"></div>
+        <p class="wrong" id="trouble" role="alert"></p>
+        <div class="turn">
+          <button type="button" class="no" id="before">Back</button>
+          <button type="button" id="next">Next</button>
+        </div>
+      </div>
+      <aside aria-hidden="true"><figure id="paper"><img id="sheet" alt=""></figure></aside>
+    </div>
+  </section>
+  <section class="history" id="history">
+    <h1>Your forms</h1>
+    <p>Only on this computer, and encrypted. Deleting one here keeps the PDFs you saved.</p>
+    $works
+  </section>
   <section class="done">
-    <h1>Saved</h1>
-    <p role="status">Go back to your assistant. You can close this page.</p>
+    <h1>$done</h1>
+    <p role="status">$after</p>
   </section>
 </main>
+$script
 </body>
 </html>

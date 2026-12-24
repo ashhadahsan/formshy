@@ -5,6 +5,7 @@ ponytail: needs text and drawn table lines. Scans need reading by eye (OCR) firs
 """
 
 import re
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -38,6 +39,7 @@ WRITTEN_DATE = re.compile(
     re.M,
 )
 Rect = tuple[float, float, float, float]  # left, bottom, right, top
+Found = tuple[str, Rect, str, int]  # Kind, place, label, one square per letter.
 
 
 def hide(text: str) -> str:
@@ -282,11 +284,48 @@ def _look(writer: PdfWriter, width: float, height: float, on: bool) -> Any:
     return writer._add_object(drawing)
 
 
-def add_boxes(path: Path, writer: PdfWriter) -> None:
-    """Put boxes on the blanks of a flat PDF."""
+def place(
+    writer: PdfWriter,
+    number: int,
+    found: Iterable[Found],
+    name: str = NAME,
+) -> None:
+    """Put boxes on a page: their kind, where they go, and their label."""
     root: Any = writer.root_object
     form = root.setdefault(NameObject("/AcroForm"), DictionaryObject()).get_object()
     fields = form.setdefault(NameObject("/Fields"), ArrayObject()).get_object()
+    target: Any = writer.pages[number]
+    notes = target.setdefault(NameObject("/Annots"), ArrayObject()).get_object()
+    for index, (kind, rect, label, letters) in enumerate(found, 1):
+        box = DictionaryObject()
+        box[NameObject("/Type")] = NameObject("/Annot")
+        box[NameObject("/Subtype")] = NameObject("/Widget")
+        box[NameObject("/F")] = NumberObject(4)  # Also shows in print.
+        box[NameObject("/Rect")] = _numbers(*rect)
+        box[NameObject("/T")] = TextStringObject(f"{name}{number + 1}_{index}")
+        box[NameObject("/TU")] = TextStringObject(label)
+        if kind == "tick":
+            size = rect[2] - rect[0], rect[3] - rect[1]
+            looks = DictionaryObject()
+            looks[NameObject("/Yes")] = _look(writer, *size, True)
+            looks[NameObject("/Off")] = _look(writer, *size, False)
+            box[NameObject("/FT")] = NameObject("/Btn")
+            box[NameObject("/AS")] = NameObject("/Off")
+            box[NameObject("/AP")] = DictionaryObject({NameObject("/N"): looks})
+        else:
+            many = rect[3] - rect[1] >= TWO_LINES
+            box[NameObject("/FT")] = NameObject("/Tx")
+            box[NameObject("/Ff")] = NumberObject(1 << 12 if many else 0)
+            if letters:
+                box[NameObject("/Ff")] = NumberObject(1 << 24)
+                box[NameObject("/MaxLen")] = NumberObject(letters)
+        reference = writer._add_object(box)
+        notes.append(reference)
+        fields.append(reference)
+
+
+def add_boxes(path: Path, writer: PdfWriter) -> None:
+    """Put boxes on the blanks of a flat PDF."""
     document = pdfium.PdfDocument(path)
     for number, page in enumerate(document):
         cells = _cells(page)
@@ -298,29 +337,5 @@ def add_boxes(path: Path, writer: PdfWriter) -> None:
             if box[0] == "tick" or not any(_covers(box[1], x) for x in printed)
         ]
         found.sort(key=lambda box: (-round(box[1][3] / 6), box[1][0]))
-        target: Any = writer.pages[number]
-        notes = target.setdefault(NameObject("/Annots"), ArrayObject()).get_object()
-        for index, (kind, rect, label) in enumerate(found, 1):
-            box = DictionaryObject()
-            box[NameObject("/Type")] = NameObject("/Annot")
-            box[NameObject("/Subtype")] = NameObject("/Widget")
-            box[NameObject("/F")] = NumberObject(4)  # Also shows in print.
-            box[NameObject("/Rect")] = _numbers(*rect)
-            box[NameObject("/T")] = TextStringObject(f"{NAME}{number + 1}_{index}")
-            box[NameObject("/TU")] = TextStringObject(label)
-            if kind == "tick":
-                size = rect[2] - rect[0], rect[3] - rect[1]
-                looks = DictionaryObject()
-                looks[NameObject("/Yes")] = _look(writer, *size, True)
-                looks[NameObject("/Off")] = _look(writer, *size, False)
-                box[NameObject("/FT")] = NameObject("/Btn")
-                box[NameObject("/AS")] = NameObject("/Off")
-                box[NameObject("/AP")] = DictionaryObject({NameObject("/N"): looks})
-            else:
-                many = rect[3] - rect[1] >= TWO_LINES
-                box[NameObject("/FT")] = NameObject("/Tx")
-                box[NameObject("/Ff")] = NumberObject(1 << 12 if many else 0)
-            reference = writer._add_object(box)
-            notes.append(reference)
-            fields.append(reference)
+        place(writer, number, [(*box, 0) for box in found])
     document.close()
