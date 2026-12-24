@@ -12,17 +12,21 @@ It's an [MCP](https://modelcontextprotocol.io) server, so it works with Claude C
 
 ## Install
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/). Then, for Claude Code:
+**In the Claude desktop app:** download [formshy.mcpb](https://github.com/ashhadahsan/formshy/releases/latest/download/formshy.mcpb) and double-click it. Claude asks if you want to install it. You don't need anything else.
+
+**In Claude Code:** install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
 ```bash
-claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.1.0 formshy
+claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy
 ```
+
+For another assistant, add a server with the command `uvx` and the arguments `--from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy`.
 
 The first start downloads about 170 MB, so if Claude says it couldn't connect, give it a minute and try again.
 
-For another assistant, add a server with the command `uvx` and the arguments `--from git+https://github.com/ashhadahsan/formshy@v0.1.0 formshy`.
-
 ## Fill in a form
+
+Ask "Fill in a form for me with Formshy", and a page opens where you choose the file. In Claude Code you can also give the path:
 
 ```bash
 claude --tools "" "Fill in this form for me: /path/to/form.pdf"
@@ -30,9 +34,35 @@ claude --tools "" "Fill in this form for me: /path/to/form.pdf"
 
 1. The assistant reads the form's questions.
 2. A page opens in your browser and asks only for the details this form needs. You type them there, not in the chat. Next time they're already saved.
-3. The filled copy opens for you to check and sign. Your original stays as it is.
+3. The filled copy opens for you to check. Your original stays as it is.
 
-**Keep the `--tools ""`.** It stops Claude from opening files by itself. Without it, Claude is told not to open the finished form, but it could. The same goes for any other tool you've connected that can read your files.
+**In Claude Code, keep the `--tools ""`.** It stops Claude from opening files by itself. Without it, Claude is told not to open the finished form, but it could. The same goes for any other tool you've connected that can read your files.
+
+### Long forms, step by step
+
+Say "I want to fill it in myself, step by step". A long form, such as a tax return, becomes a web page with named steps and questions in plain words, next to the real form. It saves while you type, so you can stop and go on later. Ask the assistant whenever you don't understand a question.
+
+Formshy doesn't work out tax or add up totals.
+
+### Paper forms
+
+Choose photos of the paper, one per page. A page asks if the form is empty and if your assistant may look at it. It then marks where the answers go, and you go on as with any other form. Take the photos straight from above, in good light.
+
+### Sign
+
+Say that you want to sign it. You draw your signature once, or use a photo of it. After that you click where it goes and press Sign. The assistant can open that page, but only you can sign on it. You can also type a date, or anything else that's missing, anywhere on the form.
+
+This puts a picture of your signature on the PDF. Some offices only accept ink on paper or a certified digital signature, so check that first.
+
+### Change a form later
+
+Say "show my forms", or run:
+
+```bash
+uvx --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy forms
+```
+
+You see every form you filled in for yourself, and can open, change or delete it.
 
 ## Fill in one form for many people
 
@@ -57,25 +87,26 @@ You get a folder with one PDF per person, and a check list that says for each pe
 | The names of your details, like `passport_number` | Which box was ticked because of a detail, like sex or marital status |
 | The column names of a sheet, and how many cells are empty | Any row of the sheet |
 | That a detail was too long, or has letters it can't write | The filled form |
-| Whatever you type in the chat | |
+| Whatever you type in the chat | What you type on its pages, and your signature |
+| A photo or scan of an empty form, after you say yes | Your list of forms |
 
 If a PDF without real boxes was already partly filled in, names and addresses on it look like printed words, so the assistant can read them. Long numbers, email addresses and most dates are hidden. A blank form avoids this.
 
-Your details are saved in one encrypted file, `~/.formshy/details.enc`. The key is in your system's own keychain: Keychain on a Mac, Credential Manager on Windows, GNOME Keyring or KWallet on Linux. The finished forms are ordinary PDFs and aren't encrypted.
+Your details, your signature and the answers on each form are saved encrypted, in the folder `~/.formshy`. The key is in your system's own keychain: Keychain on a Mac, Credential Manager on Windows, GNOME Keyring or KWallet on Linux. The empty form and the finished PDFs are ordinary files and aren't encrypted. Files you choose on the page are copied to a `Formshy` folder in your home folder.
 
 To see or change your details:
 
 ```bash
-uvx --from git+https://github.com/ashhadahsan/formshy@v0.1.0 formshy details
+uvx --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy details
 ```
 
 ## What it can't do yet
 
 This is an early version, so always check a form before you send it.
 
-- **Scans and photos of forms.** It needs a PDF with real boxes, or with printed lines and tick squares it can find.
 - **Letters outside the Latin alphabet**, such as Chinese, Arabic or Cyrillic. It leaves those boxes empty and says so.
-- **Signatures.** You sign yourself.
+- **Forms with a digital signature in them.** Any change would break it, so it refuses those.
+- **Crumpled or slanted photos.** The answers go in straight, so they can land beside the line.
 
 It was tried on 31 official forms from the US, Europe, Asia and Australia, and could fill 30 of them.
 
@@ -85,6 +116,7 @@ It was tried on 31 official forms from the US, Europe, Asia and Australia, and c
 git clone https://github.com/ashhadahsan/formshy && cd formshy
 uv sync
 uv run pytest
+uv run python desktop/build.py  # makes formshy.mcpb
 ```
 
 Ideas and problems are welcome as issues. Please don't attach a form with real details on it.

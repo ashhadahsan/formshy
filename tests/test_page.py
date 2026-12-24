@@ -442,3 +442,17 @@ def test_the_pictures_are_real_pngs(w9: Path) -> None:
     wide, high = struct.unpack(">II", data[16:24])
     dots = zlib.decompress(data[start + 4 : start + 4 + size])
     assert len(dots) == high * (1 + 3 * wide)
+
+
+def test_the_app_bundle_matches(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.syspath_prepend(str(Path(__file__).parent.parent / "desktop"))
+    import build  # type: ignore[import-not-found]
+
+    made = build.manifest()
+    assert made["server"]["mcp_config"]["args"][-1] == "formshy"
+    assert (build.ROOT / made["server"]["entry_point"]).is_file()
+    assert {"choose_file", "open_form"} <= {tool["name"] for tool in made["tools"]}
+    assert all(tool["description"].endswith(".") for tool in made["tools"])
+    # The install line in the README must give this version.
+    readme = (build.ROOT / "README.md").read_text("utf-8")
+    assert set(re.findall(r"@v([\d.]+)", readme)) == {made["version"]}

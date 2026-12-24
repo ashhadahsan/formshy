@@ -5,3 +5,4 @@ dist/
 *.pdf
 .DS_Store
 !tests/forms/*.pdf
+*.mcpb

@@ -36,5 +36,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y --no-install-recommends -qq gnome-keyring dbus-x11 > /dev/null
           dbus-run-session -- bash -c 'echo -n test | gnome-keyring-daemon --unlock > /dev/null && uv run python tests/real_keychain.py'
+      - name: Make the file for the desktop app
+        if: runner.os == 'Linux'
+        run: uv run python desktop/build.py
       - name: Install it the way people do
         run: uvx --from . python -c "import formshy.server, formshy.page"
