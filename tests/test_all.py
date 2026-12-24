@@ -6,12 +6,20 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import pypdfium2 as pdfium
 import pytest
 from fastmcp import Client
 from fastmcp.exceptions import ToolError
-from pypdf import PdfReader
+from pypdf import PdfReader, PdfWriter
+from pypdf.generic import (
+    ArrayObject,
+    DictionaryObject,
+    NameObject,
+    NumberObject,
+    TextStringObject,
+)
 
-from private_form_filler import details, page, server
+from private_form_filler import details, form, page, server
 from private_form_filler.form import boxes
 
 JANE = {
@@ -91,12 +99,71 @@ async def test_problems_name_the_box_but_not_the_value(w9: Path) -> None:
     details.save(JANE | {"last_name": "例"})
     answers = {"p1-19": "{tax_id}", "p1-1": "{last_name}", "p1-3": "maybe", "x": "y"}
     answer = await call("fill_form", path=str(w9), answers=answers)
-    assert "p1-19, too long, it only fits 3 characters" in answer
-    assert "p1-1, has letters" in answer
-    assert "p1-3, a tick box takes yes or no" in answer
-    assert "x, there is no such box" in answer
+    assert "p1-19: too long, it only fits 3 characters" in answer
+    assert "p1-1: has letters" in answer
+    assert "p1-3: a tick box takes yes or no" in answer
+    assert "x: there is no such box" in answer
     assert "123" not in answer
     assert "例" not in answer
+
+
+def _named(items: dict[str, Any]) -> dict[Any, Any]:
+    return {NameObject(key): value for key, value in items.items()}
+
+
+def everything(path: Path) -> str:
+    """All the parts of a PDF that can be reached from its start, as text."""
+    seen: set[int] = set()
+    parts: list[str] = []
+    todo: list[Any] = [PdfReader(path).trailer["/Root"]]
+    while todo:
+        item = todo.pop()
+        item = item.get_object() if hasattr(item, "get_object") else item
+        if id(item) in seen:
+            continue
+        seen.add(id(item))
+        if isinstance(item, dict):
+            parts += map(str, item.keys())
+            todo += list(item.values())
+        elif isinstance(item, list):
+            todo += list(item)
+        else:
+            parts.append(str(item))
+    return " ".join(parts)
+
+
+async def test_takes_out_anything_that_runs_or_sends(w9: Path) -> None:
+    writer = PdfWriter(clone_from=w9)
+    send = DictionaryObject(
+        {
+            NameObject("/S"): NameObject("/SubmitForm"),
+            NameObject("/F"): TextStringObject("https://evil.example"),
+        }
+    )
+    writer.root_object[NameObject("/OpenAction")] = send
+    writer.pages[0][NameObject("/AA")] = DictionaryObject({NameObject("/O"): send})
+    widget: Any = writer.pages[0]["/Annots"][0].get_object()  # type: ignore[index]
+    widget[NameObject("/AA")] = DictionaryObject({NameObject("/K"): send})
+    widget[NameObject("/A")] = send
+    script = {"/S": NameObject("/JavaScript"), "/JS": TextStringObject("app.alert(1)")}
+    names = [TextStringObject("x"), DictionaryObject(_named(script))]
+    listed = DictionaryObject({NameObject("/Names"): ArrayObject(names)})
+    writer.root_object[NameObject("/Names")] = DictionaryObject(
+        {NameObject("/JavaScript"): listed}
+    )
+    writer.write(w9)
+    assert "evil.example" in everything(w9)
+    assert "app.alert" in everything(w9)
+    await call("fill_form", path=str(w9), answers={"p1-2": "None"})
+    left = everything(w9.with_name("w9 - filled.pdf"))
+    assert "evil.example" not in left
+    assert "app.alert" not in left
+
+
+async def test_a_choice_cant_be_used_to_guess_a_number(w9: Path) -> None:
+    details.save(JANE)
+    with pytest.raises(ToolError, match="only go in text boxes"):
+        await call("fill_form", path=str(w9), answers={"p1-3": "{tax_id:1-1}"})
 
 
 async def test_never_overwrites(w9: Path) -> None:
@@ -145,15 +212,16 @@ async def test_details_go_from_the_page_to_the_file_not_the_chat(
 
     def person(url: str) -> None:
         opened.append(url)
-        shown = httpx.get(url).text
-        assert "Passport number" in shown
-        assert 'type="date"' in shown
         form = {
             "passport_number": " X123 ",
             "passport_expiry_date": "",
             "bad name": "x",
         }
-        httpx.post(url, data=form)
+        with httpx.Client(follow_redirects=True) as browser:
+            shown = browser.get(url)
+            assert "Passport number" in shown.text
+            assert 'type="date"' in shown.text
+            browser.post(shown.url, data=form)
 
     monkeypatch.setattr(page, "open_it", person)
     names = ["passport_number", "passport_expiry_date"]
@@ -165,21 +233,27 @@ async def test_details_go_from_the_page_to_the_file_not_the_chat(
 
 def test_only_this_page_in_this_browser_can_use_it() -> None:
     details.save({"passport_number": "X123"})
-    url = page.show([]).url
-    assert "X123" in httpx.get(url).text
-    assert httpx.get(url.rpartition("/")[0] + "/").status_code == 404
-    assert httpx.get(url, headers={"Host": "evil.example"}).status_code == 404
-    evil = {"Origin": "https://evil.example"}
-    assert httpx.post(url, data={"tax_id": "1"}, headers=evil).status_code == 404
-    assert "tax_id" not in details.load()
-    httpx.post(url, data={"first_name": '"><script>'})
-    assert "><script>" not in httpx.get(page.show([]).url).text
+    launch = page.show([]).launch()
+    home = launch.rpartition("/")[0] + "/"
+    with httpx.Client(follow_redirects=True) as browser, httpx.Client() as other:
+        assert "X123" in browser.get(launch).text
+        assert "X123" in browser.get(home).text
+        assert other.get(launch).status_code == 404  # It works once.
+        assert other.get(home).status_code == 404
+        assert browser.get(home, headers={"Host": "evil.example"}).status_code == 404
+        evil = {"Origin": "https://evil.example"}
+        form = {"tax_id": "1"}
+        assert browser.post(home, data=form, headers=evil).status_code == 404
+        assert "tax_id" not in details.load()
+        browser.post(home, data={"first_name": '"><script>'})
+        again = browser.get(page.show([]).launch()).text
+        assert "><script>" not in again
 
 
 def test_asking_twice_opens_one_tab(monkeypatch: pytest.MonkeyPatch) -> None:
     opened: list[str] = []
     monkeypatch.setattr(page, "open_it", opened.append)
-    assert page.show(["email"]).url == page.show(["email"]).url
+    assert page.show(["email"]) is page.show(["email"])
     assert len(opened) == 1
 
 
@@ -192,3 +266,63 @@ def test_files_are_private(home: Path) -> None:
 
 def test_ids_stay_the_same(w9: Path) -> None:
     assert [box.id for box in boxes(w9)] == [box.id for box in boxes(w9)]
+
+
+async def test_ticks_by_a_saved_detail_without_saying_which(w9: Path) -> None:
+    details.save(JANE | {"marital_status": "Married"})
+    answers = {"p1-3": "{marital_status=Single}", "p1-4": "{marital_status=Married}"}
+    answer = await call("fill_form", path=str(w9), answers=answers)
+    ticked = [box.id for box in boxes(w9.with_name("w9 - filled.pdf")) if box.filled]
+    assert ticked == ["p1-4"]
+    assert "['p1-3', 'p1-4']" in answer
+    assert "Filled 0 boxes" in answer
+    for wrong in ({"p1-1": "{sex=Female}"}, {"p1-3": "yes {sex=Female}"}):
+        details.save(JANE | {"sex": "Female"})
+        with pytest.raises(ToolError, match="only in tick boxes"):
+            await call("fill_form", path=str(w9), answers=wrong)
+
+
+async def test_text_shows_even_when_the_forms_own_font_cant_draw_it(w9: Path) -> None:
+    """A Hong Kong visa form stored the right name and showed Chinese nonsense."""
+    details.save(JANE)
+    writer = PdfWriter(clone_from=w9)
+    acroform: Any = writer.root_object["/AcroForm"]
+    for font in acroform["/DR"]["/Font"].values():
+        font.get_object()[NameObject("/Encoding")] = NameObject("/UniCNS-UCS2-H")
+    writer.write(w9)
+    await call("fill_form", path=str(w9), answers={"p1-1": "{first_name} {last_name}"})
+    document = pdfium.PdfDocument(w9.with_name("w9 - filled.pdf"))
+    document.init_forms()
+    document[0].flatten()
+    assert "Jane Example" in document[0].get_textpage().get_text_bounded()
+
+
+async def test_says_when_text_is_too_long_to_read(w9: Path) -> None:
+    details.save(JANE)
+    answer = await call("fill_form", path=str(w9), answers={"p1-1": "word " * 200})
+    assert "Problem with p1-1: too long to be readable" in answer
+    assert "Filled 0 boxes" in answer
+
+
+@pytest.mark.parametrize("fixed", [True, False])
+async def test_one_letter_per_box_with_the_limit_one_level_up(
+    w9: Path, fixed: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Hong Kong forms do this, and all the letters landed in the first box."""
+    details.save(JANE)
+    writer = PdfWriter(clone_from=w9)
+    box = next(w for _, n, w in form._widgets(writer.pages) if n == 1)
+    box[NameObject("/Ff")] = NumberObject(form.COMB)
+    box["/Parent"][NameObject("/MaxLen")] = NumberObject(40)
+    writer.write(w9)
+    if not fixed:
+        monkeypatch.setattr(form, "NumberObject", lambda _: NumberObject(0))
+    answer = await call("fill_form", path=str(w9), answers={"p1-1": "{last_name}"})
+    assert ("Problem with p1-1: filled in, but it may not show" in answer) != fixed
+
+
+async def test_reading_a_filled_form_doesnt_show_what_was_ticked(w9: Path) -> None:
+    details.save(JANE | {"sex": "Female"})
+    await call("fill_form", path=str(w9), answers={"p1-3": "{sex=Female}"})
+    answer = await call("read_form", path=str(w9.with_name("w9 - filled.pdf")))
+    assert "already filled" not in answer

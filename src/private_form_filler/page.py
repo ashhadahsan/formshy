@@ -1,7 +1,9 @@
 """The details page: a small website on this computer, open only until it's saved.
 
 Details go from the person's browser into a private file, never through the chat.
-The address holds a random secret, and requests from elsewhere get a 404.
+The address works once and leaves a cookie in that browser; anything without the
+cookie gets a 404. So seeing the address later, in a list of running programs or in
+the browser's history, is no use to anyone.
 """
 
 import html
@@ -18,7 +20,7 @@ from socketserver import TCPServer
 from string import Template
 from urllib.parse import parse_qs
 
-from .details import GROUPS, NAME, is_date, load, save
+from .details import GROUPS, NAME, OPTIONS, is_date, load, save
 
 LIFETIME = 30 * 60
 REOPEN_AFTER = 60
@@ -35,9 +37,22 @@ def label(name: str) -> str:
     return words.replace(" id", " ID").replace("Tax ID", "Tax ID or SSN")
 
 
+def _select(name: str, value: str) -> str:
+    choices = "".join(
+        f"<option{' selected' if x == value else ''}>{x}</option>"
+        for x in OPTIONS[name]
+    )
+    return (
+        f'<label>{label(name)}<select name="{name}"><option value=""></option>'
+        f"{choices}</select></label>"
+    )
+
+
 def _inputs(names: list[str], saved: dict[str, str]) -> str:
     return "".join(
-        f"<label>{html.escape(label(name))}"
+        _select(name, saved.get(name, ""))
+        if name in OPTIONS
+        else f"<label>{html.escape(label(name))}"
         f'<input name="{name}" type="{"date" if is_date(name) else "text"}" '
         f'value="{html.escape(saved.get(name, ""))}" autocomplete="off" '
         'spellcheck="false"></label>'
@@ -74,8 +89,13 @@ class _Handler(BaseHTTPRequestHandler):
         """Quiet: the address is a secret."""
 
     def _allowed(self) -> bool:
+        cookies = (self.headers.get("Cookie") or "").split("; ")
         ok = (
-            secrets.compare_digest(self.path.encode(), self.server.path.encode())
+            self.path == "/"
+            and any(
+                secrets.compare_digest(cookie.encode(), self.server.cookie.encode())
+                for cookie in cookies
+            )
             and self.headers.get("Host") == self.server.host
             and self.headers.get("Origin") in (None, f"http://{self.server.host}")
         )
@@ -103,7 +123,16 @@ class _Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self) -> None:
-        if self._allowed():
+        if self.headers.get("Host") == self.server.host and self.server.use(self.path):
+            self.send_response(303)
+            self.send_header(
+                "Set-Cookie", f"{self.server.cookie}; HttpOnly; SameSite=Strict; Path=/"
+            )
+            self.send_header("Location", "/")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+        elif self._allowed():
             self._send()
 
     def do_POST(self) -> None:
@@ -136,14 +165,24 @@ class _Page(ThreadingHTTPServer):
         self.saved = threading.Event()
         self.shown = 0.0
         self.host = f"127.0.0.1:{self.server_address[1]}"
-        self.path = "/" + secrets.token_urlsafe(24)
+        self.cookie = f"pff{self.server_address[1]}={secrets.token_urlsafe(24)}"
+        self.launches: set[str] = set()
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.timer = threading.Timer(LIFETIME, self.shutdown)
         self.timer.daemon = True
 
-    @property
-    def url(self) -> str:
-        return f"http://{self.host}{self.path}"
+    def launch(self) -> str:
+        """An address that opens the page once."""
+        path = "/" + secrets.token_urlsafe(24)
+        self.launches.add(path)
+        return f"http://{self.host}{path}"
+
+    def use(self, path: str) -> bool:
+        try:
+            self.launches.remove(path)  # Only one request can win this.
+        except KeyError:
+            return False
+        return True
 
     def server_bind(self) -> None:
         # Skips HTTPServer's own version, which asks DNS for this computer's name
@@ -170,7 +209,7 @@ def open_it(what: str) -> None:
     opens_files = "open" if sys.platform == "darwin" else "xdg-open"
     is_page = what.startswith("http")
     process = subprocess.Popen(  # noqa: S603
-        [sys.executable, "-c", OPENER] if is_page else [opens_files, what],
+        [sys.executable, "-I", "-c", OPENER] if is_page else [opens_files, what],
         stdin=subprocess.PIPE,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
@@ -195,5 +234,5 @@ def show(needed: list[str]) -> _Page:
             _page.thread.start()
         if time.monotonic() - _page.shown > REOPEN_AFTER:
             _page.shown = time.monotonic()
-            open_it(_page.url)
+            open_it(_page.launch())
         return _page

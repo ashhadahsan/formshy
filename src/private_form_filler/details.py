@@ -12,7 +12,15 @@ from pathlib import Path
 
 GROUPS: dict[str, list[str]] = {
     "Name": ["first_name", "middle_name", "last_name"],
-    "Birth": ["date_of_birth", "place_of_birth", "nationality", "sex"],
+    "Birth": [
+        "date_of_birth",
+        "place_of_birth",
+        "country_of_birth",
+        "nationality",
+        "country_of_citizenship",
+        "sex",
+        "marital_status",
+    ],
     "Address": ["street", "city", "region", "postcode", "country"],
     "Contact": ["email", "phone"],
     "Passport and ID": [
@@ -25,7 +33,20 @@ GROUPS: dict[str, list[str]] = {
     ],
     "Work": ["employer", "job_title"],
 }
+OPTIONS = {
+    "sex": ["Female", "Male", "Other"],
+    "marital_status": [
+        "Single",
+        "Married",
+        "Registered partnership",
+        "Separated",
+        "Divorced",
+        "Widowed",
+    ],
+}
 NAME = re.compile(r"[a-z][a-z0-9_]{1,40}")
+TICK_IF = re.compile(r"\{(\w+)=([^{}]+)\}")
+PART = re.compile(r"\{\w+:\d+-\d+\}")
 SLOT = re.compile(r"\{(\w+)(?::([^{}]+))?\}")
 MONTHS = [
     "January",
@@ -71,7 +92,7 @@ def save(details: dict[str, str]) -> None:
 
 
 def names_in(answer: str) -> list[str]:
-    return [match[1] for match in SLOT.finditer(answer)]
+    return [match[1] for how in (SLOT, TICK_IF) for match in how.finditer(answer)]
 
 
 def _one(value: str, how: str | None) -> str:
@@ -93,6 +114,13 @@ def _one(value: str, how: str | None) -> str:
         "DD": f"{day.day:02}",
     }
     return re.sub("|".join(words), lambda match: words[match[0]], how)
+
+
+def matches(answer: str, details: dict[str, str]) -> bool:
+    """Whether a tick like {sex=Female} applies to this person."""
+    if not (wanted := TICK_IF.fullmatch(answer.strip())):
+        return False
+    return details[wanted[1]].lower() == wanted[2].strip().lower()
 
 
 def put_in(answer: str, details: dict[str, str]) -> str:

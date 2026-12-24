@@ -4,6 +4,7 @@ The AI matches boxes to details by name. Values are put in here and never go bac
 to it: not in results, not in errors.
 """
 
+import re
 import sys
 from pathlib import Path
 from typing import Annotated
@@ -14,8 +15,18 @@ from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from . import page
-from .details import GROUPS, NAME, load, names_in, put_in
-from .form import Box, FormError, boxes, fill
+from .details import (
+    GROUPS,
+    NAME,
+    OPTIONS,
+    PART,
+    TICK_IF,
+    load,
+    matches,
+    names_in,
+    put_in,
+)
+from .form import Box, FormError, boxes, fill, tidy
 
 BOXES_PER_CALL = 150
 WAIT = 45.0
@@ -39,16 +50,25 @@ def _path(text: str) -> Path:
     return Path(text.strip().strip("'\"").replace("\\ ", " ")).expanduser()
 
 
+def _boxes(path: str) -> list[Box]:
+    try:
+        return boxes(_path(path))
+    except FormError as error:
+        raise ToolError(str(error)) from error
+
+
 def _describe(box: Box) -> str:
     kind = box.kind
+    if re.search(r"[^\W\d]", box.state) and box.state not in ("/On", "/Yes"):
+        kind += f' "{tidy(box.state[1:], 40)}"'
     if box.max_length:
         kind += f", fits {box.max_length}"
     if box.options:
-        shown = "; ".join(
-            option.strip() for option in box.options[:60] if option.strip()
-        )
+        shown = "; ".join(filter(None, (tidy(x, 60) for x in box.options[:60])))
         kind += f" of: {shown}"
-    return f"{box.id} [{kind}]{' (already filled)' if box.filled else ''} {box.label}"
+    # Which box is ticked is the answer itself, so that isn't mentioned.
+    filled = " (already filled)" if box.filled and box.kind == "text" else ""
+    return f"{box.id} [{kind}]{filled} {box.label}"
 
 
 @mcp.tool(
@@ -61,10 +81,7 @@ def read_form(
     first_page: Annotated[int, Field(ge=1)] = 1,
 ) -> str:
     """List the boxes in a PDF form, and the names of the details that are saved."""
-    try:
-        found = [box for box in boxes(_path(path)) if box.page >= first_page]
-    except FormError as error:
-        raise ToolError(str(error)) from error
+    found = [box for box in _boxes(path) if box.page >= first_page]
     shown = found[:BOXES_PER_CALL]
     more = ""
     if len(found) > len(shown):
@@ -87,6 +104,7 @@ def read_form(
         + (", ".join(name for name, value in saved.items() if not value) or "none")
         + "\nNot saved yet: "
         + (", ".join(unsaved) or "none")
+        + "".join(f"\n{name} is one of: {', '.join(x)}" for name, x in OPTIONS.items())
     )
 
 
@@ -141,8 +159,10 @@ def fill_form(
             "plain words for anything else, or both, like '{first_name} {last_name}'. "
             "Dates: {date_of_birth:DD/MM/YYYY}, in the order the form wants, also "
             "{date_of_birth:YYYY} for a box that takes one part. Split numbers: "
-            "{tax_id:1-3} is the first three characters. Tick boxes: yes. Choices: the "
-            "exact option. Leave out boxes that stay empty."
+            "{tax_id:1-3} is the first three characters. Tick boxes: yes, or a "
+            "condition on a saved detail, like {sex=Female}, on every box of the "
+            "group. Only the right one gets ticked, and you won't be told which. "
+            "Choices: the exact option. Leave out boxes that stay empty."
         ),
     ],
 ) -> str:
@@ -154,10 +174,34 @@ def fill_form(
             f"Not saved yet: {', '.join(missing)}. Call ask_for_details with these "
             "names, then fill_form again."
         )
-    ready = {key: put_in(answer, saved) for key, answer in answers.items()}
+    # Otherwise a box offering 0 to 9 would tell the AI a number, digit by digit.
+    kinds = {box.id: box.kind for box in _boxes(path)}
+    picks = {key for key, kind in kinds.items() if kind != "text"}
+    if sliced := sorted(k for k in picks & answers.keys() if PART.search(answers[k])):
+        raise ToolError(f"Parts like {{tax_id:1-3}} only go in text boxes: {sliced}")
+    asked = {key for key, answer in answers.items() if TICK_IF.search(answer)}
+    # Anywhere else, whether it gives an error would tell the AI the answer.
+    if wrong := sorted(
+        key
+        for key in asked
+        if kinds.get(key) not in ("tick", "radio")
+        or not TICK_IF.fullmatch(answers[key].strip())
+    ):
+        raise ToolError(
+            f"{{sex=Female}} and the like go alone, and only in tick boxes: {wrong}"
+        )
+    ready = {
+        key: put_in(answer, saved)
+        for key, answer in answers.items()
+        if key not in asked
+    }
     blank = sorted(key for key, value in ready.items() if not value)
     try:
-        out, problems = fill(_path(path), {k: v for k, v in ready.items() if v})
+        out, problems = fill(
+            _path(path),
+            {key: value for key, value in ready.items() if value}
+            | {key: "yes" for key in asked if matches(answers[key], saved)},
+        )
     except FormError as error:
         raise ToolError(str(error)) from error
     page.open_it(str(out))
@@ -165,9 +209,11 @@ def fill_form(
         f"Saved as {out.name}, next to the original, and opened it.",
         f"Filled {len(ready) - len(blank) - len(problems)} boxes.",
     ]
+    if asked:
+        lines.append(f"Ticked by saved details, where they match: {sorted(asked)}.")
     if blank:
         lines.append(f"Left empty, as the person prefers: {', '.join(blank)}.")
-    lines += [f"Not filled: {key}, {why}." for key, why in problems.items()]
+    lines += [f"Problem with {key}: {why}." for key, why in problems.items()]
     lines.append("Ask the person to check it, and to sign it themselves.")
     return "\n".join(lines)
 
