@@ -209,6 +209,11 @@ def main(program: str, out: Path) -> None:
             picture(str(out / f"{len(list(out.iterdir())) + 1}-{view}.png"))
             print(round(time.monotonic() - started, 1), "s", view, flush=True)
 
+        def next_step() -> bool:
+            click("#next")  # A second click says to go on in spite of empty boxes.
+            now = "return document.querySelector('main').className"
+            return bool(run(now) == "view-sign")
+
         see("home")
         print(run("return navigator.userAgent"))
         assert run("return document.getElementById('tool').value") == "codex"
@@ -226,15 +231,7 @@ def main(program: str, out: Path) -> None:
         assert question == "What is your name?", question
         assert run("return document.querySelector('#asks input').value") == "Zebedee"
         soon(lambda: run("return document.getElementById('sheet').naturalWidth") > 500)
-        soon(
-            lambda: (
-                click("#next")
-                or run(  # type: ignore[func-returns-value]
-                    "return document.querySelector('main').className"
-                )
-                == "view-sign"
-            )
-        )
+        soon(next_step)
         see("sign")
         run(DRAW)
         soon(lambda: run("return !document.getElementById('place').hidden"))
