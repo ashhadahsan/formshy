@@ -1,6 +1,6 @@
 # Formshy
 
-Your AI assistant fills in your PDF forms, and never sees your personal details.
+**Turn a PDF form into a web page.** Your AI assistant asks the questions in plain words and in your language, and never sees your answers.
 
 ![20-second demo: the assistant reads a visa form, you type your details on a private page, and the form is filled while the AI sees only codes such as {passport_number}](docs/demo.gif)
 
@@ -41,7 +41,21 @@ So far, whole forms were only filled in with Claude. For Codex, Gemini CLI, Curs
 
 The first start downloads about 170 MB, so if the app says it couldn't connect, give it a minute and try again.
 
-## Fill in a form
+## Turn a form into a web page
+
+Say "Turn this form into a web page", and choose the file on the page that opens. You can also give the path to it. A long form, such as a tax return, becomes a web page with named steps and questions in plain words, next to the real form. It saves while you type, so you can stop and go on later. Ask the assistant whenever you don't understand a question.
+
+**Totals add up by themselves.** Where the form says how, such as "add lines 1a to 1h", the assistant writes the recipe and your computer does the sum while you type. You see under each total how it was made, and you can type over it. The assistant doesn't see any amount.
+
+Formshy isn't a tax adviser. It only does the sums that are printed on the form. It doesn't look up tax rates or tables, and the assistant can misread a form, so check each sum before you send it.
+
+### Forms in another language
+
+The form can be in one language and the questions in yours. Say "I don't speak French, ask me in English". It was tried on a French visa form with the questions in English and in Urdu, and on a US tax form in Spanish. The buttons on the page are in English, and the answers have to be in Latin letters for now.
+
+## Or let the assistant fill it in
+
+For a form that mostly asks for details you've saved, the assistant can do it all.
 
 Ask "Fill in a form for me with Formshy", and a page opens where you choose the file. You can also give the path to the form. In Claude Code:
 
@@ -54,18 +68,6 @@ claude --tools "" "Fill in this form for me: /path/to/form.pdf"
 3. The filled copy opens for you to check. Your original stays as it is.
 
 **Many assistants can open files by themselves.** Formshy tells them not to open the finished form, but they could. In Claude Code, `--tools ""` stops that. In other apps, turn off the tools that read files or run commands while you fill in a form, if the app lets you. The same goes for any other tool you've connected that can read your files.
-
-### Long forms, step by step
-
-Say "I want to fill it in myself, step by step". A long form, such as a tax return, becomes a web page with named steps and questions in plain words, next to the real form. It saves while you type, so you can stop and go on later. Ask the assistant whenever you don't understand a question.
-
-**Totals add up by themselves.** Where the form says how, such as "add lines 1a to 1h", the assistant writes the recipe and your computer does the sum while you type. You see under each total how it was made, and you can type over it. The assistant doesn't see any amount.
-
-Formshy isn't a tax adviser. It only does the sums that are printed on the form. It doesn't look up tax rates or tables, and the assistant can misread a form, so check each sum before you send it.
-
-### Forms in another language
-
-The form can be in one language and the questions in yours. Say "I don't speak French, ask me in English". It was tried on a French visa form with the questions in English and in Urdu, and on a US tax form in Spanish. The buttons on the page are in English, and the answers have to be in Latin letters for now.
 
 ### Paper forms
 

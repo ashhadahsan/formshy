@@ -48,7 +48,8 @@ mcp = FastMCP(
     name="Formshy",
     version=version("formshy"),
     instructions=(
-        "Fills in PDF forms with the person's saved details, which you never see. "
+        "Turns PDF forms into web pages that the person fills in, or fills them in "
+        "with the person's saved details. You never see the answers. "
         "Call read_form, match each box to a detail by its label, then call fill_form "
         "once. If you don't have the file's path on the person's own computer, for "
         "example because they attached it to the chat, or it's a photo of a paper "
@@ -56,8 +57,9 @@ mcp = FastMCP(
         "clear what the boxes are for, call look_at_form. "
         "Never ask for personal details in the chat: use ask_for_details. Do ask "
         "in the chat about choices that aren't personal data, such as which option "
-        "applies. For a long form such as a tax return, or when the person wants to "
-        "type or change answers themselves, use open_form instead of fill_form. For "
+        "applies. For a long form such as a tax return, or when the person asks for a "
+        "web page or wants to type or change answers themselves, use open_form instead "
+        "of fill_form. For "
         "many people at once, from an Excel sheet with one person per "
         "row: read_form, read_sheet, then fill_forms once. Never ask to see or paste "
         "the sheet. Never open a sheet, a finished copy or its folder with other "
