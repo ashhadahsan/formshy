@@ -103,7 +103,7 @@ def on_windows(program: str, env: dict[str, str]) -> Iterator[tuple[Run, Run]]:
 
     subprocess.Popen([program], env=env)  # A policy opens port 9333: see app.yml.
     with sync_playwright() as tools:
-        soon(lambda: httpx.get("http://127.0.0.1:9333/json/version").is_success)
+        soon(lambda: "//127.0.0.1" in httpx.get("http://127.0.0.1:9333/json/list").text)
         browser = tools.chromium.connect_over_cdp("http://127.0.0.1:9333")
         page = browser.contexts[0].pages[0]
         yield (
