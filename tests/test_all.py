@@ -257,6 +257,23 @@ def test_only_this_page_in_this_browser_can_use_it() -> None:
         assert "><script>" not in again
 
 
+def test_a_page_that_is_closing_isnt_handed_out(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    send = page._Handler._send
+
+    def slow(self: Any, done: bool = False) -> None:
+        send(self, done)
+        time.sleep(0.5 * done)  # The browser has its answer, this thread goes on.
+
+    monkeypatch.setattr(page._Handler, "_send", slow)
+    first = page.show([])
+    with httpx.Client(follow_redirects=True) as browser:
+        shown = browser.get(first.launch())
+        browser.post(shown.url, data={"email": "x"})
+        assert page.show([]) is not first
+
+
 def test_asking_twice_opens_one_tab(monkeypatch: pytest.MonkeyPatch) -> None:
     opened: list[str] = []
     monkeypatch.setattr(page, "open_it", opened.append)

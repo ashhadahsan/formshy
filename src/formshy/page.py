@@ -151,9 +151,12 @@ class _Handler(BaseHTTPRequestHandler):
                 approve(self.server.titles)
         else:
             self._keep(fields)
-        self._send(done=True)
+        # Before the browser hears it, or show() could hand out this page as it closes.
         self.server.saved.set()
-        threading.Thread(target=self.server.shutdown).start()
+        try:
+            self._send(done=True)
+        finally:
+            threading.Thread(target=self.server.shutdown).start()
 
     def _keep(self, fields: dict[str, list[str]]) -> None:
         details = load()

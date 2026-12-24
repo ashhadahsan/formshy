@@ -1,6 +1,7 @@
 """A form for everyone on an Excel sheet. All people here are made up."""
 
 import stat
+import sys
 from datetime import date, datetime
 from pathlib import Path
 from typing import Any
@@ -113,7 +114,8 @@ async def test_fills_one_copy_per_row_and_tells_the_ai_no_values(
     )
     assert not [x for x in SECRETS.split() if x in answer]
     folder = w9.parent / "w9 - staff"
-    assert stat.S_IMODE(folder.stat().st_mode) == 0o700
+    if sys.platform != "win32":  # Windows has no mode bits.
+        assert stat.S_IMODE(folder.stat().st_mode) == 0o700
     assert sorted(x.name for x in folder.iterdir()) == [
         "0 Check list.xlsx",
         "003 Example Jane.pdf",

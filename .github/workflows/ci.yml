@@ -33,7 +33,8 @@ jobs:
       - name: Save and open details with the real keychain (Linux)
         if: runner.os == 'Linux'
         run: |
-          sudo apt-get install -y -qq gnome-keyring dbus-x11 > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends -qq gnome-keyring dbus-x11 > /dev/null
           dbus-run-session -- bash -c 'echo -n test | gnome-keyring-daemon --unlock > /dev/null && uv run python tests/real_keychain.py'
       - name: Install it the way people do
         run: uvx --from . python -c "import formshy.server, formshy.page"
