@@ -3,14 +3,19 @@ name: app
 # in its real window. Started by a push to desktop-app, or by hand.
 on:
   workflow_dispatch:
+    inputs:
+      from:
+        description: Use the installers of this earlier run, and don't build again
   push:
     branches: [desktop-app]
 permissions:
+  actions: read # The installers of an earlier run.
   contents: read
 env:
   CODEX: "@openai/codex@0.172.0"
 jobs:
   build:
+    if: ${{ !inputs.from }}
     strategy:
       fail-fast: false
       matrix:
@@ -44,15 +49,16 @@ jobs:
             app/target/release/bundle/appimage/*.AppImage
   use:
     needs: build
-    if: always()
+    if: ${{ !cancelled() }}
     strategy:
       fail-fast: false
       matrix:
         include:
           - { os: windows-latest, kind: exe, from: Windows }
           - { os: ubuntu-22.04, kind: deb, from: Linux }
-          - { os: ubuntu-latest, kind: deb, from: Linux }
-          - { os: ubuntu-latest, kind: AppImage, from: Linux }
+          - { os: ubuntu-24.04, kind: AppImage, from: Linux }
+          - { os: ubuntu-26.04, kind: deb, from: Linux }
+          - { os: ubuntu-26.04, kind: AppImage, from: Linux }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
@@ -66,6 +72,8 @@ jobs:
         with:
           name: ${{ matrix.from }}
           path: got
+          run-id: ${{ inputs.from || github.run_id }}
+          github-token: ${{ github.token }}
       - run: npm install -g $CODEX
         shell: bash
       - name: Install and use it (Windows)
@@ -75,11 +83,28 @@ jobs:
           $setup = Get-ChildItem got -Recurse -Filter *.exe | Select-Object -First 1
           Start-Process $setup.FullName -ArgumentList '/S' -Wait
           uv run --with playwright app/check.py "$env:LOCALAPPDATA\Formshy\formshy.exe" pictures
+      - name: What was on the screen (Windows)
+        if: failure() && runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-CimInstance Win32_Process | Where-Object Name -Match 'formshy|engine|codex|webview' | Format-List Name, ProcessId, CommandLine
+          Get-NetTCPConnection -State Listen | Where-Object LocalPort -In 4555, 9333 | Format-Table
+          Get-ChildItem 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients' | ForEach-Object { "$($_.GetValue('name')) $($_.GetValue('pv'))" }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $all = [System.Windows.Forms.SystemInformation]::VirtualScreen
+          $picture = New-Object System.Drawing.Bitmap $all.Width, $all.Height
+          [System.Drawing.Graphics]::FromImage($picture).CopyFromScreen($all.Location, [System.Drawing.Point]::Empty, $all.Size)
+          New-Item pictures -ItemType Directory -Force | Out-Null
+          $picture.Save("$PWD\pictures\screen.png")
       - name: Install and use it (Linux)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends -qq webkit2gtk-driver xvfb gnome-keyring dbus-x11 > /dev/null
+          sudo apt-get install -y --no-install-recommends -qq xvfb gnome-keyring dbus-x11 > /dev/null
+          for driver in webkit2gtk-driver webkitgtk-webdriver; do # The old and the new name.
+            sudo apt-get install -y --no-install-recommends -qq $driver > /dev/null 2>&1 || true
+          done
+          which WebKitWebDriver || apt-cache search webdriver
           if [ ${{ matrix.kind }} = deb ]; then
             sudo apt-get install -y -qq "$(find "$PWD/got" -name '*.deb')" > /dev/null
             program=/usr/bin/formshy
