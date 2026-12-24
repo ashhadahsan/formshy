@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formshy: turn a PDF form into a web page</title>
+<meta name="description" content="Give your AI assistant a tax return, a visa form or a school form. It asks you each question in plain words, and your answers stay on your computer.">
+<meta property="og:title" content="Turn a PDF form into a web page">
+<meta property="og:description" content="Give your AI assistant a tax return, a visa form or a school form. It asks you each question in plain words, and your answers stay on your computer.">
+<meta property="og:image" content="https://ashhadahsan.github.io/formshy/og.jpg">
+<meta property="og:url" content="https://ashhadahsan.github.io/formshy/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://ashhadahsan.github.io/formshy/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c6b3f'/%3E%3Crect x='7' y='13' width='18' height='7' rx='2' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preload" href="barlow.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: Barlow; src: url(barlow.woff2) format("woff2"); font-weight: 600; font-display: swap; }
+:root { color-scheme: light dark; --paper: #f2f4f1; --ink: #1a231c; --soft: #526057; --line: #c2ccc4; --field: #fff; --green: #1c6b3f; --on-green: #fff; --dark: #101411; --mint: #86d8a6; }
+@media (prefers-color-scheme: dark) { :root { --paper: #161c18; --ink: #e8eee9; --soft: #a6b3a9; --line: #3a463d; --field: #1f2722; --green: #86d8a6; --on-green: #10251a; --dark: #0c100d; } }
+* { box-sizing: border-box; margin: 0; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 1.125rem/1.6 system-ui, sans-serif; }
+.wrap { max-width: 1240px; margin-inline: auto; padding-inline: clamp(20px, 4vw, 40px); }
+h1, h2, .name { font-family: Barlow, "DIN Alternate", system-ui, sans-serif; font-weight: 600; line-height: 1.08; letter-spacing: -.012em; text-wrap: balance; }
+h1 { font-size: clamp(2.75rem, 5.7vw, 5.1rem); }
+h2 { font-size: clamp(1.9rem, 3.2vw, 2.6rem); }
+p { max-width: 62ch; }
+a { color: var(--green); text-underline-offset: .18em; }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; border-radius: 4px; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding-block: 22px; }
+header nav { display: flex; gap: 8px; }
+header a { color: var(--ink); text-decoration: none; padding: 10px 12px; }
+header a:hover { text-decoration: underline; }
+.name { font-size: 1.6rem; padding-inline: 0; }
+.hero { padding-block: clamp(28px, 5vw, 64px) 0; }
+.hero > p { color: var(--soft); font-size: clamp(1.15rem, 1.7vw, 1.4rem); line-height: 1.5; margin-top: 22px; max-width: 54ch; }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 30px; }
+.button { background: var(--green); color: var(--on-green); border-radius: 10px; padding: 14px 24px; font-weight: 600; text-decoration: none; }
+.button:hover { filter: brightness(1.1); }
+.clip { position: relative; }
+.clip video { display: block; width: 100%; height: auto; }
+.clip button { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(16, 20, 17, .62); color: #fff; cursor: pointer; display: grid; place-items: center; }
+.clip button:hover { background: rgba(16, 20, 17, .85); }
+.clip svg { width: 18px; height: 18px; fill: currentColor; }
+.hero .clip { margin-top: clamp(28px, 4vw, 48px); }
+.sees { background: var(--dark); color: #e8eee9; padding-block: clamp(56px, 8vw, 104px); }
+.sees .wrap { display: grid; gap: 40px; }
+.sees p { color: #b9c5bc; margin-top: 16px; }
+.sees a { color: var(--mint); }
+.sees code { color: var(--mint); font: .95em ui-monospace, Menlo, Consolas, monospace; }
+.features { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(56px, 7vw, 96px) clamp(28px, 6vw, 88px); padding-block: clamp(56px, 8vw, 104px); }
+.feature h2 { margin-top: 22px; }
+.feature p { color: var(--soft); margin-top: 10px; }
+.wide { grid-column: 1 / -1; }
+#install { border-top: 1px solid var(--line); padding-block: clamp(56px, 8vw, 96px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(28px, 6vw, 88px); }
+#install p { margin-top: 16px; }
+#install .button { display: inline-block; margin-top: 20px; }
+#install ul { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+h3 { font-size: 1rem; font-weight: 600; }
+#install li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+h3 { grid-column: 1 / -1; }
+pre { background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: .875rem/1.6 ui-monospace, Menlo, Consolas, monospace; }
+.copy { min-height: 44px; min-width: 88px; padding: 0 14px; font: 600 .9rem system-ui, sans-serif; color: var(--green); background: var(--field); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; }
+.copy:hover { border-color: var(--green); }
+.small { color: var(--soft); font-size: 1rem; }
+.limits { border-top: 1px solid var(--line); padding-block: clamp(56px, 8vw, 96px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px clamp(28px, 6vw, 88px); }
+.limits ul { padding-left: 1.1em; display: grid; gap: 12px; }
+footer { border-top: 1px solid var(--line); color: var(--soft); padding-block: 28px 48px; display: flex; flex-wrap: wrap; gap: 8px 28px; }
+@media (prefers-color-scheme: dark) { .clip video { border-radius: 14px; } }
+@media (max-width: 760px) { .features, #install, .limits { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style>
+<div class="wrap">
+<header><a class="name" href="#top" id="top">Formshy</a><nav><a href="#install">Install</a><a href="https://github.com/ashhadahsan/formshy">GitHub</a></nav></header>
+<main class="hero">
+<h1>Turn a PDF form into a web page.</h1>
+<p>Give your AI assistant a tax return, a visa form or a school form. It asks you each question in plain words, and your answers stay on your computer.</p>
+<div class="go"><a class="button" href="#install">Install Formshy</a><a href="v/tour.mp4">Watch the 40-second video</a></div>
+<figure class="clip"><video src="v/hero.mp4" poster="v/hero.jpg" width="1600" height="764" muted loop playsinline controls preload="none" aria-label="A US tax return lifts apart and becomes a web page with named steps, plain questions, and the real form next to them."></video></figure>
+</main>
+</div>
+<section class="sees"><div class="wrap">
+<div><h2>The AI doesn’t see your answers</h2>
+<p>It reads the empty form and works out what goes in which box. For each detail it only writes a name, such as <code>{passport_number}</code>, and your computer puts in the real one.</p>
+<p>It does see what you type in the chat. Some assistants can also open files on your computer, so <a href="https://github.com/ashhadahsan/formshy#or-let-the-assistant-fill-it-in">turn that off</a> while you fill in a form.</p></div>
+<figure class="clip"><video src="v/sees.mp4" poster="v/sees.jpg" width="1600" height="900" muted loop playsinline controls preload="none" aria-label="Two copies of the same visa form fill in side by side. The one the AI sees has names such as passport_number in its boxes. The one you get has the real details."></video></figure>
+</div></section>
+<div class="wrap">
+<div class="features">
+<section class="feature">
+<figure class="clip"><video src="v/totals.mp4" poster="v/totals.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="Three amounts are typed in, and the total under them changes by itself, on the page and on the form."></video></figure>
+<h2>The totals add up by themselves</h2>
+<p>Where the form says “add lines 25a through 25c”, your computer does the sum while you type. You see how each total was made, and you can type over it.</p>
+</section>
+<section class="feature">
+<figure class="clip"><video src="v/languages.mp4" poster="v/languages.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="The same box on a French form is asked for in English and then in Urdu. A US form is asked for in Spanish."></video></figure>
+<h2>It asks in your language</h2>
+<p>Read a French form in English, or a US form in Spanish. The answers have to be in Latin letters for now.</p>
+</section>
+<section class="feature">
+<figure class="clip"><video src="v/details.mp4" poster="v/details.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="A name and a passport number are typed on a private page."></video></figure>
+<h2>Or let the AI fill it in</h2>
+<p>Save your name, address and passport number once, on a page on your own computer. After that the assistant can fill in a whole form with them.</p>
+</section>
+<section class="feature">
+<figure class="clip"><video src="v/paper.mp4" poster="v/paper.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="A photo of a paper form gets boxes on it, and then the answers appear in them."></video></figure>
+<h2>Paper forms work too</h2>
+<p>Take a photo of the empty form. You say if the assistant may look at it, and it marks where the answers go. Flat, straight photos work best.</p>
+</section>
+<section class="feature">
+<figure class="clip"><video src="v/sign.mp4" poster="v/sign.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="A signature is drawn, placed on the form, and the Sign button is pressed."></video></figure>
+<h2>Sign on your screen</h2>
+<p>Draw your signature once, then click where it goes. Only you can press Sign. It’s a picture of your signature, and some offices only accept ink.</p>
+</section>
+<section class="feature">
+<figure class="clip"><video src="v/later.mp4" poster="v/later.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="A list of three saved forms. The first one opens again with its answers."></video></figure>
+<h2>Stop, and go on later</h2>
+<p>Every form is saved while you type, encrypted on your computer. Open it again to finish it or to change an answer.</p>
+</section>
+<section class="feature wide">
+<figure class="clip"><video src="v/people.mp4" poster="v/people.jpg" width="1600" height="800" muted loop playsinline controls preload="none" aria-label="A spreadsheet with 20 people, and 20 filled visa forms appearing next to it."></video></figure>
+<h2>One form for many people</h2>
+<p>Give it a spreadsheet with one person in each row. In a test, 20 visa forms took 33 seconds. The assistant sees the column names, but not the rows.</p>
+</section>
+</div>
+<section id="install">
+<div><h2>Install it</h2>
+<p>In the Claude desktop app, download this file and double-click it. You don’t need anything else.</p>
+<a class="button" href="https://github.com/ashhadahsan/formshy/releases/latest/download/formshy.mcpb">Download for Claude</a>
+<p>In any other app, install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> first, then run the line for your app.</p>
+<p>Then say: <strong>“Turn this form into a web page.”</strong></p>
+<p class="small">The first start downloads about 170 MB, so give it a minute. Whole forms have only been filled in with Claude so far. Codex, Gemini CLI and Cursor were checked to connect.</p></div>
+<ul>
+<li><h3>Claude Code</h3><pre tabindex="0"><code>claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy</code></pre></li>
+<li><h3>Codex</h3><pre tabindex="0"><code>codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy</code></pre></li>
+<li><h3>Gemini CLI</h3><pre tabindex="0"><code>gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy</code></pre></li>
+<li><h3>VS Code</h3><pre tabindex="0"><code>code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.3.0","formshy"]}'</code></pre></li>
+<li><h3>Cursor and most others, in their MCP settings</h3><pre tabindex="0"><code>{ "mcpServers": { "formshy": { "command": "uvx", "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.3.0", "formshy"] } } }</code></pre></li>
+</ul>
+</section>
+<section class="limits">
+<h2>What it can’t do yet</h2>
+<ul>
+<li>It isn’t a tax adviser. It does the sums printed on the form, and doesn’t look up rates or tables.</li>
+<li>It can’t write Chinese, Arabic, Cyrillic or other non-Latin letters on a form.</li>
+<li>It can’t change a form that already has a digital signature in it.</li>
+<li>It’s an early version. Always check a form before you send it.</li>
+</ul>
+</section>
+<footer><span>Free and open source, MIT licence</span><a href="https://github.com/ashhadahsan/formshy">Code on GitHub</a><a href="https://github.com/ashhadahsan/formshy/issues">Report a problem</a><span>The clips are real runs, sped up, with made-up people.</span></footer>
+</div>
+<script>
+const PLAY = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4 2l12 7-12 7z"/></svg>', PAUSE = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3 2h4v14H3zM11 2h4v14h-4z"/></svg>';
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches, stopped = new Set();
+// A clip only plays while it's on the screen, and never after its pause button was pressed.
+const watch = new IntersectionObserver((seen) => seen.forEach(({ target: v, isIntersecting: on }) => on && !still && !stopped.has(v) ? v.play().catch(() => {}) : v.pause()), { threshold: 0.25 });
+for (const v of document.querySelectorAll(".clip video")) {
+  v.controls = false;
+  const b = document.createElement("button");
+  const draw = () => { b.innerHTML = v.paused ? PLAY : PAUSE; b.setAttribute("aria-label", v.paused ? "Play the clip" : "Pause the clip"); };
+  b.onclick = () => { if (v.paused) { stopped.delete(v); v.play(); } else { stopped.add(v); v.pause(); } };
+  v.onplay = v.onpause = draw; draw(); v.after(b); watch.observe(v);
+}
+for (const pre of document.querySelectorAll("pre")) {
+  const b = document.createElement("button"); b.className = "copy"; b.textContent = "Copy";
+  b.onclick = async () => { await navigator.clipboard.writeText(pre.textContent); b.textContent = "Copied"; setTimeout(() => { b.textContent = "Copy"; }, 2000); };
+  pre.after(b);
+}
+</script>
+</html>
