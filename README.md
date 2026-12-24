@@ -19,5 +19,6 @@ To see or change your details: `uv run private-form-filler details`
 - Details are saved in `~/.private-form-filler/details.json`. Only your user account can open it, but it isn't encrypted yet.
 - `--tools ""` matters: an assistant that can open any file could read that one, or the finished form.
 - What you type in the chat, the assistant does see.
-- It only fills PDFs that have real boxes. Scans and flat pages don't work yet, and neither do alphabets other than Latin.
+- Flat PDFs, without boxes you can click into, work if the questions sit in a table or have dotted lines and tick squares. It works out where the blanks are, so check those extra carefully.
+- Scans don't work yet, and neither do alphabets other than Latin.
 - Always check the form before you send it, and sign it yourself.

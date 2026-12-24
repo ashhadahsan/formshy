@@ -3,6 +3,7 @@
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
+from io import BytesIO
 from pathlib import Path
 from typing import Any
 
@@ -17,6 +18,8 @@ from pypdf.generic import (
     NumberObject,
     TextStringObject,
 )
+
+from .flat import add_boxes
 
 HIDDEN, NO_VIEW = 1 << 1, 1 << 5
 READ_ONLY, MULTILINE, RADIO, PUSH = 1, 1 << 12, 1 << 15, 1 << 16
@@ -95,6 +98,12 @@ def _open(path: Path) -> PdfReader:
         reader = PdfReader(path)
         if not reader.pages:
             raise FormError("This PDF has no pages.")
+        if next(_widgets(reader.pages), None) is None:
+            writer = PdfWriter(clone_from=reader)
+            add_boxes(path, writer)
+            copy = BytesIO()
+            writer.write(copy)
+            reader = PdfReader(copy)
     except (PyPdfError, OSError) as error:
         raise FormError(
             "I can't open this file. It may be locked or not a PDF."
@@ -171,8 +180,8 @@ def boxes(path: Path) -> list[Box]:
     document.close()
     if not found:
         raise FormError(
-            "This PDF has no boxes to fill in. It's probably a scan or a flat page, "
-            "and I can't fill those yet."
+            "I found nothing to fill in on this PDF. It's probably a scan, and I "
+            "can't read those yet."
         )
     return found
 

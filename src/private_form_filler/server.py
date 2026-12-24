@@ -14,7 +14,7 @@ from fastmcp.exceptions import ToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from . import page
+from . import flat, page
 from .details import (
     GROUPS,
     NAME,
@@ -91,6 +91,12 @@ def read_form(
         else:
             shown, last = [box for box in found if box.page == last], last + 1
         more = f"\nMore boxes: call read_form again with first_page={last}."
+    if found and found[0].name.startswith(flat.NAME):
+        more += (
+            "\nThis PDF has no boxes of its own. These were worked out from its lines "
+            "and tick squares, so one may be missing or belong to another question. "
+            "Tell the person that, and leave out anything for official use."
+        )
     saved = load()
     usual = [name for names in GROUPS.values() for name in names]
     unsaved = [name for name in usual if name not in saved]

@@ -1,5 +1,6 @@
 """Through a real MCP client, on a real form: the US W-9, which has no labels."""
 
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -13,6 +14,7 @@ from fastmcp.exceptions import ToolError
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import (
     ArrayObject,
+    DecodedStreamObject,
     DictionaryObject,
     NameObject,
     NumberObject,
@@ -326,3 +328,78 @@ async def test_reading_a_filled_form_doesnt_show_what_was_ticked(w9: Path) -> No
     await call("fill_form", path=str(w9), answers={"p1-3": "{sex=Female}"})
     answer = await call("read_form", path=str(w9.with_name("w9 - filled.pdf")))
     assert "already filled" not in answer
+
+
+@pytest.fixture
+def flat_form(home: Path) -> Path:
+    """A page without boxes: a table with three questions, as visa forms have."""
+    writer = PdfWriter()
+    sheet = writer.add_blank_page(400, 300)
+    lines = "0.5 w 20 250 360 .5 re f 20 200 360 .5 re f 20 120 360 .5 re f "
+    lines += "20 120 .5 130 re f 200 120 .5 130 re f 380 120 .5 130 re f "
+    lines += "210 170 8 8 re S 210 150 8 8 re S "
+
+    def words(x: int, y: int, text: str) -> str:
+        return f"BT /F1 9 Tf {x} {y} Td ({text}) Tj ET "
+
+    text = words(24, 238, "1. Surname:") + words(210, 238, "2. Date of birth:")
+    text += words(24, 186, "3. Home address:") + words(210, 186, "4. Sex:")
+    text += words(222, 171, "Male") + words(222, 151, "Female")
+    text += words(24, 90, "Permit no. ........................ Printed: nothing here")
+    content = DecodedStreamObject()
+    content.set_data((lines + text).encode())
+    sheet[NameObject("/Contents")] = writer._add_object(content)
+    kind = {"/Type": "/Font", "/Subtype": "/Type1", "/BaseFont": "/Helvetica"}
+    font = DictionaryObject({NameObject(k): NameObject(v) for k, v in kind.items()})
+    fonts = DictionaryObject({NameObject("/F1"): font})
+    sheet[NameObject("/Resources")] = DictionaryObject({NameObject("/Font"): fonts})
+    path = home / "flat.pdf"
+    writer.write(path)
+    return path
+
+
+async def test_finds_the_blanks_of_a_flat_form(flat_form: Path) -> None:
+    answer = await call("read_form", path=str(flat_form))
+    assert re.findall(r"^p1-\d+ .*", answer, re.M) == [
+        "p1-1 [text] question: 1 Surname:",
+        "p1-2 [text] question: 2 Date of birth:",
+        "p1-3 [text] question: 3 Home address:",
+        "p1-4 [tick] right: Male / above: 4 Sex:",
+        "p1-5 [tick] right: Female / left: Male / above: 4 Sex:",
+        "p1-6 [text] left: Permit no",
+    ]
+    assert "no boxes of its own" in answer
+
+
+async def test_fills_a_flat_form_inside_its_blanks(flat_form: Path) -> None:
+    details.save(JANE | {"sex": "Female"})
+    answers = {
+        "p1-1": "{last_name}",
+        "p1-3": "{street}, a town with a rather long name, Some Country",
+        "p1-4": "{sex=Male}",
+        "p1-5": "{sex=Female}",
+        "p1-6": "{tax_id}",
+    }
+    answer = await call("fill_form", path=str(flat_form), answers=answers)
+    assert "Problem" not in answer
+    out = flat_form.with_name("flat - filled.pdf")
+    assert {x.id for x in boxes(out) if x.filled} == answers.keys() - {"p1-4"}
+    document = pdfium.PdfDocument(out)
+    document.init_forms()
+    document[0].flatten()
+    text = document[0].get_textpage()
+    assert text.get_text_bounded(20, 201, 199, 250).split() == [
+        "1.",
+        "Surname:",
+        "Example",
+    ]
+    address = text.get_text_bounded(20, 121, 199, 200)
+    assert "1 Test Street" in address and "Some Country" in address
+
+
+async def test_a_page_without_blanks_says_so(home: Path) -> None:
+    writer = PdfWriter()
+    writer.add_blank_page(100, 100)
+    writer.write(home / "scan.pdf")
+    with pytest.raises(ToolError, match="probably a scan"):
+        await call("read_form", path=str(home / "scan.pdf"))
