@@ -25,9 +25,9 @@ from pypdf.generic import (
 NAME = "found_"  # What the boxes made here are called, so others can tell.
 SQUARES = "☐□❏❑❒\uf0a8\uf06f\uf071\uf072"
 THIN, WIDE_GAP, TWO_LINES = 2.5, 20.0, 24.0
+EMAIL = re.compile(r"(?<!\S)\S+@\S+")
 PRIVATE = re.compile(
-    r"(?<!\S)[^\s@]{1,256}@\S+"  # An email address.
-    r"|\b\d{1,2} ?[./-] ?\d{1,2} ?[./-] ?\d{2,4}\b"  # 3/2/90
+    r"\b\d{1,2} ?[./-] ?\d{1,2} ?[./-] ?\d{2,4}\b"  # 3/2/90
     r"|\b(?=\w*\d\w*\d\w*\d)\w{5,}"  # X1234567, AB12C345
     r"|\d(?:[ ./-]{0,3}\d){4,}"  # 555 0100
 )
@@ -46,8 +46,10 @@ def hide(text: str) -> str:
     A flat form may have been filled in before, and then answers are plain words.
     Give it the text as printed: cut or tidied text can hide what it was.
     """
-    text = WRITTEN_DATE.sub(r"\1#", text[:4000])
-    return PRIVATE.sub("#", re.sub(r"\s+", " ", text))
+    lines = (" ".join(line.split()) for line in text[:4000].splitlines())
+    text = WRITTEN_DATE.sub(r"\1#", "\n".join(lines)).replace("\n", " ")
+    # Emails first, or the digits in one get hidden and the rest of it stays.
+    return PRIVATE.sub("#", EMAIL.sub("#", text)).strip()
 
 
 @dataclass
@@ -186,7 +188,7 @@ def _pieces(letters: list[tuple[str, Rect]]) -> list[_Piece]:
     for piece in pieces:
         if piece.kind == "dots" and piece.rect[2] - piece.rect[0] < 25:
             piece.kind = "text"
-        piece.text = WRITTEN_DATE.sub(r"\1#", piece.text)
+        piece.text = hide(piece.text)
     return pieces
 
 
