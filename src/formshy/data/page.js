@@ -1,6 +1,6 @@
 "use strict";
 const ui = (id) => document.getElementById(id);
-const view = document.querySelector("main");
+const view = document.querySelector("main"), app = "app" in view.dataset;
 
 function choose() {
   ui("file").onchange = async () => {
@@ -44,15 +44,65 @@ async function send(what) {
   }).catch(() => null);
   return answer && answer.ok ? answer.json() : null;
 }
-const gone = "Not saved. This page has closed, so ask your assistant to open your forms again.";
+const gone = app
+  ? "Not saved. Something went wrong, so close Formshy and open it again."
+  : "Not saved. This page has closed, so ask your assistant to open your forms again.";
+const click = (id, what) => { ui(id).onclick = async () => { if (await send(what)) location.reload(); }; };
+
+function home() {
+  const drop = ui("drop"), wrong = ui("failed");
+  const settings = () => send({ do: "settings", values: { language: ui("language").value, tool: ui("tool").value } });
+  const take = async (files) => {
+    wrong.textContent = "";
+    if (files.length !== 1 || !/\.pdf$/i.test(files[0].name)) {
+      wrong.textContent = "Choose one PDF. Photos of paper forms don't work in the app yet.";
+      return;
+    }
+    await settings();
+    const headers = { "X-File-Name": encodeURIComponent(files[0].name) };
+    const answer = await fetch("/", { method: "POST", headers, body: files[0] }).catch(() => null);
+    if (answer && answer.ok) location.reload();
+    else wrong.textContent = "That file didn't work. Choose a PDF up to 50 MB.";
+  };
+  ui("pdf").onchange = () => { if (ui("pdf").files.length) take([...ui("pdf").files]); };
+  // Anywhere in the window, or a miss would open the PDF instead of the app
+  window.ondragover = (e) => { e.preventDefault(); drop.classList.add("over"); };
+  window.ondragleave = (e) => { if (!e.relatedTarget) drop.classList.remove("over"); };
+  window.ondrop = (e) => {
+    e.preventDefault();
+    drop.classList.remove("over");
+    if (ui("tool").value) take([...e.dataTransfer.files]);
+  };
+  ui("language").onchange = settings;
+  ui("tool").onchange = async () => { await settings(); location.reload(); };
+  click("retry", { do: "again" });
+  click("look", { do: "check" });
+  click("mine", { do: "details" });
+}
+
+function busy() {
+  const look = async () => {
+    const answer = await send({ do: "status" });
+    if (answer && answer.view !== "busy") { location.reload(); return; }
+    if (answer) ui("time").textContent = Math.floor(answer.seconds / 60) + ":" + String(answer.seconds % 60).padStart(2, "0");
+    setTimeout(look, 1000);
+  };
+  click("stop", { do: "stop" });
+  look();
+}
 
 function history() {
   document.querySelectorAll("article button").forEach((button) => {
     button.onclick = async () => {
       const row = button.closest("article"), what = button.dataset.do;
-      if (what === "delete" && !confirm("Delete the answers for " + row.querySelector("b").textContent + "?")) return;
+      if (what === "delete" && !button.dataset.sure) {
+        button.dataset.sure = "yes";
+        button.textContent = "Really delete?";
+        setTimeout(() => { delete button.dataset.sure; button.textContent = "Delete"; }, 4000);
+        return;
+      }
       const answer = await send({ do: what, id: row.dataset.id });
-      if (!answer || answer.wrong) alert(answer ? answer.wrong : gone);
+      if (!answer || answer.wrong) ui("oops").textContent = answer ? answer.wrong : gone;
       else if (what === "delete") row.remove();
       else location.reload();
     };
@@ -337,6 +387,9 @@ function sign() {
   if (ink) place(); else step();
 }
 
+click("back", { do: "history" });
+if (view.className === "view-home") { home(); history(); }
+if (view.className === "view-busy") busy();
 if (view.className === "view-pick") choose();
 if (view.className === "view-sign") sign();
 if (view.className === "view-fill") fill();

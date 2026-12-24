@@ -462,6 +462,50 @@ Answers = Annotated[
 ]
 
 
+def begin(
+    path: str,
+    answers: dict[str, str],
+    questions: dict[str, str],
+    headings: dict[str, str],
+    leave_out: list[str],
+    totals: dict[str, str],
+    decimal_comma: bool,
+) -> work.Work:
+    """Keep a form with its questions, ready for the page. Errors are for the AI."""
+    answers, saved = _trimmed(answers), defaultdict(str, _saved())
+    saved["today"] = date.today().isoformat()
+    here = [key for key, answer in answers.items() if answer == "{signature}"]
+    answers = {key: answer for key, answer in answers.items() if key not in here}
+    blank, form = _blank(path, answers), _path(path)
+    given = {*here, *questions, *headings, *leave_out}
+    if unknown := sorted(given - blank.boxes.keys()):
+        raise ToolError(f"The form has no such boxes: {', '.join(unknown)}")
+    if twice := sorted(totals.keys() & {*here, *answers, *leave_out}):
+        raise ToolError(f"These have a total, so nothing else: {', '.join(twice)}")
+    for name in {name for answer in answers.values() for name in names_in(answer)}:
+        saved[name]  # So that one that isn't saved is empty, and asked on the page.
+    try:
+        already, sums_ = values(form), _sums(blank, totals)
+        make_key()
+        return work.start(
+            form,
+            work.Work(
+                name=_title(form),
+                folder=str(form.parent.absolute()),
+                values={**already, **fill_in(answers, saved)},
+                questions={key: tidy(text, 300) for key, text in questions.items()},
+                headings={key: tidy(text, 60) for key, text in headings.items()},
+                left_out=leave_out,
+                sign_at=here,
+                totals=sums_,
+                own=[key for key in sums_ if already.get(key)],
+                comma=decimal_comma,
+            ),
+        )
+    except (LockedError, FormError) as error:
+        raise ToolError(str(error)) from error
+
+
 @mcp.tool(
     annotations=ToolAnnotations(
         title="Open the form as a page",
@@ -512,39 +556,8 @@ def open_form(
     themselves. Answer what you can, and the rest is asked there. They check, change
     and sign it there too. You won't see any answer, and you can still explain things.
     """
-    answers, saved = _trimmed(answers), defaultdict(str, _saved())
-    saved["today"] = date.today().isoformat()
-    here = [key for key, answer in answers.items() if answer == "{signature}"]
-    answers = {key: answer for key, answer in answers.items() if key not in here}
-    blank, form = _blank(path, answers), _path(path)
-    given = {*here, *questions, *headings, *leave_out}
-    if unknown := sorted(given - blank.boxes.keys()):
-        raise ToolError(f"The form has no such boxes: {', '.join(unknown)}")
-    if twice := sorted(totals.keys() & {*here, *answers, *leave_out}):
-        raise ToolError(f"These have a total, so nothing else: {', '.join(twice)}")
-    for name in {name for answer in answers.values() for name in names_in(answer)}:
-        saved[name]  # So that one that isn't saved is empty, and asked on the page.
-    try:
-        already, sums_ = values(form), _sums(blank, totals)
-        make_key()
-        item = work.start(
-            form,
-            work.Work(
-                name=_title(form),
-                folder=str(form.parent.absolute()),
-                values={**already, **fill_in(answers, saved)},
-                questions={key: tidy(text, 300) for key, text in questions.items()},
-                headings={key: tidy(text, 60) for key, text in headings.items()},
-                left_out=leave_out,
-                sign_at=here,
-                totals=sums_,
-                own=[key for key in sums_ if already.get(key)],
-                comma=decimal_comma,
-            ),
-        )
-        opened = page.show([], item=item)
-    except (LockedError, FormError) as error:
-        raise ToolError(str(error)) from error
+    item = begin(path, answers, questions, headings, leave_out, totals, decimal_comma)
+    opened = page.show([], item=item)
     if opened.saved.wait(WAIT):
         return f"They finished it. It's {item.state.lower()}."
     return (

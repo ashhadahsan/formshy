@@ -28,6 +28,7 @@ from urllib.parse import parse_qs, unquote
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
 from . import paper, work
+from .ai import TOOLS
 from .details import (
     GROUPS,
     NAME,
@@ -40,7 +41,8 @@ from .details import (
     save_signature,
 )
 from .form import FormError, blank_of, boxes, filled, free
-from .sign import Ink, Mark, Page, Signing, prepare, sign
+from .sign import Ink, Mark, Signing, prepare, sign
+from .sign import Page as Sheet
 from .work import Work
 
 LIFETIME = 30 * 60
@@ -66,6 +68,7 @@ KINDS = {
     ),
 }
 MOST = {
+    "home": 50_000_000,
     "pick": 50_000_000,
     "sign": 500_000,
     "fill": 500_000,
@@ -122,7 +125,7 @@ def files() -> Path:
     return path
 
 
-def _pages(pages: list[Page]) -> str:
+def _pages(pages: list[Sheet]) -> str:
     return "".join(
         f'<figure data-width="{page.width}" data-height="{page.height}">'
         f'<img src="/{number}" alt="Page {number}" width="{page.width:.0f}" '
@@ -144,18 +147,44 @@ def _rows(works: list[Work]) -> str:
     )
 
 
-def _render(nonce: str, page: "_Page", done: bool) -> str:
+def _ended(job: Signing | None) -> tuple[str, str]:
+    """What happened, once they've answered."""
+    if not job:
+        return "Saved", "Go back to your assistant."
+    if job.out:
+        return "Signed", f'Saved as "{job.out.name}".'
+    if job.kept:
+        return "Saved", f'Saved as "{job.kept.name}", not signed.'
+    return "Not signed", job.problem or "The form stays as it is."
+
+
+def _tools(page: "Page") -> str:
+    """The AI tools to choose from, or how to get one."""
+    now = page.settings.get("tool")
+    return "".join(
+        f'<option value="{key}"{" selected" if key == now else ""}>{TOOLS[key].name}'
+        "</option>"
+        for key, state in page.states.items()
+        if state == "ready"
+    )
+
+
+def _missing(page: "Page") -> str:
+    return "".join(
+        f"<li><b>{TOOLS[key].name}</b>: "
+        + (
+            f"sign in by typing <code>{TOOLS[key].sign_in}</code> in a terminal."
+            if state == "signed out"
+            else f"not on this computer yet. Get it at <code>{TOOLS[key].get}</code>"
+        )
+        + "</li>"
+        for key, state in page.states.items()
+    )
+
+
+def _render(nonce: str, page: "Page", done: bool) -> str:
     needed, titles, job = page.needed, page.titles, page.signing
-    if done and job and job.out:
-        ended = "Signed", f'Saved as "{html.escape(job.out.name)}". You can close this.'
-    elif done and job:
-        problem = html.escape(job.problem) or "The form stays as it is."
-        ended = "Not signed", f"{problem} You can close this page."
-        if job.kept:
-            name = html.escape(job.kept.name)
-            ended = "Saved", f'Saved as "{name}", not signed. You can close this page.'
-    else:
-        ended = "Saved", "Go back to your assistant. You can close this page."
+    ended = _ended(job)
     view = "done" if done else page.view
     _, pick, why = KINDS[page.kind or ".pdf"]
     signature = load_signature() if view == "sign" else None
@@ -173,7 +202,18 @@ def _render(nonce: str, page: "_Page", done: bool) -> str:
         nonce=nonce,
         view=view,
         done=ended[0],
-        after=ended[1],
+        after=f"{html.escape(ended[1])} You can close this page.",
+        app="data-app" if page.stays else "",
+        note=html.escape(page.note),
+        trouble=html.escape(page.trouble),
+        again="" if page.trouble and page.form else "hidden",
+        busy=html.escape(page.form.stem if page.form else ""),
+        language=html.escape(page.settings.get("language", "")),
+        tools=_tools(page) if view == "home" else "",
+        some="" if page.settings.get("tool") else "hidden",
+        none="hidden" if page.settings.get("tool") else "",
+        missing=_missing(page) if view == "home" else "",
+        tool=TOOLS[page.settings["tool"]].name if page.settings.get("tool") else "",
         pick=pick,
         why=why,
         accept=".pdf,image/*" if page.kind == ".pdf" else page.kind,
@@ -187,9 +227,9 @@ def _render(nonce: str, page: "_Page", done: bool) -> str:
         back="" if page.work else "hidden",
         form=html.escape(page.work.name if page.work else ""),
         work=html.escape(json.dumps(page.fields())) if view == "fill" else "",
-        works=_rows(work.every()) if view == "history" else "",
+        works=_rows(work.every()) if view in ("history", "home") else "",
         script=f'<script nonce="{nonce}">{SCRIPT}</script>'
-        if view in ("sign", "pick", "fill", "history")
+        if page.stays or view in ("sign", "pick", "fill", "history")
         else "",
         titles="".join(f"<li>{html.escape(title)}</li>" for title in titles),
         title="This form needs a few details" if needed else "Your details",
@@ -200,7 +240,7 @@ def _render(nonce: str, page: "_Page", done: bool) -> str:
 
 
 class _Handler(BaseHTTPRequestHandler):
-    server: "_Page"
+    server: "Page"
     timeout = 10
 
     def log_message(self, format: str, *args: object) -> None:
@@ -226,6 +266,8 @@ class _Handler(BaseHTTPRequestHandler):
         if self.path == "/":
             body = _render(nonce, self.server, done).encode()
             kind = "text/html; charset=utf-8"
+            if self.server.stays:
+                self.server.note = self.server.trouble = ""  # Said once.
         else:
             body = self.server.pages()[int(self.path[1:]) - 1].picture
             kind = "image/png"
@@ -276,12 +318,18 @@ class _Handler(BaseHTTPRequestHandler):
         if self.headers.get("Content-Type") == "application/json":
             self._step(body)
             return
-        if self.server.view not in ("form", "check", "look", "pick", "sign"):
+        if self.server.view not in ("form", "check", "look", "pick", "sign", "home"):
             self.send_error(404)
             return
-        if self.server.kind:
+        taking = self.server.view in ("pick", "home")
+        if taking:
             if not self._take(body):
                 self.send_error(415)
+                return
+            if self.server.stays:
+                with self.server.busy:
+                    self.server.took(chosen.pop(self.server.kind))
+                self._answer("application/json", b"{}")
                 return
             fields = {}
         else:
@@ -289,26 +337,38 @@ class _Handler(BaseHTTPRequestHandler):
             fields = parse_qs(text, keep_blank_values=True)
         if self.server.work and fields.get("answer") == ["back"]:
             self.server.fill(self.server.work)
-            self.send_response(303)
-            self.send_header("Location", "/")
-            self.send_header("Content-Length", "0")
-            self.end_headers()
+            self._again()
             return
         if self.server.signing:
             self._sign(self.server.signing, fields)
-        elif self.server.kind:
+        elif taking:
             pass
         elif self.server.titles:
             if fields.get("column_names") == ["yes"]:
                 approve(self.server.titles)
         else:
             self._keep(fields)
+        if self.server.stays:
+            job = self.server.signing
+            self.server.note = _ended(job)[1] if job else "Your details are saved."
+            if job and (made := job.out or job.kept):
+                self.server.note += f" It's in {made.parent}"
+            self.server.history()
+            self._again()
+            return
         # Before the browser hears it, or show() could hand out this page as it closes.
         self.server.saved.set()
         try:
             self._send(done=True)
         finally:
             threading.Thread(target=self.server.shutdown).start()
+
+    def _again(self) -> None:
+        """Show whatever the page is on now."""
+        self.send_response(303)
+        self.send_header("Location", "/")
+        self.send_header("Content-Length", "0")
+        self.end_headers()
 
     def _step(self, body: bytes) -> None:
         """One click on the page for filling in a form, or on the list of forms."""
@@ -318,15 +378,17 @@ class _Handler(BaseHTTPRequestHandler):
             with page.busy:
                 if step.do == "history" and page.view in ("fill", "history"):
                     page.history()
-                elif step.do == "open" and page.view == "history":
+                elif step.do == "open" and page.view in ("history", "home"):
                     page.fill(work.find(step.id))
-                elif step.do == "delete" and page.view == "history":
+                elif step.do == "delete" and page.view in ("history", "home"):
                     work.find(step.id).delete()
                 elif step.do in ("save", "total", "finish") and page.view == "fill":
                     again = step.id if step.do == "total" else ""
                     answer = page.keep(step.values, again)
                     if step.do == "finish":
                         answer = page.finish(step.anyway)
+                elif (more := page.more(step)) is not None:
+                    answer = more
                 else:
                     self.send_error(404)
                     return
@@ -394,7 +456,13 @@ class _Handler(BaseHTTPRequestHandler):
         save(details)
 
 
-class _Page(ThreadingHTTPServer):
+class Page(ThreadingHTTPServer):
+    stays = False  # The desktop app's page does, and has more on it.
+    note = trouble = ""
+    form: Path | None = None
+    settings: dict[str, str] = {}
+    states: dict[str, str] = {}
+
     def __init__(
         self,
         needed: list[str],
@@ -409,7 +477,7 @@ class _Page(ThreadingHTTPServer):
         self.asked = needed, titles, kind, signing, item, history, look
         self.needed, self.titles, self.kind, self.signing = self.asked[:4]
         self.work, self.busy = item, threading.Lock()
-        self.empty: list[Page] = prepare(look).pages if look else []
+        self.empty: list[Sheet] = prepare(look).pages if look else []
         views = ("look", look), ("sign", signing), ("pick", kind), ("check", titles)
         self.view = next((view for view, asked in views if asked), "form")
         self.paths = {"/", *(f"/{n + 1}" for n in range(len(self.pages())))}
@@ -429,12 +497,14 @@ class _Page(ThreadingHTTPServer):
     def rest(self) -> None:
         """Start counting again until the page closes by itself."""
         self.timer.cancel()
+        if self.stays:
+            return
         long = self.work or self.view == "history"
         self.timer = threading.Timer(LONG if long else LIFETIME, self.shutdown)
         self.timer.daemon = True
         self.timer.start()
 
-    def pages(self) -> list[Page]:
+    def pages(self) -> list[Sheet]:
         return self.signing.pages if self.signing else self.empty
 
     def _show(self, view: str) -> None:
@@ -475,6 +545,13 @@ class _Page(ThreadingHTTPServer):
             else "not added up, because there's no answer to this sum"
             for key, those in wrong.items()
         }
+
+    def took(self, form: Path) -> None:
+        """They chose a form, in the app."""
+
+    def more(self, step: Step) -> dict[str, object] | None:
+        """Any other click, or nothing if there's no such thing."""
+        return None
 
     def keep(self, values: dict[str, str], again: str = "") -> dict[str, object]:
         """Save what they typed, and give back the totals. Again: add that one up."""
@@ -538,7 +615,7 @@ class _Page(ThreadingHTTPServer):
 
 
 _lock = threading.Lock()
-_pages_open: dict[bool, _Page] = {}  # A form in the works, and any other question.
+_pages_open: dict[bool, Page] = {}  # A form in the works, and any other question.
 chosen: dict[str, Path] = {}  # Files the person chose and nobody has asked for yet.
 
 
@@ -569,7 +646,7 @@ def show(
     item: Work | None = None,
     history: bool = False,
     look: Path | None = None,
-) -> _Page:
+) -> Page:
     """The open page, or a new one. Doesn't open a second tab for the same page.
 
     With titles, it asks whether those are column names instead of asking for details.
@@ -588,7 +665,7 @@ def show(
                 page.shutdown()
             page.thread.join()
         if not (page and page.thread.is_alive()):
-            page = _pages_open[long] = _Page(*asked)
+            page = _pages_open[long] = Page(*asked)
             page.thread.start()
         if time.monotonic() - page.shown > REOPEN_AFTER:
             page.shown = time.monotonic()
