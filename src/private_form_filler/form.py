@@ -19,14 +19,13 @@ from pypdf.generic import (
     TextStringObject,
 )
 
-from .flat import add_boxes
+from .flat import add_boxes, hide
 
 HIDDEN, NO_VIEW = 1 << 1, 1 << 5
 READ_ONLY, MULTILINE, RADIO, PUSH = 1, 1 << 12, 1 << 15, 1 << 16
 COMB = 1 << 24
 FONT, SMALLEST = "/PffHelv", 4.5
 HELVETICA = CORE_FONT_METRICS["Helvetica"]
-PRIVATE = re.compile(r"\S+@\S+|[A-Z]{0,3}\d[\d ./-]{4,}")  # Emails, numbers, dates.
 
 
 class FormError(Exception):
@@ -75,7 +74,7 @@ def _around(text: Any, rect: list[float], tick: bool) -> str:
 
     def words(left: float, bottom: float, right: float, top: float) -> str:
         found = text.get_text_bounded(left, bottom, right, top)
-        return re.sub(r"\s+", " ", found).strip()
+        return hide(re.sub(r"\s+", " ", found).strip())
 
     left = tidy(words(x0 - 260, y0 - 1, x0, y1 + 1)[-110:])
     above = tidy(words(x0 - 3, y1, max(x1, x0 + 200), y1 + 22)[:140])
@@ -153,7 +152,7 @@ def boxes(path: Path) -> list[Box]:
             )
         else:
             continue
-        label = tidy(_up(widget, "/TU"), 1000)
+        label = tidy(hide(str(_up(widget, "/TU") or "")), 1000)
         if len(label) > 220:  # The end often holds the actual question.
             label = f"{label[:70]} [...] {label[-145:]}"
         if not label:
@@ -164,8 +163,6 @@ def boxes(path: Path) -> list[Box]:
             called = tidy(re.sub(r"\[\d+\]", "", _name(widget)).split("#")[-1], 200)
             if re.search(r"[^\W\d_]{3}", called):
                 label = f"{label} / name: {called[-50:]}".removeprefix(" / ")
-        # A flat form may have been filled in before, and then answers are plain words.
-        label = PRIVATE.sub("#", label)
         value = _up(widget, "/V")
         found.append(
             Box(

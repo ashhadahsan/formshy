@@ -25,7 +25,27 @@ from pypdf.generic import (
 NAME = "found_"  # What the boxes made here are called, so others can tell.
 SQUARES = "☐□❏❑❒\uf0a8\uf06f\uf071\uf072"
 THIN, WIDE_GAP, TWO_LINES = 2.5, 20.0, 24.0
+PRIVATE = re.compile(
+    r"\S+@\S+"  # An email address.
+    r"|\b\d{1,2}[./-]\d{1,2}[./-]\d{2,4}\b"  # 3/2/90
+    r"|\b(?=\w*\d\w*\d\w*\d)\w{5,}"  # X1234567, AB12C345
+    r"|\d(?:[ ./-]?\d){4,}"  # 555 0100, 123-45-6789
+)
+# Only alone or right after a question: "born before January 2, 1962" is the form's.
+WRITTEN_DATE = re.compile(
+    r"(^|: *)(?:\d{1,2}(?:st|nd|rd|th)?[ ./-]*[^\W\d_]{3,9}[ .,/-]*\d{4}"
+    r"|[^\W\d_]{3,9}\.? \d{1,2}(?:st|nd|rd|th)?,? \d{4})\.?$"
+)
 Rect = tuple[float, float, float, float]  # left, bottom, right, top
+
+
+def hide(text: str) -> str:
+    """Printed words without anything that looks like a person's own answer.
+
+    A flat form may have been filled in before, and then answers are plain words.
+    Give it the text as printed: cut or tidied text can hide what it was.
+    """
+    return PRIVATE.sub("#", text)
 
 
 @dataclass
@@ -164,12 +184,13 @@ def _pieces(letters: list[tuple[str, Rect]]) -> list[_Piece]:
     for piece in pieces:
         if piece.kind == "dots" and piece.rect[2] - piece.rect[0] < 25:
             piece.kind = "text"
+        piece.text = WRITTEN_DATE.sub(r"\1#", piece.text)
     return pieces
 
 
 def _join(pieces: list[_Piece]) -> str:
     text = " ".join(piece.text for piece in pieces if piece.kind == "text")
-    return re.sub(r"(\w-) ", r"\1", text)
+    return hide(re.sub(r"(\w-) ", r"\1", text))
 
 
 def _blank(cell: Rect, pieces: list[_Piece], index: int) -> Rect | None:

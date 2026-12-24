@@ -335,7 +335,7 @@ def flat_form(home: Path) -> Path:
     return _flat_form(home)
 
 
-def _flat_form(home: Path, first: str = "1. Surname:", below: str = "") -> Path:
+def _flat_form(home: Path, first: str = "1. Surname:", *below: str) -> Path:
     """A page without boxes: a table with three questions, as visa forms have."""
     writer = PdfWriter()
     sheet = writer.add_blank_page(400, 300)
@@ -350,7 +350,8 @@ def _flat_form(home: Path, first: str = "1. Surname:", below: str = "") -> Path:
     text += words(24, 186, "3. Home address:") + words(210, 186, "4. Sex:")
     text += words(222, 171, "Male") + words(222, 151, "Female")
     text += words(24, 90, "Permit no. ........................ Printed: nothing here")
-    text += below and words(24, 226, below)
+    for row, line in enumerate(below):
+        text += words(24, 226 - 12 * row, line)
     content = DecodedStreamObject()
     content.set_data((lines + text).encode())
     sheet[NameObject("/Contents")] = writer._add_object(content)
@@ -410,13 +411,31 @@ async def test_a_page_without_blanks_says_so(home: Path) -> None:
         await call("read_form", path=str(home / "scan.pdf"))
 
 
-@pytest.mark.parametrize("answer", ["X1234567", "1990-02-03", "jane@example.com"])
+@pytest.mark.parametrize(
+    "answer",
+    [
+        "X1234567",
+        "AB12C345D",
+        "+1 555 010 0100",
+        "1990-02-03",
+        "3.2.90",
+        "03 Feb 1990",
+        "February 3, 1990",
+        "jane.b.doe@mail.example.com",
+    ],
+)
 async def test_answers_printed_on_a_flat_form_stay_private(
     home: Path, answer: str
 ) -> None:
-    path = _flat_form(home, below=f"{answer} Other surname:")
+    path = _flat_form(home, "1. Surname:", answer, "Other surname:")
     listed = await call("read_form", path=str(path))
     assert "Other surname" in listed
-    assert answer not in listed
-    path = _flat_form(home, first=f"1. Surname: {answer}")
+    for part in re.findall(r"\w{3,}", answer):
+        assert part not in listed.partition("Saved details")[0]
+    path = _flat_form(home, f"1. Surname: {answer}")
     assert "Surname" not in await call("read_form", path=str(path))
+
+
+async def test_a_forms_own_dates_stay_readable(home: Path) -> None:
+    path = _flat_form(home, "Born before January 2, 1962:")
+    assert "Born before January 2, 1962" in await call("read_form", path=str(path))
