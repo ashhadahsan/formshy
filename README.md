@@ -2,6 +2,10 @@
 
 Your AI assistant fills in your PDF forms, and never sees your personal details.
 
+[![20-second demo: Claude reads a visa form, you type your details on a private page, and the form is filled while Claude sees only codes such as {passport_number}](docs/demo.gif)](docs/demo.mp4)
+
+A real run, sped up, with made-up people.
+
 Visa, tax, HR and school forms ask for your passport number, tax ID and address. With Formshy your assistant only decides which box is what. Your real details go in on your own computer, and the assistant hears "filled, two boxes need you".
 
 It's an [MCP](https://modelcontextprotocol.io) server, so it works with Claude Code and other assistants that support MCP. No account and no API key.
