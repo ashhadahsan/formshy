@@ -8,9 +8,12 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import keyring
+import keyring.errors
 import pypdfium2 as pdfium
 import pytest
 from fastmcp import Client
+from fastmcp.client.transports import StdioTransport
 from fastmcp.exceptions import ToolError
 from pypdf import PdfReader, PdfWriter
 from pypdf.generic import (
@@ -265,7 +268,7 @@ def test_asking_twice_opens_one_tab(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_files_are_private(home: Path) -> None:
     details.save(JANE)
     assert (home / "home").stat().st_mode & 0o077 == 0
-    assert (home / "home" / "details.json").stat().st_mode & 0o077 == 0
+    assert (home / "home" / "details.enc").stat().st_mode & 0o077 == 0
 
 
 def test_ids_stay_the_same(w9: Path) -> None:
@@ -581,3 +584,34 @@ async def test_a_text_box_under_a_tick_box_doesnt_show_the_tick(w9: Path) -> Non
     tick[NameObject("/V")] = NameObject("/1")  # Ticked by hand, or another program.
     writer.write(w9)
     assert not boxes(w9)[0].filled
+
+
+def test_details_are_encrypted_on_disk(home: Path) -> None:
+    details.save(JANE)
+    for path in (home / "home").iterdir():
+        assert not re.search(rb"Jane|6789|tax_id", path.read_bytes())
+    assert details.load() == JANE
+
+
+async def test_says_what_to_do_when_the_details_cant_be_opened(
+    w9: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    details.save(JANE)
+    monkeypatch.setattr(keyring, "get_password", lambda *who: None)
+    with pytest.raises(ToolError, match="To start again, delete .*details.enc"):
+        await call("read_form", path=str(w9))
+
+    def locked(*who: str) -> None:
+        raise keyring.errors.KeyringLocked
+
+    monkeypatch.setattr(keyring, "get_password", locked)
+    with pytest.raises(ToolError, match="keychain"):
+        await call("ask_for_details", names=["email"])  # And no page has opened.
+    assert (w9.parent / "home" / "details.enc").exists()
+
+
+async def test_starts_the_way_an_assistant_starts_it() -> None:
+    command = StdioTransport(sys.executable, ["-m", "formshy.server"])
+    async with Client(command) as client:
+        tools = {tool.name for tool in await client.list_tools()}
+    assert tools >= {"read_form", "fill_form", "read_sheet", "fill_forms"}

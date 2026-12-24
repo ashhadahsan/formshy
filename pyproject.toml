@@ -1,15 +1,23 @@
 [project]
 name = "formshy"
-version = "0.0.1"
-description = "Fills in PDF forms without the AI seeing your personal details."
+version = "0.1.0"
+description = "Your AI assistant fills in your PDF forms, and never sees your personal details."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
+    "cryptography>=45",
     "fastmcp>=4.2,<5",
+    "keyring>=25,<26",
     "openpyxl>=3.1,<4",
     "pydantic>=2.12,<3",
     "pypdf[crypto]>=6",
     "pypdfium2>=5",
 ]
+
+[project.urls]
+Repository = "https://github.com/ashhadahsan/formshy"
 
 [project.scripts]
 formshy = "formshy.server:main"

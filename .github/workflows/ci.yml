@@ -1,0 +1,39 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.11", "3.15"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - run: uv run ruff format --check .
+      - run: uv run ruff check .
+      - run: uv run mypy
+      - run: uv run pytest
+      # The tests use a stand-in for the system's keychain, so try the real one too.
+      - name: Save and open details with the real keychain
+        if: runner.os != 'Linux'
+        run: uv run python tests/real_keychain.py
+      - name: Save and open details with the real keychain (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y -qq gnome-keyring dbus-x11 > /dev/null
+          dbus-run-session -- bash -c 'echo -n test | gnome-keyring-daemon --unlock > /dev/null && uv run python tests/real_keychain.py'
+      - name: Install it the way people do
+        run: uvx --from . python -c "import formshy.server, formshy.page"

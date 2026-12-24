@@ -1,4 +1,7 @@
-"""The person's details: one private file on their computer, and how to use them.
+"""The person's details: one encrypted file on their computer, and how to use them.
+
+The key to the file is kept by the system: Keychain on a Mac, Credential Manager on
+Windows, GNOME Keyring or KWallet on Linux.
 
 The AI writes answers like "{first_name} {last_name}". The real values go in here,
 on this computer, and only names ever travel back.
@@ -10,6 +13,10 @@ import os
 import re
 from datetime import date
 from pathlib import Path
+
+import keyring
+from cryptography.fernet import Fernet, InvalidToken
+from keyring.errors import KeyringError
 
 GROUPS: dict[str, list[str]] = {
     "Name": ["first_name", "middle_name", "last_name"],
@@ -65,6 +72,10 @@ MONTHS = [
 ]
 
 
+class LockedError(Exception):
+    """The saved details can't be opened. Says what the person can do."""
+
+
 def is_date(name: str) -> bool:
     return name.endswith("_date") or name.startswith("date_of_")
 
@@ -76,14 +87,52 @@ def folder() -> Path:
     return path
 
 
+def _key() -> str | None:
+    try:
+        return keyring.get_password("Formshy", "key to the saved details")
+    except KeyringError as error:
+        raise LockedError(
+            "I can't reach this computer's keychain, which holds the key to the saved "
+            "details. Unlock it or allow access, then try again. On Linux this needs "
+            "GNOME Keyring or KWallet."
+        ) from error
+
+
+def make_key() -> str:
+    """The key, and a new one the first time. Call it before asking for any details."""
+    if not (key := _key()):
+        try:
+            keyring.set_password(
+                "Formshy", "key to the saved details", Fernet.generate_key().decode()
+            )
+        except KeyringError as error:
+            raise LockedError(
+                "This computer's keychain didn't let me save a key, so I can't keep "
+                "details safely."
+            ) from error
+        key = _key()
+    if not key:
+        raise LockedError("This computer's keychain didn't keep the key I saved.")
+    return key
+
+
 def load() -> dict[str, str]:
     """Every saved detail. An empty one means: leave it blank on forms."""
-    path = folder() / "details.json"
-    return dict(json.loads(path.read_bytes())) if path.exists() else {}
+    path = folder() / "details.enc"
+    if not path.exists():
+        return {}
+    try:
+        plain = Fernet(_key() or "").decrypt(path.read_bytes())
+    except (InvalidToken, ValueError) as error:
+        raise LockedError(
+            "The key to the saved details is gone from this computer's keychain, so "
+            f"nobody can open them. To start again, delete {path}."
+        ) from error
+    return dict(json.loads(plain))
 
 
 def save(details: dict[str, str]) -> None:
-    _write("details.json", details)
+    _write("details.enc", Fernet(make_key()).encrypt(json.dumps(details).encode()))
 
 
 def _mark(titles: list[str]) -> str:
@@ -101,16 +150,17 @@ def approved(titles: list[str]) -> bool:
 
 
 def approve(titles: list[str]) -> None:
-    _write("column-names.json", [*_marks(), _mark(titles)])
+    _write("column-names.json", json.dumps([*_marks(), _mark(titles)]).encode())
 
 
-def _write(name: str, what: object) -> None:
+def _write(name: str, what: bytes) -> None:
     """Private from the first byte, and never half written."""
     path = folder() / name
     new = path.with_suffix(".new")
     new.unlink(missing_ok=True)
-    with open(os.open(new, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as file:
-        json.dump(what, file, indent=2)
+    flags = os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_BINARY", 0)
+    with open(os.open(new, flags, 0o600), "wb") as file:
+        file.write(what)
     new.replace(path)
 
 
