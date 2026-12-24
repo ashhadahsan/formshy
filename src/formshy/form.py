@@ -364,14 +364,14 @@ def _put(writer: PdfWriter, values: dict[str, str]) -> None:
         field[NameObject("/T")] = name
 
 
-def _misdrawn(path: Path, known: dict[str, Box], values: dict[str, str]) -> list[str]:
+def _misdrawn(data: bytes, known: dict[str, Box], values: dict[str, str]) -> list[str]:
     """The boxes where a reader would show something else than what was filled in."""
     wrong = []
-    document = pdfium.PdfDocument(path)
+    document = pdfium.PdfDocument(data)
     document.init_forms()
     places = {
         f"p{page + 1}-{number}": [float(x) for x in widget["/Rect"]]
-        for page, number, widget in _widgets(PdfReader(path).pages)
+        for page, number, widget in _widgets(PdfReader(BytesIO(data)).pages)
     }
     pages: dict[int, Any] = {}
     letters: dict[int, list[tuple[float, ...]]] = {}
@@ -440,9 +440,17 @@ def blank_of(path: Path) -> Blank:
     return Blank(known, data.getvalue())
 
 
-@alone
 def write(blank: Blank, answers: dict[str, str], out: Path) -> dict[str, str]:
     """Write a filled copy. Returns what went wrong, by box."""
+    data, problems = filled(blank, answers)
+    out.touch(mode=0o600)
+    out.write_bytes(data)
+    return problems
+
+
+@alone
+def filled(blank: Blank, answers: dict[str, str]) -> tuple[bytes, dict[str, str]]:
+    """A filled copy, and what went wrong, by box."""
     known = blank.boxes
     values: dict[str, str] = {}
     problems: dict[str, str] = {}
@@ -469,8 +477,8 @@ def write(blank: Blank, answers: dict[str, str], out: Path) -> dict[str, str]:
             del texts[key]
             problems[key] = "too long to be readable in this box"
     _put(writer, values)
-    out.touch(mode=0o600)
+    out = BytesIO()
     writer.write(out)
-    for key in _misdrawn(out, known, texts):
+    for key in _misdrawn(out.getvalue(), known, texts):
         problems[key] = "filled in, but it may not show correctly, so check this one"
-    return problems
+    return out.getvalue(), problems

@@ -95,12 +95,13 @@ class Page:
 class Signing:
     """One form that's waiting for the person's signature."""
 
-    path: Path
+    data: bytes  # The form as they see it.
     pages: list[Page]
+    path: Path | None = None  # Where it comes from, unless it's only in memory.
     places: list[dict[str, float]] = field(default_factory=list)
     first: int = 1
-    folder: Path | None = None  # Where the signed copy goes, if not next to it.
-    stem: str = ""
+    folder: Path = Path()  # Where the signed copy goes, and its name.
+    stem: str = "form"
     out: Path | None = None
     kept: Path | None = None  # The copy they saved without signing.
     problem: str = ""
@@ -147,7 +148,7 @@ def _page(page: Any, area: int) -> Page:
 
 @alone
 def prepare(
-    path: Path,
+    source: Path | bytes,
     boxes: Iterable[str] = (),
     first: int = 1,
     only: int = 0,
@@ -157,17 +158,20 @@ def prepare(
 
     All of it now, because the PDF library can't be used by two threads at once.
     """
-    if not path.is_file():
+    path = source if isinstance(source, Path) else None
+    if path and not path.is_file():
         raise FormError(f"There is no file at {path}.")
     try:
-        reader = PdfReader(path)
+        # Read once: what they check is what gets signed, also if the file changes.
+        data = path.read_bytes() if path else bytes(source)
+        reader = PdfReader(BytesIO(data))
         widgets = {f"p{n + 1}-{k}": (n, w) for n, k, w in _widgets(reader.pages)}
         if any(_up(w, "/FT") == "/Sig" and _up(w, "/V") for _, w in widgets.values()):
             raise FormError(
                 "This PDF already has a digital signature, and any change breaks it. "
                 "It has to be signed in the program that is meant for it."
             )
-        document = pdfium.PdfDocument(path)
+        document = pdfium.PdfDocument(data)
         document.init_forms()
         count = len(document)
         wanted = range(count) if not only else [only - 1] if only <= count else []
@@ -181,7 +185,9 @@ def prepare(
         raise FormError(
             "I can't open this file. It may be locked or not a PDF."
         ) from error
-    job = Signing(path, pages, first=min(first, len(pages)))
+    job = Signing(data, pages, path=path, first=min(first, len(pages)))
+    if path:
+        job.folder, job.stem = path.parent, re.sub(r" - filled( \d+)?$", "", path.stem)
     for box in boxes:
         number, widget = widgets[box]
         x0, y0, x1, y1 = pages[number].seen(widget["/Rect"])
@@ -285,7 +291,7 @@ def sign(job: Signing, ink: Ink, marks: list[Mark]) -> None:
         raise FormError("There was no signature on any page.")
     if any(mark.page > len(job.pages) for mark in marks):
         raise FormError("There is no such page.")
-    writer = PdfWriter(clone_from=PdfReader(BytesIO(job.path.read_bytes())))
+    writer = PdfWriter(clone_from=PdfReader(BytesIO(job.data)))
     _defuse(writer)
     picture = _picture(writer, ink)
     for number, page in enumerate(job.pages, 1):
@@ -299,8 +305,7 @@ def sign(job: Signing, ink: Ink, marks: list[Mark]) -> None:
         while fixed is not None:
             fixed[NameObject("/Ff")] = NumberObject(int(_up(fixed, "/Ff") or 0) | 1)
             fixed = fixed["/Parent"].get_object() if "/Parent" in fixed else None
-    stem = job.stem or re.sub(r" - filled( \d+)?$", "", job.path.stem)
-    out = free(job.folder or job.path.parent, f"{stem} - signed", ".pdf")
+    out = free(job.folder, f"{job.stem} - signed", ".pdf")
     out.touch(mode=0o600)
     writer.write(out)
     job.out = out

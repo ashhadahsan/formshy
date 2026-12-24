@@ -30,7 +30,6 @@ from .details import (
     approved,
     dated,
     fill_in,
-    folder,
     load,
     make_key,
     names_in,
@@ -41,6 +40,7 @@ from .sign import prepare
 
 BOXES_PER_CALL = 150
 WAIT = 45.0
+BOXED = " - with boxes"  # A copy of a form on paper, with boxes added.
 OWN = {"signature", "today"}  # Names that aren't details the person types.
 
 mcp = FastMCP(
@@ -70,6 +70,10 @@ mcp = FastMCP(
 
 def _path(text: str) -> Path:
     return Path(text.strip().strip("'\"").replace("\\ ", " ")).expanduser()
+
+
+def _title(form: Path) -> str:
+    return form.stem.removesuffix(BOXED)
 
 
 def _saved() -> dict[str, str]:
@@ -204,7 +208,7 @@ def look_at_form(
             found = boxes(form)
         except FormError:
             found = []
-        seen = paper.picture(form, found, form_page, folder())
+        seen = paper.picture(form, found, form_page)
     except FormError as error:
         raise ToolError(str(error)) from error
     high = round(seen.dots * seen.height / seen.width)
@@ -242,9 +246,8 @@ def add_boxes(
     Boxes you added to this page before are replaced, so give all of them again.
     """
     form = _path(path)
-    stem = form.stem.removesuffix(" - with boxes")
-    again = stem != form.stem
-    out = form if again else free(form.parent, f"{stem} - with boxes", ".pdf")
+    again = form.stem.endswith(BOXED)
+    out = form if again else free(form.parent, f"{form.stem}{BOXED}", ".pdf")
     try:
         if not approved(paper.mark(form)):
             raise FormError("Call look_at_form first.")
@@ -484,7 +487,7 @@ def open_form(
         item = work.start(
             form,
             work.Work(
-                name=form.stem,
+                name=_title(form),
                 folder=str(form.parent.absolute()),
                 values={**values(form), **fill_in(answers, saved)},
                 questions={key: tidy(text, 300) for key, text in questions.items()},
@@ -564,12 +567,12 @@ def fill_form(
         raise ToolError(f"A signature can't go in: {', '.join(odd)}.")
     ready = fill_in(answers, saved)
     form = _path(path)
-    out = free(form.parent, f"{form.stem} - filled", ".pdf")
+    out = free(form.parent, f"{_title(form)} - filled", ".pdf")
     problems = write(blank, {key: value for key, value in ready.items() if value}, out)
     item = work.start(
         form,
         work.Work(
-            name=form.stem,
+            name=_title(form),
             folder=str(form.parent.absolute()),
             values={**values(form), **ready},
             sign_at=here,

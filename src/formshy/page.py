@@ -39,7 +39,7 @@ from .details import (
     save,
     save_signature,
 )
-from .form import FormError, blank_of, boxes, free, write
+from .form import FormError, blank_of, boxes, filled, free
 from .sign import Ink, Mark, Page, Signing, prepare, sign
 from .work import Work
 
@@ -371,15 +371,15 @@ class _Handler(BaseHTTPRequestHandler):
             except (ValidationError, KeyError):
                 job.problem = "Something went wrong, so please try again."
         if item:
-            if not job.out and job.path == item.draft:
-                stem = f"{item.name} - filled"
-                job.kept = free(job.folder or files(), stem, ".pdf")
+            if not job.out:
+                job.kept = job.path or free(job.folder, f"{job.stem} - filled", ".pdf")
+            if job.kept and not job.path:
                 job.kept.touch(mode=0o600)
-                job.kept.write_bytes(item.draft.read_bytes())
-            item.draft.unlink(missing_ok=True)
+                job.kept.write_bytes(job.data)
             item.state = "Signed" if job.out else "Filled in"
             item.save()
-        open_it(str(job.out or job.kept or job.path))
+        if made := job.out or job.kept:
+            open_it(str(made))
 
     def _keep(self, fields: dict[str, list[str]]) -> None:
         details = load()
@@ -446,7 +446,6 @@ class _Page(ThreadingHTTPServer):
 
     def fill(self, item: Work) -> None:
         """Ask the questions of a form, with the answers so far."""
-        item.draft.unlink(missing_ok=True)
         self.work, self.signing = item, None
         self.empty = prepare(item.blank).pages
         self._show("fill")
@@ -474,11 +473,10 @@ class _Page(ThreadingHTTPServer):
             for key, value in item.values.items()
             if key in blank.boxes and blank.boxes[key].kind != "signature"
         }
-        problems = write(blank, ready, item.draft)
+        data, problems = filled(blank, ready)  # Only in memory until they agree.
         if problems and not anyway:
-            item.draft.unlink()
             return {"problems": problems}
-        self.signing = prepare(item.draft, item.sign_at)
+        self.signing = prepare(data, item.sign_at)
         self.signing.stem = item.name
         home = Path(item.folder)
         self.signing.folder = home if home.is_dir() else files()

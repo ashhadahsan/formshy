@@ -19,7 +19,7 @@ from pypdf.generic import (
 )
 
 from . import flat
-from .form import Box, FormError, alone, free, open_form
+from .form import Box, FormError, alone, open_form
 from .sign import Page, draw_on, prepare
 
 A4 = 595.0, 842.0
@@ -85,7 +85,7 @@ def mark(path: Path) -> list[str]:
 
 
 @alone
-def picture(path: Path, boxes: Iterable[Box], number: int, folder: Path) -> Page:
+def picture(path: Path, boxes: Iterable[Box], number: int) -> Page:
     """A page as the AI sees it, with the number of each box in red."""
     writer = PdfWriter(clone_from=PdfReader(path))
     if number > len(writer.pages):
@@ -99,13 +99,9 @@ def picture(path: Path, boxes: Iterable[Box], number: int, folder: Path) -> Page
             place = f"{x0 + 1:.1f} {max(y0 + 1.5, y1 - 7):.1f}"
             parts.append(f"BT /FHelv 6.5 Tf {place} Td <{tag}> Tj ET")
     draw_on(writer, writer.pages[number - 1], "\n".join(parts).encode())
-    copy = free(folder, "look")
-    copy.touch(mode=0o600)
-    try:
-        writer.write(copy)
-        return prepare(copy, only=number, area=SEEN).pages[0]
-    finally:
-        copy.unlink()
+    copy = BytesIO()
+    writer.write(copy)
+    return prepare(copy.getvalue(), only=number, area=SEEN).pages[0]
 
 
 @alone

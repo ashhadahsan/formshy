@@ -132,7 +132,7 @@ function fill() {
     let input;
     if (field.kind === "choice") {
       input = make("select", {}, ...["", ...field.options.filter((x) => x.trim())].map((x) => make("option", { textContent: x })));
-    } else input = make(field.kind === "lines" ? "textarea" : "input", { rows: 3, autocomplete: "off", spellcheck: false });
+    } else input = make(field.kind === "lines" ? "textarea" : "input", { rows: 2, autocomplete: "off", spellcheck: false });
     input.value = values[box.id] || "";
     input.onfocus = show;
     input.oninput = () => set(box.id, input.value);

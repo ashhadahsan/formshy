@@ -132,6 +132,25 @@ async def test_nothing_is_signed_by_accident(
     assert not list(w9.parent.glob("*signed*"))
 
 
+async def test_what_they_checked_is_what_gets_signed(w9: Path, person: Person) -> None:
+    await call("sign_form", path=str(w9))
+    person.go()
+    w9.write_bytes(_flat_form(w9.parent, "I owe you a million").read_bytes())
+    person.sign({"page": 1, "x": 100, "y": 500, "width": 120})
+    out = w9.parent / "w9 - signed.pdf"
+    assert "Request for Taxpayer" in PdfReader(out).pages[0].extract_text()
+
+
+async def test_no_thanks_opens_and_makes_nothing(w9: Path, person: Person) -> None:
+    await call("sign_form", path=str(w9))
+    before = len(person.go().opened)
+    assert (
+        "stays as it is" in person.browser.post(person.url, data={"answer": "no"}).text
+    )
+    assert len(person.opened) == before
+    assert [path.name for path in w9.parent.glob("*.pdf")] == ["w9.pdf"]
+
+
 async def test_a_signature_goes_alone_and_only_where_it_fits(w9: Path) -> None:
     details.save(JANE)
     for answers in ({"p1-1": "{signature} {first_name}"}, {"p1-3": "{signature}"}):
@@ -210,7 +229,12 @@ async def test_a_form_as_a_page_with_steps(w9: Path, person: Person) -> None:
     assert "Janet" in everything(out)
     assert "Jane Example" not in everything(out)
     assert [item.state for item in work.every()] == ["Filled in"]
-    assert not list(work._home().glob("*.draft"))
+    # Nothing readable is left behind: the empty form and the encrypted answers.
+    assert sorted(path.suffix for path in work._home().iterdir()) == [
+        ".answers",
+        ".pdf",
+    ]
+    assert not form.values(work.every()[0].blank)
 
 
 async def test_the_list_of_forms(w9: Path, person: Person) -> None:
@@ -351,7 +375,7 @@ async def test_boxes_on_a_scan(home: Path, person: Person) -> None:
     details.save({**JANE, "sex": "Female"})
     answers = {"p1-1": "{first_name}", "p1-2": "{sex=Female}"}
     await call("fill_form", path=str(copy), answers=answers)
-    out = home / "scan - with boxes - filled.pdf"
+    out = home / "scan - filled.pdf"
     seen = sign.prepare(path, only=1, area=paper.SEEN).pages[0]
     scale = seen.width / seen.dots
     assert dark(out, 110 * scale, 310 * scale)
@@ -368,7 +392,7 @@ async def test_one_square_per_letter(home: Path) -> None:
     assert "p1-1 [text, fits 9] ID" in await call("read_form", path=str(copy))
     details.save(JANE)
     await call("fill_form", path=str(copy), answers={"p1-1": "{tax_id}"})
-    page_ = pdfium.PdfDocument(home / "scan - with boxes - filled.pdf")
+    page_ = pdfium.PdfDocument(home / "scan - filled.pdf")
     page_.init_forms()
     scale = page_[0].get_width() / sign.prepare(path, area=paper.SEEN).pages[0].dots
     bitmap = page_[0].render(scale=2)

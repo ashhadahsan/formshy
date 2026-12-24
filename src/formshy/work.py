@@ -39,11 +39,6 @@ class Work:
     def blank(self) -> Path:
         return _home() / f"{self.id}.pdf"
 
-    @property
-    def draft(self) -> Path:
-        """The filled copy while the person checks it."""
-        return _home() / f"{self.id}.draft"
-
     def save(self) -> None:
         self.changed = datetime.now().isoformat(timespec="seconds")
         _save(f"forms/{self.id}.answers", asdict(self))
