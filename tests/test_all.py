@@ -523,3 +523,45 @@ async def test_linked_boxes_and_ticks_cant_be_used_to_guess(w9: Path) -> None:
     ):
         with pytest.raises(ToolError, match=why):
             await call("fill_form", path=str(w9), answers=answers)
+
+
+def _renamed(path: Path, **names: str) -> None:
+    """Gives boxes of the W-9 names of their own, as "p1_2" to "spouse.name"."""
+    writer = PdfWriter(clone_from=path)
+    found: Any = writer.pages[0]["/Annots"]
+    for key, name in names.items():
+        widget = found[int(key.removeprefix("p1_")) - 1].get_object()
+        for setting in ("/FT", "/Ff", "/MaxLen"):
+            if (value := form._up(widget, setting)) is not None:
+                widget[NameObject(setting)] = value
+        widget.pop("/Parent", None)
+        *above, last = name.split(".")
+        widget[NameObject("/T")] = TextStringObject(last)
+        if above:
+            parent = DictionaryObject({NameObject("/T"): TextStringObject(above[0])})
+            widget[NameObject("/Parent")] = writer._add_object(parent)
+    writer.write(path)
+
+
+async def test_a_value_goes_in_its_own_box_only(w9: Path) -> None:
+    details.save(JANE)
+    _renamed(w9, p1_1="name", p1_2="spouse.name")
+    assert [box.name for box in boxes(w9)][:2] == ["name", "spouse.name"]
+    await call("fill_form", path=str(w9), answers={"p1-1": "{first_name}"})
+    filled = {box.id: box for box in boxes(w9.with_name("w9 - filled.pdf"))}
+    assert filled["p1-1"].filled and not filled["p1-2"].filled
+    assert filled["p1-1"].name == "name"  # And it has its own name back.
+    await call("fill_form", path=str(w9), answers={"p1-1": "Ann", "p1-2": "Bo"})
+    fields = PdfReader(w9.with_name("w9 - filled 2.pdf")).pages[0]["/Annots"]
+    got = [fields[n].get_object()["/V"] for n in (0, 1)]  # type: ignore[index]
+    assert got == ["Ann", "Bo"]
+
+
+async def test_a_text_box_cant_show_what_got_ticked(w9: Path) -> None:
+    details.save(JANE | {"sex": "Female"})
+    _renamed(w9, p1_1="same", p1_3="same")
+    assert {box.kind for box in boxes(w9) if box.name == "same"} == {"text", "tick"}
+    with pytest.raises(ToolError, match="mixes up"):
+        await call(
+            "fill_form", path=str(w9), answers={"p1-1": "1", "p1-3": "{sex=Female}"}
+        )

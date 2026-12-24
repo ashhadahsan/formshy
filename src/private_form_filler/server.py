@@ -187,6 +187,15 @@ def _blank(path: str, answers: dict[str, str]) -> Blank:
             f"These boxes are linked, so they always show the same: {', '.join(same)}. "
             "Give an answer for only one of each."
         )
+    # One field that is both a tick and a text box: the text would show the tick.
+    sorts: dict[str, set[str]] = {}
+    for box in blank.boxes.values():
+        sorts.setdefault(box.name, set()).add(box.kind)
+    if odd := sorted(k for k in answers if len(sorts[blank.boxes[k].name]) > 1):
+        raise ToolError(
+            f"This form mixes up these boxes, so leave them out: {', '.join(odd)}. The "
+            "person can fill them in by hand."
+        )
     if told := sorted(
         key
         for key, answer in answers.items()

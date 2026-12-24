@@ -303,6 +303,31 @@ def _prepare(writer: PdfWriter, values: dict[str, str]) -> set[str]:
     return too_long
 
 
+def _put(writer: PdfWriter, values: dict[str, str]) -> None:
+    """Write each value in its own field and no other.
+
+    pypdf also fills a field like "spouse.name" when it's given one for "name". So for
+    a moment every field that gets a value has a name nothing else can have.
+    """
+    targets = [(w, name) for _, _, w in _widgets(writer.pages) if (name := _name(w))]
+    renamed: dict[int, tuple[Any, Any]] = {}
+    for widget, name in targets:
+        if name in values:
+            field = widget
+            while "/T" not in field:
+                field = field["/Parent"].get_object()
+            if id(field) not in renamed:
+                renamed[id(field)] = field, field["/T"]
+                unique = TextStringObject(f"formshy {len(renamed)}")
+                field[NameObject("/T")] = unique
+    ready = {_name(widget): values[name] for widget, name in targets if name in values}
+    writer.update_page_form_field_values(
+        list(writer.pages), ready, auto_regenerate=False
+    )
+    for field, name in renamed.values():
+        field[NameObject("/T")] = name
+
+
 def _misdrawn(path: Path, known: dict[str, Box], values: dict[str, str]) -> list[str]:
     """The boxes where a reader would show something else than what was filled in."""
     wrong = []
@@ -390,9 +415,7 @@ def write(blank: Blank, answers: dict[str, str], out: Path) -> dict[str, str]:
         for key in [key for key in texts if known[key].name == name]:
             del texts[key]
             problems[key] = "too long to be readable in this box"
-    writer.update_page_form_field_values(
-        list(writer.pages), values, auto_regenerate=False
-    )
+    _put(writer, values)
     out.touch(mode=0o600)
     writer.write(out)
     for key in _misdrawn(out, known, texts):
