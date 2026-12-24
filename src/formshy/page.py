@@ -174,7 +174,7 @@ class _Page(ThreadingHTTPServer):
         self.saved = threading.Event()
         self.shown = 0.0
         self.host = f"127.0.0.1:{self.server_address[1]}"
-        self.cookie = f"pff{self.server_address[1]}={secrets.token_urlsafe(24)}"
+        self.cookie = f"formshy{self.server_address[1]}={secrets.token_urlsafe(24)}"
         self.launches: set[str] = set()
         self.thread = threading.Thread(target=self._run, daemon=True)
         self.timer = threading.Timer(LIFETIME, self.shutdown)

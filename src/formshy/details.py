@@ -70,8 +70,8 @@ def is_date(name: str) -> bool:
 
 
 def folder() -> Path:
-    home = Path.home() / ".private-form-filler"
-    path = Path(os.environ.get("PFF_HOME") or home)
+    home = Path.home() / ".formshy"
+    path = Path(os.environ.get("FORMSHY_HOME") or home)
     path.mkdir(mode=0o700, parents=True, exist_ok=True)
     return path
 

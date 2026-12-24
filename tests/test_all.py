@@ -22,8 +22,8 @@ from pypdf.generic import (
     TextStringObject,
 )
 
-from private_form_filler import details, flat, form, page, server
-from private_form_filler.form import boxes
+from formshy import details, flat, form, page, server
+from formshy.form import boxes
 
 JANE = {
     "first_name": "Jane",

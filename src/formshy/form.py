@@ -24,7 +24,7 @@ from .flat import add_boxes, hide
 HIDDEN, NO_VIEW = 1 << 1, 1 << 5
 READ_ONLY, MULTILINE, RADIO, PUSH = 1, 1 << 12, 1 << 15, 1 << 16
 COMB = 1 << 24
-FONT, SMALLEST = "/PffHelv", 4.5
+FONT, SMALLEST = "/FormshyHelv", 4.5
 HELVETICA = CORE_FONT_METRICS["Helvetica"]
 
 

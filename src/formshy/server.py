@@ -34,7 +34,7 @@ BOXES_PER_CALL = 150
 WAIT = 45.0
 
 mcp = FastMCP(
-    name="Private Form Filler",
+    name="Formshy",
     instructions=(
         "Fills in PDF forms with the person's saved details, which you never see. "
         "Call read_form, match each box to a detail by its label, then call fill_form "

@@ -1,5 +1,5 @@
 [project]
-name = "private-form-filler"
+name = "formshy"
 version = "0.0.1"
 description = "Fills in PDF forms without the AI seeing your personal details."
 requires-python = ">=3.11"
@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [project.scripts]
-private-form-filler = "private_form_filler.server:main"
+formshy = "formshy.server:main"
 
 [dependency-groups]
 dev = [

@@ -1,8 +1,8 @@
 {
   "mcpServers": {
-    "private-form-filler": {
+    "formshy": {
       "command": "uv",
-      "args": ["run", "--frozen", "private-form-filler"]
+      "args": ["run", "--frozen", "formshy"]
     }
   }
 }

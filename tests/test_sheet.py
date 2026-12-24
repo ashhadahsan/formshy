@@ -12,8 +12,8 @@ from openpyxl import Workbook, load_workbook
 from pypdf import PdfReader
 from test_all import call, w9  # noqa: F401
 
-from private_form_filler import bulk, details, page, server
-from private_form_filler.sheet import SheetError, read
+from formshy import bulk, details, page, server
+from formshy.sheet import SheetError, read
 
 HEAD = ["Last name", "First name", "Street", "City", "Tax no.", "Type", "Born"]
 PEOPLE: list[list[Any]] = [
