@@ -235,7 +235,11 @@ def main(program: str, out: Path) -> None:
         see("sign")
         run(DRAW)
         soon(lambda: run("return !document.getElementById('place').hidden"))
+        seen = "return document.querySelector('figure[data-width] img').naturalWidth"
+        soon(lambda: run(seen) > 500)
         assert run(PLACE) == 1
+        run("document.querySelector('.mark').scrollIntoView({ block: 'center' })")
+        time.sleep(0.5)
         picture(str(out / "placed.png"))
         click("#yes")
         see("home")
