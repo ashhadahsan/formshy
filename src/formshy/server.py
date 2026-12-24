@@ -9,6 +9,7 @@ import sys
 from collections import defaultdict
 from collections.abc import Iterable
 from datetime import date
+from importlib.metadata import version
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -45,6 +46,7 @@ OWN = {"signature", "today"}  # Names that aren't details the person types.
 
 mcp = FastMCP(
     name="Formshy",
+    version=version("formshy"),
     instructions=(
         "Fills in PDF forms with the person's saved details, which you never see. "
         "Call read_form, match each box to a detail by its label, then call fill_form "
