@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from collections.abc import Callable, Iterator
@@ -31,7 +32,8 @@ said = {{"args": sys.argv[1:], "text": sys.stdin.read(), "cwd": os.getcwd()}}
 (turns / str(turn)).write_text(json.dumps(said))
 answer = json.loads((here / "answers.json").read_text())[turn]
 if answer == "wait":
-    helper = subprocess.Popen(["/bin/sleep", "60"])
+    wait = "import time; time.sleep(60)"
+    helper = subprocess.Popen([sys.executable, "-c", wait])
     (here / "helper").write_text(str(helper.pid))
     helper.wait()
 if isinstance(answer, str):
@@ -63,10 +65,18 @@ class Fake:
     def install(self, *names: str, signed_in: bool = True) -> None:
         for name in names:
             script = self.folder / name
+            if sys.platform == "win32":  # As npm installs them.
+                script = script.with_suffix(".py")
+                run = f'@"{sys.executable}" "%~dp0{name}.py" %*\n'
+                script.with_suffix(".cmd").write_text(run)
             script.write_text(FAKE.format(python=sys.executable))
             script.chmod(0o755)
         if signed_in:
             (self.folder / "signed in").touch()
+
+    def remove(self, name: str) -> None:
+        for path in self.folder.glob(f"{name}*"):
+            path.unlink()
 
     def answers(self, *answers: object) -> None:
         (self.folder / "answers.json").write_text(json.dumps(answers))
@@ -78,14 +88,20 @@ class Fake:
 
 @pytest.fixture
 def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Fake:
-    if sys.platform == "win32":
-        pytest.skip("the fake tools are scripts for Mac and Linux")
-    around = {"PATH": str(tmp_path / "bin"), "CODEX_HOME": str(tmp_path / "codex")}
+    around = {
+        **os.environ,
+        "PATH": str(tmp_path / "bin"),
+        "CODEX_HOME": str(tmp_path / "codex"),
+    }
     monkeypatch.setattr(ai, "surroundings", lambda: around)
     return Fake(tmp_path / "bin")
 
 
 def alive(process: int) -> bool:
+    if sys.platform == "win32":
+        ask = ["tasklist", "/NH", "/FI", f"PID eq {process}"]
+        said = subprocess.run(ask, capture_output=True, text=True)  # noqa: S603
+        return str(process) in said.stdout
     try:
         os.kill(process, 0)
     except ProcessLookupError:
@@ -190,8 +206,10 @@ def test_the_ai_gets_no_tools(
     for name in ("shell_tool", "unified_exec", "view_image", "code_mode_host", "apps"):
         assert f"--disable {name}" in codex
     assert "--sandbox read-only" in codex
-    assert 'mcp_servers={ "my files" = { enabled = false } }' in codex
+    assert "mcp_servers={ 'my files' = { enabled = false } }" in codex
     assert "--tools  --strict-mcp-config" in claude  # An empty list of tools.
+    schema = fake.heard()[1]["args"][-1]
+    assert json.loads(schema) == ai.Plan.model_json_schema()
 
 
 def test_the_ai_hears_what_was_wrong(
@@ -312,7 +330,7 @@ def test_choices_are_remembered(fake: Fake, window: Callable[[], Window]) -> Non
     fake.install("codex", "claude")
     window().step("settings", values={"language": " Urdu ", "tool": "claude"})
     assert window().app.settings == {"language": "Urdu", "tool": "claude"}
-    (fake.folder / "claude").unlink()
+    fake.remove("claude")
     assert window().app.settings == {"language": "Urdu", "tool": "codex"}
 
 

@@ -41,7 +41,7 @@ exclude-newer = "7 days"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "S", "SIM"]
-per-file-ignores = { "tests/*" = ["S101", "S105", "S106"] }
+per-file-ignores = { "tests/*" = ["S101", "S105", "S106"], "app/check.py" = ["S"] }
 
 [tool.mypy]
 strict = true

@@ -452,7 +452,8 @@ class _Handler(BaseHTTPRequestHandler):
             item.state = "Signed" if job.out else "Filled in"
             item.save()
         if made := job.out or job.kept:
-            open_it(str(made))
+            with suppress(OSError):  # Nothing here opens PDFs. It's saved anyway.
+                open_it(str(made))
 
     def _keep(self, fields: dict[str, list[str]]) -> None:
         details = load()

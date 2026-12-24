@@ -61,10 +61,13 @@ fn open(app: &AppHandle, window: &WebviewWindow) {
 fn start(app: &AppHandle) -> Result<Url> {
     let folder = app.path().resource_dir().map_err(Error::other)?;
     let program: PathBuf = folder.join("engine").join(format!("engine{}", std::env::consts::EXE_SUFFIX));
-    let mut engine = Command::new(program)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .spawn()?;
+    let mut command = Command::new(program);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        command.creation_flags(0x0800_0000); // CREATE_NO_WINDOW, or a black window opens too.
+    }
+    let mut engine = command.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn()?;
     let mut address = String::new();
     let said = engine.stdout.take().map(BufReader::new);
     app.state::<Engine>().0.lock().unwrap().replace(engine);

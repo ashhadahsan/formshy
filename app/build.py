@@ -1,7 +1,7 @@
 """Builds the desktop app for the computer it runs on. Needs uv, Rust and Node.
 
 uv run app/build.py          the app, and what people install it with
-uv run app/build.py app      only the app (Mac)
+uv run app/build.py app      only this kind: app or dmg, nsis, deb or appimage
 """
 
 import subprocess
@@ -17,13 +17,8 @@ def main() -> None:
     subprocess.run(  # noqa: S603
         [
             *("uv", "run", "--with", "pyinstaller==6.22.3", "pyinstaller"),
-            *(
-                "--noconfirm",
-                "--name",
-                "engine",
-                "--distpath",
-                str(HERE.parent / "dist"),
-            ),
+            *("--noconfirm", "--name", "engine"),
+            *("--distpath", str(HERE.parent / "dist")),
             *("--workpath", str(WORK), "--specpath", str(WORK), "--log-level", "WARN"),
             *("--collect-data", "formshy", "--collect-submodules", "keyring.backends"),
             *(part for name in PACKED for part in ("--copy-metadata", name)),

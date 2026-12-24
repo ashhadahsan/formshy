@@ -27,7 +27,7 @@ SYSTEM = "You turn PDF forms into web pages with clear questions. Answer with da
 # Where these tools get installed, in case the shell doesn't say.
 USUAL = (
     *("~/.local/bin", "/opt/homebrew/bin", "/usr/local/bin", "~/.npm-global/bin"),
-    *("~/.bun/bin", "~/.volta/bin"),
+    *("~/.bun/bin", "~/.volta/bin", "~/AppData/Roaming/npm"),
 )
 
 
@@ -182,7 +182,9 @@ def _own_provider() -> bool:
 def _servers() -> str:
     """The setting that keeps the person's own MCP servers out of it."""
     names = _config().get("mcp_servers", {})
-    off = ", ".join(f"{json.dumps(name)} = {{ enabled = false }}" for name in names)
+    # On Windows this can go through a script that trips over double quotes.
+    keys = (json.dumps(name) if "'" in name else f"'{name}'" for name in names)
+    off = ", ".join(f"{key} = {{ enabled = false }}" for key in keys)
     return f"mcp_servers={{ {off} }}"
 
 
@@ -195,8 +197,8 @@ def _codex(job: Job, tool: str, text: str, folder: str) -> object:
             *("--sandbox", "read-only"),
             *(part for name in CODEX_OFF for part in ("--disable", name)),
             *("-c", _servers()),
-            *("-c", 'web_search="disabled"', "-c", "project_doc_max_bytes=0"),
-            *("-c", "notify=[]", "-c", 'model_reasoning_effort="medium"'),
+            *("-c", "web_search='disabled'", "-c", "project_doc_max_bytes=0"),
+            *("-c", "notify=[]", "-c", "model_reasoning_effort='medium'"),
             *("--output-schema", str(schema), "--output-last-message", str(out), "-"),
         ],
         f"{SYSTEM}\n\n{text}",
