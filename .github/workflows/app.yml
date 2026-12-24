@@ -82,6 +82,10 @@ jobs:
         run: |
           $setup = Get-ChildItem got -Recurse -Filter *.exe | Select-Object -First 1
           Start-Process $setup.FullName -ArgumentList '/S' -Wait
+          # Lets the check see into the window. Programs run as an administrator, as here,
+          # don't take this from the environment.
+          New-Item 'HKLM:\SOFTWARE\Policies\Microsoft\Edge\WebView2\AdditionalBrowserArguments' -Force |
+            New-ItemProperty -Name formshy.exe -Value '--remote-debugging-port=9333' | Out-Null
           uv run --with playwright app/check.py "$env:LOCALAPPDATA\Formshy\formshy.exe" pictures
       - name: What was on the screen (Windows)
         if: failure() && runner.os == 'Windows'
@@ -100,7 +104,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends -qq xvfb gnome-keyring dbus-x11 > /dev/null
+          sudo apt-get install -y --no-install-recommends -qq xvfb openbox wmctrl gnome-keyring dbus-x11 > /dev/null
           for driver in webkit2gtk-driver webkitgtk-webdriver; do # The old and the new name.
             sudo apt-get install -y --no-install-recommends -qq $driver > /dev/null 2>&1 || true
           done
@@ -111,10 +115,9 @@ jobs:
           else
             program=$(find "$PWD/got" -name '*.AppImage')
             chmod +x "$program"
-            export APPIMAGE_EXTRACT_AND_RUN=1
           fi
           export program
-          dbus-run-session -- bash -c 'echo -n test | gnome-keyring-daemon --unlock > /dev/null && xvfb-run -a -s "-screen 0 1280x900x24" uv run app/check.py "$program" pictures'
+          dbus-run-session -- bash -c 'echo -n test | gnome-keyring-daemon --unlock > /dev/null && xvfb-run -a -s "-screen 0 1280x900x24" bash -c "openbox & uv run app/check.py \"\$program\" pictures"'
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

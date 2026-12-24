@@ -101,8 +101,7 @@ Run = Callable[[str], Any]
 def on_windows(program: str, env: dict[str, str]) -> Iterator[tuple[Run, Run]]:
     from playwright.sync_api import sync_playwright
 
-    port = {"WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS": "--remote-debugging-port=9333"}
-    subprocess.Popen([program], env=env | port)  # noqa: S603
+    subprocess.Popen([program], env=env)  # A policy opens port 9333: see app.yml.
     with sync_playwright() as tools:
         soon(lambda: httpx.get("http://127.0.0.1:9333/json/version").is_success)
         browser = tools.chromium.connect_over_cdp("http://127.0.0.1:9333")
@@ -112,14 +111,14 @@ def on_windows(program: str, env: dict[str, str]) -> Iterator[tuple[Run, Run]]:
             lambda path: page.screenshot(path=path),
         )
     # What the cross in the corner does.
-    subprocess.run(["taskkill", "/IM", Path(program).name], check=True)  # noqa: S603, S607
+    subprocess.run(["taskkill", "/IM", Path(program).name], check=True)
 
 
 @contextmanager
 def on_linux(program: str, env: dict[str, str]) -> Iterator[tuple[Run, Run]]:
     env = env | {"TAURI_WEBVIEW_AUTOMATION": "true", "TAURI_AUTOMATION": "true"}
     command = ["WebKitWebDriver", "--port=4445"]
-    driver = subprocess.Popen(command, env=env)  # noqa: S603
+    driver = subprocess.Popen(command, env=env)
     http = httpx.Client(base_url="http://127.0.0.1:4445", timeout=90)
     soon(lambda: http.get("/status").is_success)
     wanted = {"webkitgtk:browserOptions": {"binary": program, "args": []}}
@@ -138,7 +137,8 @@ def on_linux(program: str, env: dict[str, str]) -> Iterator[tuple[Run, Run]]:
         Path(path).write_bytes(base64.b64decode(picture))
 
     yield run, shot
-    http.delete(session)
+    subprocess.run(["wmctrl", "-c", "Formshy"], check=True)  # The cross in the corner.
+    soon(lambda: not still_there(), 15)
     driver.terminate()
 
 
@@ -157,9 +157,9 @@ def soon(what: Callable[[], Any], seconds: float = 60) -> None:
 
 def still_there() -> bool:
     if not WINDOWS:
-        return not subprocess.run(["pgrep", "-x", "engine|codex"]).returncode  # noqa: S607
-    listed = subprocess.run(["tasklist"], capture_output=True, text=True).stdout  # noqa: S607
-    return "engine.exe" in listed or "codex.exe" in listed
+        return not subprocess.run(["pgrep", "-lx", "formshy|engine|codex"]).returncode
+    listed = subprocess.run(["tasklist"], capture_output=True, text=True).stdout
+    return any(f"{name}.exe" in listed for name in ("formshy", "engine", "codex"))
 
 
 def black_windows() -> list[str]:
