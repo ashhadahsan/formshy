@@ -14,6 +14,8 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/). Then, fo
 claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.1.0 formshy
 ```
 
+The first start downloads about 170 MB, so if Claude says it couldn't connect, give it a minute and try again.
+
 For another assistant, add a server with the command `uvx` and the arguments `--from git+https://github.com/ashhadahsan/formshy@v0.1.0 formshy`.
 
 ## Fill in a form

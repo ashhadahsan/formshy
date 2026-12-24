@@ -277,6 +277,8 @@ def test_a_page_that_is_closing_isnt_handed_out(
 def test_asking_twice_opens_one_tab(monkeypatch: pytest.MonkeyPatch) -> None:
     opened: list[str] = []
     monkeypatch.setattr(page, "open_it", opened.append)
+    # Also right after the computer started, which is when this clock is at zero.
+    monkeypatch.setattr(page.time, "monotonic", lambda: 5.0)
     assert page.show(["email"]) is page.show(["email"])
     assert len(opened) == 1
 
