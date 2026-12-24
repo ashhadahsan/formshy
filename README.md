@@ -63,6 +63,10 @@ Say "I want to fill it in myself, step by step". A long form, such as a tax retu
 
 Formshy isn't a tax adviser. It only does the sums that are printed on the form. It doesn't look up tax rates or tables, and the assistant can misread a form, so check each sum before you send it.
 
+### Forms in another language
+
+The form can be in one language and the questions in yours. Say "I don't speak French, ask me in English". It was tried on a French visa form with the questions in English and in Urdu, and on a US tax form in Spanish. The buttons on the page are in English, and the answers have to be in Latin letters for now.
+
 ### Paper forms
 
 Choose photos of the paper, one per page. A page asks if the form is empty and if your assistant may look at it. It then marks where the answers go, and you go on as with any other form. Take the photos straight from above, in good light.
