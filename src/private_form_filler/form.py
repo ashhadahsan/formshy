@@ -26,6 +26,7 @@ READ_ONLY, MULTILINE, RADIO, PUSH = 1, 1 << 12, 1 << 15, 1 << 16
 COMB = 1 << 24
 FONT, SMALLEST = "/PffHelv", 4.5
 HELVETICA = CORE_FONT_METRICS["Helvetica"]
+PRIVATE = re.compile(r"\S+@\S+|[A-Z]{0,3}\d[\d ./-]{4,}")  # Emails, numbers, dates.
 
 
 class FormError(Exception):
@@ -163,6 +164,8 @@ def boxes(path: Path) -> list[Box]:
             called = tidy(re.sub(r"\[\d+\]", "", _name(widget)).split("#")[-1], 200)
             if re.search(r"[^\W\d_]{3}", called):
                 label = f"{label} / name: {called[-50:]}".removeprefix(" / ")
+        # A flat form may have been filled in before, and then answers are plain words.
+        label = PRIVATE.sub("#", label)
         value = _up(widget, "/V")
         found.append(
             Box(

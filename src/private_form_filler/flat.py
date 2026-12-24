@@ -204,12 +204,13 @@ def _found(cell: _Cell) -> list[tuple[str, Rect, str]]:
         after = pieces[index + 1] if index + 1 < len(pieces) else None
         ended = piece.text.endswith(":")
         if piece.kind == "text":
-            last = after is None and not found and not piece.text.endswith(".")
+            words = _join(pieces[start : index + 1])
+            answered = piece.text.endswith(".") or re.search(r":\s*\S", words)
+            last = after is None and not found and not answered
             dots = after is not None and after.kind == "dots"
             # "Sex:" with tick squares after it needs no writing. "☐ Other:" does.
             ticks = after is not None and after.kind == "tick"
             own = start == 0 or pieces[start - 1].kind != "tick"
-            words = _join(pieces[start : index + 1])
             wanted = table and not dots and not (ticks and own) and (ended or last)
             if wanted and (place := _blank(cell.rect, pieces, index)):
                 more = "" if own else f" / above: {question[-110:]}"
@@ -233,7 +234,10 @@ def _found(cell: _Cell) -> list[tuple[str, Rect, str]]:
         if piece.kind == "dots":
             found.append(("text", (left, low, right, max(high, low + 12)), label))
         else:
-            found.append(("tick", piece.rect, label))
+            # A cross in a tiny square is a blob, so it may stick out like a pen's.
+            x, y = _middle(piece.rect)
+            half = max(right - left, high - low, 9) / 2 + 0.5
+            found.append(("tick", (x - half, y - half, x + half, y + half), label))
     return found
 
 
@@ -244,8 +248,8 @@ def _numbers(*values: float) -> ArrayObject:
 def _look(writer: PdfWriter, width: float, height: float, on: bool) -> Any:
     """How a tick square looks: a cross, or nothing."""
     drawing = DecodedStreamObject()
-    cross = f"1.3 w 1 1 m {width - 1:.2f} {height - 1:.2f} l S "
-    cross += f"1.3 w 1 {height - 1:.2f} m {width - 1:.2f} 1 l S"
+    cross = f"0.9 w 1 1 m {width - 1:.2f} {height - 1:.2f} l S "
+    cross += f"0.9 w 1 {height - 1:.2f} m {width - 1:.2f} 1 l S"
     drawing.set_data(cross.encode() if on else b"")
     drawing[NameObject("/Type")] = NameObject("/XObject")
     drawing[NameObject("/Subtype")] = NameObject("/Form")

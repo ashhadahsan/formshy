@@ -332,6 +332,10 @@ async def test_reading_a_filled_form_doesnt_show_what_was_ticked(w9: Path) -> No
 
 @pytest.fixture
 def flat_form(home: Path) -> Path:
+    return _flat_form(home)
+
+
+def _flat_form(home: Path, first: str = "1. Surname:", below: str = "") -> Path:
     """A page without boxes: a table with three questions, as visa forms have."""
     writer = PdfWriter()
     sheet = writer.add_blank_page(400, 300)
@@ -342,10 +346,11 @@ def flat_form(home: Path) -> Path:
     def words(x: int, y: int, text: str) -> str:
         return f"BT /F1 9 Tf {x} {y} Td ({text}) Tj ET "
 
-    text = words(24, 238, "1. Surname:") + words(210, 238, "2. Date of birth:")
+    text = words(24, 238, first) + words(210, 238, "2. Date of birth:")
     text += words(24, 186, "3. Home address:") + words(210, 186, "4. Sex:")
     text += words(222, 171, "Male") + words(222, 151, "Female")
     text += words(24, 90, "Permit no. ........................ Printed: nothing here")
+    text += below and words(24, 226, below)
     content = DecodedStreamObject()
     content.set_data((lines + text).encode())
     sheet[NameObject("/Contents")] = writer._add_object(content)
@@ -403,3 +408,15 @@ async def test_a_page_without_blanks_says_so(home: Path) -> None:
     writer.write(home / "scan.pdf")
     with pytest.raises(ToolError, match="probably a scan"):
         await call("read_form", path=str(home / "scan.pdf"))
+
+
+@pytest.mark.parametrize("answer", ["X1234567", "1990-02-03", "jane@example.com"])
+async def test_answers_printed_on_a_flat_form_stay_private(
+    home: Path, answer: str
+) -> None:
+    path = _flat_form(home, below=f"{answer} Other surname:")
+    listed = await call("read_form", path=str(path))
+    assert "Other surname" in listed
+    assert answer not in listed
+    path = _flat_form(home, first=f"1. Surname: {answer}")
+    assert "Surname" not in await call("read_form", path=str(path))
