@@ -1,6 +1,7 @@
 """Read the boxes of a PDF form, and write a filled copy."""
 
 import re
+import secrets
 from collections.abc import Iterator
 from dataclasses import dataclass
 from io import BytesIO
@@ -57,6 +58,13 @@ def _up(widget: Any, key: str) -> Any:
             return widget[key]
         widget = widget["/Parent"].get_object() if "/Parent" in widget else None
     return None
+
+
+def _own_value(widget: Any) -> Any:
+    """What's in a field itself, and not in one it sits under."""
+    while widget is not None and "/V" not in widget and "/T" not in widget:
+        widget = widget["/Parent"].get_object() if "/Parent" in widget else None
+    return widget.get("/V") if widget is not None else None
 
 
 def _name(widget: Any) -> str:
@@ -163,7 +171,7 @@ def boxes(path: Path) -> list[Box]:
             called = tidy(re.sub(r"\[\d+\]", "", _name(widget)).split("#")[-1], 200)
             if re.search(r"[^\W\d_]{3}", called):
                 label = f"{label} / name: {called[-50:]}".removeprefix(" / ")
-        value = _up(widget, "/V")
+        value = _own_value(widget)
         found.append(
             Box(
                 id=f"p{page + 1}-{number}",
@@ -318,7 +326,7 @@ def _put(writer: PdfWriter, values: dict[str, str]) -> None:
                 field = field["/Parent"].get_object()
             if id(field) not in renamed:
                 renamed[id(field)] = field, field["/T"]
-                unique = TextStringObject(f"formshy {len(renamed)}")
+                unique = TextStringObject(f"formshy-{secrets.token_hex(16)}")
                 field[NameObject("/T")] = unique
     ready = {_name(widget): values[name] for widget, name in targets if name in values}
     writer.update_page_form_field_values(

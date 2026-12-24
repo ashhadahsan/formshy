@@ -565,3 +565,19 @@ async def test_a_text_box_cant_show_what_got_ticked(w9: Path) -> None:
         await call(
             "fill_form", path=str(w9), answers={"p1-1": "1", "p1-3": "{sex=Female}"}
         )
+
+
+async def test_a_text_box_under_a_tick_box_doesnt_show_the_tick(w9: Path) -> None:
+    details.save(JANE | {"sex": "Female"})
+    _renamed(w9, p1_1="sex.note", p1_3="sex")
+    writer = PdfWriter(clone_from=w9)
+    found: Any = writer.pages[0]["/Annots"]
+    tick = found[2].get_object()
+    found[0].get_object()[NameObject("/Parent")] = tick.indirect_reference
+    writer.write(w9)
+    assert [boxes(w9)[n].name for n in (0, 2)] == ["sex.note", "sex"]
+    with pytest.raises(ToolError, match="mixes up"):
+        await call("fill_form", path=str(w9), answers={"p1-3": "{sex=Female}"})
+    tick[NameObject("/V")] = NameObject("/1")  # Ticked by hand, or another program.
+    writer.write(w9)
+    assert not boxes(w9)[0].filled
