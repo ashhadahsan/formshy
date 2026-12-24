@@ -221,3 +221,11 @@ def test_a_box_is_called_by_its_line_number_when_that_is_clear() -> None:
         "“7 Name”",
         "“7 Date of birth”",
     ]
+
+
+@pytest.mark.parametrize("formula", ["p1-1 + p1_2", "p1-1 + p1\uff3f2", "p\uff11-1"])
+def test_a_box_written_another_way_is_refused_before_any_amount_counts(
+    formula: str,
+) -> None:
+    with pytest.raises(form.FormError):
+        sums.check({"p1-50": formula}, {"p1-50"}, {"p1-1", "p1-2"})

@@ -76,6 +76,10 @@ def _parse(formula: str) -> ast.expr:
     # Counted first, because it isn't deep then either.
     if sum(1 for _ in ast.walk(tree)) > 400 or not _sound(tree):
         raise FormError("only + - * / and sum, min, max or over(a, b), with box ids")
+    names = {node.id for node in ast.walk(tree) if isinstance(node, ast.Name)}
+    # Else a box could get past check(), and fail only once there are amounts.
+    if names - CALLS.keys() != {key.replace("-", "_") for key in used(formula)}:
+        raise FormError("write boxes like p1-4")
     return tree
 
 
