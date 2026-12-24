@@ -4,29 +4,46 @@ Your AI assistant fills in your PDF forms, and never sees your personal details.
 
 ![20-second demo: Claude reads a visa form, you type your details on a private page, and the form is filled while Claude sees only codes such as {passport_number}](docs/demo.gif)
 
-A real run, sped up, with made-up people.
+A real run in Claude Code, sped up, with made-up people.
 
 Visa, tax, HR and school forms ask for your passport number, tax ID and address. With Formshy your assistant only decides which box is what. Your real details go in on your own computer, and the assistant hears "filled, two boxes need you".
 
-It's an [MCP](https://modelcontextprotocol.io) server, so it works with Claude Code and other assistants that support MCP. No account and no API key.
+It's an [MCP](https://modelcontextprotocol.io) server, so it works in any AI app that can start MCP servers on your computer, such as Claude, Codex, Gemini CLI, Cursor and VS Code. Formshy itself needs no account and no API key.
 
 ## Install
 
-**In the Claude desktop app:** download [formshy.mcpb](https://github.com/ashhadahsan/formshy/releases/latest/download/formshy.mcpb) and double-click it. Claude asks if you want to install it. You don't need anything else.
+**In the Claude desktop app:** download [formshy.mcpb](https://github.com/ashhadahsan/formshy/releases/latest/download/formshy.mcpb) and double-click it. You don't need anything else.
 
-**In Claude Code:** install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
+**In any other app:** install [uv](https://docs.astral.sh/uv/getting-started/installation/) first, then add Formshy:
 
-```bash
-claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy
+| App | How |
+|---|---|
+| Claude Code | `claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy` |
+| Codex | `codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy` |
+| Gemini CLI | `gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy` |
+| VS Code | `code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.2.0","formshy"]}'` |
+| Cursor, and most others | Add this to the app's MCP settings, in Cursor `~/.cursor/mcp.json`: |
+
+```json
+{
+  "mcpServers": {
+    "formshy": {
+      "command": "uvx",
+      "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.2.0", "formshy"]
+    }
+  }
+}
 ```
 
-For another assistant, add a server with the command `uvx` and the arguments `--from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy`.
+Apps that only connect to MCP servers on the internet can't use it, because Formshy runs on your own computer.
 
-The first start downloads about 170 MB, so if Claude says it couldn't connect, give it a minute and try again.
+So far, whole forms were only filled in with Claude. For Codex, Gemini CLI, Cursor and OpenCode it was checked that they connect to Formshy. If a form goes wrong in your app, please open an issue.
+
+The first start downloads about 170 MB, so if the app says it couldn't connect, give it a minute and try again.
 
 ## Fill in a form
 
-Ask "Fill in a form for me with Formshy", and a page opens where you choose the file. In Claude Code you can also give the path:
+Ask "Fill in a form for me with Formshy", and a page opens where you choose the file. You can also give the path to the form. In Claude Code:
 
 ```bash
 claude --tools "" "Fill in this form for me: /path/to/form.pdf"
@@ -36,7 +53,7 @@ claude --tools "" "Fill in this form for me: /path/to/form.pdf"
 2. A page opens in your browser and asks only for the details this form needs. You type them there, not in the chat. Next time they're already saved.
 3. The filled copy opens for you to check. Your original stays as it is.
 
-**In Claude Code, keep the `--tools ""`.** It stops Claude from opening files by itself. Without it, Claude is told not to open the finished form, but it could. The same goes for any other tool you've connected that can read your files.
+**Many assistants can open files by themselves.** Formshy tells them not to open the finished form, but they could. In Claude Code, `--tools ""` stops that. In other apps, turn off the tools that read files or run commands while you fill in a form, if the app lets you. The same goes for any other tool you've connected that can read your files.
 
 ### Long forms, step by step
 
@@ -66,7 +83,7 @@ You see every form you filled in for yourself, and can open, change or delete it
 
 ## Fill in one form for many people
 
-Give it an Excel sheet with one person per row:
+Give it an Excel sheet with one person per row. In Claude Code:
 
 ```bash
 claude --tools "" "Fill in /path/to/form.pdf for everyone in /path/to/people.xlsx"
