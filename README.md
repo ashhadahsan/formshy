@@ -2,9 +2,9 @@
 
 **Turn a PDF form into a web page.** Your AI assistant asks the questions in plain words and in your language, and never sees your answers.
 
-![20-second demo: the assistant reads a visa form, you type your details on a private page, and the form is filled while the AI sees only codes such as {passport_number}](docs/demo.gif)
+![A PDF tax return turns into a web page with named steps and plain questions. Then: totals that add up by themselves, questions in English, Urdu and Spanish, a paper form filled from a photo, a signature, and 20 forms from one spreadsheet](https://ashhadahsan.github.io/formshy/tour.gif)
 
-A real run in Claude Code, sped up, with made-up people.
+Real runs, sped up, with made-up people. [See each feature on the product page](https://ashhadahsan.github.io/formshy/).
 
 Visa, tax, HR and school forms ask for your passport number, tax ID and address. With Formshy your assistant only decides which box is what. Your real details go in on your own computer, and the assistant hears "filled, two boxes need you".
 
