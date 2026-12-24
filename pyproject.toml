@@ -1,6 +1,6 @@
 [project]
 name = "formshy"
-version = "0.2.0"
+version = "0.3.0"
 description = "Your AI assistant fills in your PDF forms, and never sees your personal details."
 readme = "README.md"
 license = "MIT"

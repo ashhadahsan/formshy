@@ -66,6 +66,10 @@ class Box:
     rect: tuple[float, ...] = ()
 
 
+# 1,234.50 mustn't become 123450 to make it fit. A date like 03.02.90 isn't one.
+CENTS = re.compile(r"\D*(?:\d+|\d{1,3}(?:\D\d{3})+)[.,]\d{1,2}\D*")
+
+
 def tidy(text: object, limit: int = 140) -> str:
     """One short line, so a form can't fake extra lines in what the AI reads."""
     return re.sub(r"[\s.|…_\x00-\x1f\ufffe]+", " ", str(text or "")).strip()[:limit]
@@ -231,10 +235,10 @@ def _fit(box: Box, value: str) -> str:
             if tidy(option).lower() == tidy(value).lower():
                 return option
         raise FormError("not one of the choices")
-    if box.max_length and len(value) > box.max_length:
+    if box.max_length and len(value) > box.max_length and not CENTS.fullmatch(value):
         value = re.sub(r"\W|_", "", value)  # 123-45-6789 in a box for 9 digits.
-        if len(value) > box.max_length:
-            raise FormError(f"too long, it only fits {box.max_length} characters")
+    if box.max_length and len(value) > box.max_length:
+        raise FormError(f"too long, it only fits {box.max_length} characters")
     try:
         value.encode("cp1252")
     except UnicodeEncodeError:

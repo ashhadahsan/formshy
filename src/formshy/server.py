@@ -18,7 +18,7 @@ from fastmcp.utilities.types import Image
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
-from . import bulk, flat, page, paper, work
+from . import bulk, flat, page, paper, sums, work
 from .details import (
     GROUPS,
     NAME,
@@ -425,6 +425,27 @@ def sign_form(
     return _sign(_path(path), first=first_page)
 
 
+def _sums(blank: Blank, totals: dict[str, str]) -> dict[str, str]:
+    """The sums, if they can be worked out. Boxes that are one field count as one."""
+    first: dict[str, str] = {}
+    for key, box in blank.boxes.items():
+        if box.kind not in ("tick", "radio", "signature"):
+            first.setdefault(box.name, key)
+    same = {key: first.get(box.name, key) for key, box in blank.boxes.items()}
+
+    def one(how: str) -> str:
+        return sums.ID.sub(lambda found: same.get(found[0], found[0]), how)
+
+    found = {one(key): one(how) for key, how in totals.items()}
+    kinds = {key: box.kind for key, box in blank.boxes.items()}
+    sums.check(
+        found,
+        texts={key for key, kind in kinds.items() if kind == "text"},
+        others={key for key, kind in kinds.items() if kind != "signature"},
+    )
+    return found
+
+
 Answers = Annotated[
     dict[str, str],
     Field(
@@ -465,6 +486,21 @@ def open_form(
     leave_out: Annotated[
         list[str], Field(description="Boxes that aren't for the person to fill in")
     ] = [],  # noqa: B006
+    totals: Annotated[
+        dict[str, str],
+        Field(
+            description="Box id to a sum of other boxes, wherever the form itself says "
+            "how to work it out: 'p1-4 + p1-5 - p1-6', 'p1-7 * 0.0145', "
+            "'min(p1-8, 10000)', 'max(0, p1-9 - p1-10)' for 'if zero or less, enter "
+            "0', and 'over(p2-1, p2-2)' for 'if line 1 is more than line 2, subtract', "
+            "which stays empty otherwise. A tick counts as 1. Only use amounts and "
+            "rates that are printed on this form, never ones you remember, such as tax "
+            "rates. The person sees each sum and can type over it."
+        ),
+    ] = {},  # noqa: B006
+    decimal_comma: Annotated[
+        bool, Field(description="True if amounts on this form look like 1.234,50")
+    ] = False,
 ) -> str:
     """Turn a PDF form into a private web page with steps, which the person fills in.
 
@@ -480,20 +516,26 @@ def open_form(
     given = {*here, *questions, *headings, *leave_out}
     if unknown := sorted(given - blank.boxes.keys()):
         raise ToolError(f"The form has no such boxes: {', '.join(unknown)}")
+    if twice := sorted(totals.keys() & {*here, *answers, *leave_out}):
+        raise ToolError(f"These have a total, so nothing else: {', '.join(twice)}")
     for name in {name for answer in answers.values() for name in names_in(answer)}:
         saved[name]  # So that one that isn't saved is empty, and asked on the page.
     try:
+        already, sums_ = values(form), _sums(blank, totals)
         make_key()
         item = work.start(
             form,
             work.Work(
                 name=_title(form),
                 folder=str(form.parent.absolute()),
-                values={**values(form), **fill_in(answers, saved)},
+                values={**already, **fill_in(answers, saved)},
                 questions={key: tidy(text, 300) for key, text in questions.items()},
                 headings={key: tidy(text, 60) for key, text in headings.items()},
                 left_out=leave_out,
                 sign_at=here,
+                totals=sums_,
+                own=[key for key in sums_ if already.get(key)],
+                comma=decimal_comma,
             ),
         )
         opened = page.show([], item=item)

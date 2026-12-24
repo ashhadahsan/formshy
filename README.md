@@ -17,10 +17,10 @@ It's an [MCP](https://modelcontextprotocol.io) server, so it works with Claude C
 **In Claude Code:** install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run:
 
 ```bash
-claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy
+claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy
 ```
 
-For another assistant, add a server with the command `uvx` and the arguments `--from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy`.
+For another assistant, add a server with the command `uvx` and the arguments `--from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy`.
 
 The first start downloads about 170 MB, so if Claude says it couldn't connect, give it a minute and try again.
 
@@ -42,7 +42,9 @@ claude --tools "" "Fill in this form for me: /path/to/form.pdf"
 
 Say "I want to fill it in myself, step by step". A long form, such as a tax return, becomes a web page with named steps and questions in plain words, next to the real form. It saves while you type, so you can stop and go on later. Ask the assistant whenever you don't understand a question.
 
-Formshy doesn't work out tax or add up totals.
+**Totals add up by themselves.** Where the form says how, such as "add lines 1a to 1h", the assistant writes the recipe and your computer does the sum while you type. You see under each total how it was made, and you can type over it. The assistant doesn't see any amount.
+
+Formshy isn't a tax adviser. It only does the sums that are printed on the form. It doesn't look up tax rates or tables, and the assistant can misread a form, so check each sum before you send it.
 
 ### Paper forms
 
@@ -59,7 +61,7 @@ This puts a picture of your signature on the PDF. Some offices only accept ink o
 Say "show my forms", or run:
 
 ```bash
-uvx --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy forms
+uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy forms
 ```
 
 You see every form you filled in for yourself, and can open, change or delete it.
@@ -97,7 +99,7 @@ Your details, your signature and the answers on each form are saved encrypted, i
 To see or change your details:
 
 ```bash
-uvx --from git+https://github.com/ashhadahsan/formshy@v0.2.0 formshy details
+uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy details
 ```
 
 ## What it can't do yet

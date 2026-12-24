@@ -62,6 +62,7 @@ function history() {
 function fill() {
   const work = JSON.parse(ui("fill").dataset.work), values = work.values, steps = [], problems = {};
   let now = 0, page = 0, changed = {}, timer = null, saving = Promise.resolve(true), anyway = false;
+  let own = work.own || [], unclear = work.unclear || {};
   for (const field of work.fields) {
     if (field.heading || !steps.length) steps.push({ title: field.heading || "Start", fields: [] });
     steps.at(-1).fields.push(field);
@@ -80,6 +81,7 @@ function fill() {
       changed = {};
       const ok = await send({ do: "save", values: sent });
       if (!ok) changed = { ...sent, ...changed };
+      else added(ok);
       ui("saved").textContent = ok ? "Saved" : gone;
       return !!ok;
     });
@@ -93,6 +95,36 @@ function fill() {
     clearTimeout(timer);
     timer = setTimeout(save, 500);
     paper();
+  }
+
+  // Totals come back from this computer after each answer
+  function added({ totals = {}, unclear: why = {} }) {
+    unclear = why;
+    for (const [id, value] of Object.entries(totals)) if (!(id in changed)) {
+      values[id] = value;
+      const input = document.querySelector(`[data-total="${id}"]`);
+      if (input) input.value = value;
+    }
+    document.querySelectorAll("[id^=sum-]").forEach((note) => note.tell());
+    paper();
+  }
+  function sum(field, id) {
+    const note = make("p", { className: "sum" }), again = make("button", { type: "button", className: "link", textContent: "Add it up for me" });
+    again.onclick = async () => {
+      if (!(await save())) return;
+      const answer = await send({ do: "total", id });
+      if (!answer) { ui("saved").textContent = gone; return; }
+      own = own.filter((one) => one !== id);
+      delete problems[id];
+      added(answer);
+    };
+    note.tell = () => {
+      note.className = unclear[id] && !own.includes(id) ? "bad" : "sum";
+      if (own.includes(id)) note.replaceChildren("You typed this one yourself. ", again);
+      else note.textContent = unclear[id] ? unclear[id][0].toUpperCase() + unclear[id].slice(1) + "." : "Added up for you: " + field.total;
+    };
+    note.tell();
+    return note;
   }
 
   // The real form next to the questions
@@ -136,7 +168,13 @@ function fill() {
     input.value = values[box.id] || "";
     input.onfocus = show;
     input.oninput = () => set(box.id, input.value);
-    return make("div", {}, make("label", {}, field.ask, input), ...after);
+    if (!field.total) return make("div", {}, make("label", {}, field.ask, input), ...after);
+    const note = sum(field, box.id);
+    note.id = "sum-" + box.id;
+    input.dataset.total = box.id;
+    input.setAttribute("aria-describedby", note.id);
+    input.oninput = () => { set(box.id, input.value); if (!own.includes(box.id)) own.push(box.id); note.tell(); };
+    return make("div", {}, make("label", {}, field.ask, input), note, ...(unclear[box.id] ? [] : after));
   }
 
   function step(to) {

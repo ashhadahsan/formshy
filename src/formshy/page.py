@@ -322,8 +322,9 @@ class _Handler(BaseHTTPRequestHandler):
                     page.fill(work.find(step.id))
                 elif step.do == "delete" and page.view == "history":
                     work.find(step.id).delete()
-                elif step.do in ("save", "finish") and page.view == "fill":
-                    page.keep(step.values)
+                elif step.do in ("save", "total", "finish") and page.view == "fill":
+                    again = step.id if step.do == "total" else ""
+                    answer = page.keep(step.values, again)
                     if step.do == "finish":
                         answer = page.finish(step.anyway)
                 else:
@@ -455,13 +456,40 @@ class _Page(ThreadingHTTPServer):
             return {}
         found = work.fields(self.work, boxes(self.work.blank), self.empty)
         sizes = [(page.width, page.height) for page in self.empty]
-        return {"fields": found, "values": self.work.values, "pages": sizes}
+        return {
+            "fields": found,
+            "values": self.work.values,
+            "pages": sizes,
+            "own": self.work.own,
+            "unclear": self.unclear(),
+        }
 
-    def keep(self, values: dict[str, str]) -> None:
-        if self.work and values:
-            self.work.values.update(values)
-            self.work.state = "Not finished"
-            self.work.save()
+    def unclear(self) -> dict[str, str]:
+        """Why a total can't be worked out, for the person only."""
+        if not (item := self.work) or not (wrong := item.add_up()[1]):
+            return {}
+        names = work.called(item, boxes(item.blank))
+        return {
+            key: f"not added up, because {names[those[0]]} isn't an amount"
+            if those
+            else "not added up, because there's no answer to this sum"
+            for key, those in wrong.items()
+        }
+
+    def keep(self, values: dict[str, str], again: str = "") -> dict[str, object]:
+        """Save what they typed, and give back the totals. Again: add that one up."""
+        if not (item := self.work) or not (values or again):
+            return {}
+        item.values.update(values)
+        own = {*item.own, *values} & item.totals.keys()
+        item.own = sorted(own - {again})
+        unclear = self.unclear()
+        item.state = "Not finished"
+        item.save()
+        if not item.totals:
+            return {}
+        added = {k: item.values[k] for k in item.totals if k not in item.own}
+        return {"totals": added, "unclear": unclear}
 
     def finish(self, anyway: bool) -> dict[str, object]:
         """Fill in the form and show it to the person, or say what doesn't fit."""
@@ -474,6 +502,7 @@ class _Page(ThreadingHTTPServer):
             if key in blank.boxes and blank.boxes[key].kind != "signature"
         }
         data, problems = filled(blank, ready)  # Only in memory until they agree.
+        problems |= self.unclear()
         if problems and not anyway:
             return {"problems": problems}
         self.signing = prepare(data, item.sign_at)

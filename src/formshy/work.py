@@ -6,12 +6,14 @@ The answers are encrypted like the other details. The empty form is kept next to
 import re
 import secrets
 import shutil
+from collections import Counter
 from collections.abc import Iterable
 from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
+from . import sums
 from .details import _load, _save, folder
 from .form import Box, FormError
 from .sign import Page
@@ -20,6 +22,7 @@ LABEL = re.compile(
     r"(?:^| / )(question|right|left|above|name): (.*?)"
     r"(?= / (?:right|left|above|name): |$)"
 )
+LINE = re.compile(r"((?:\w+ )?\d{1,3}[a-z]?)(?:: |\)? (?=[A-Z]))")
 
 
 @dataclass(eq=False)
@@ -31,6 +34,9 @@ class Work:
     headings: dict[str, str] = field(default_factory=dict)
     left_out: list[str] = field(default_factory=list)
     sign_at: list[str] = field(default_factory=list)
+    totals: dict[str, str] = field(default_factory=dict)  # Box to how it adds up.
+    own: list[str] = field(default_factory=list)  # Totals the person typed over.
+    comma: bool = False  # 1.234,50 and not 1,234.50.
     state: str = "Not finished"
     changed: str = ""
     id: str = field(default_factory=lambda: secrets.token_hex(8))
@@ -42,6 +48,12 @@ class Work:
     def save(self) -> None:
         self.changed = datetime.now().isoformat(timespec="seconds")
         _save(f"forms/{self.id}.answers", asdict(self))
+
+    def add_up(self) -> tuple[dict[str, str], dict[str, list[str]]]:
+        """Fill in the totals. Also gives the boxes that stand in the way of one."""
+        done, unclear = sums.add_up(self.totals, self.values, set(self.own), self.comma)
+        self.values.update(done)
+        return done, unclear
 
     def delete(self) -> None:
         for path in _home().glob(f"{self.id}.*"):
@@ -56,6 +68,7 @@ def _home() -> Path:
 
 def start(form: Path, work: Work) -> Work:
     """Keep the form and the answers so far."""
+    work.add_up()
     work.blank.touch(mode=0o600)
     shutil.copyfile(form, work.blank)
     work.save()
@@ -87,8 +100,26 @@ def _ask(box: Box) -> str:
     return next((words[x] for x in order if words.get(x)), "This box has no name")
 
 
-def fields(work: Work, boxes: Iterable[Box], pages: list[Page]) -> list[dict[str, Any]]:
+def called(work: Work, boxes: Iterable[Box]) -> dict[str, str]:
+    """A short name for each box: the 1a in "1a Wages", or how the question starts."""
+    asks = {box.id: work.questions.get(box.id) or _ask(box) for box in boxes}
+    lines = {key: LINE.match(ask) for key, ask in asks.items()}
+    seen = Counter(line[1] for line in lines.values() if line)
+    names = {}
+    for key, ask in asks.items():
+        short = ask if len(ask) <= 40 else f"{ask[:38].rstrip()}…"
+        line = lines[key]
+        names[key] = line[1] if line and seen[line[1]] == 1 else f"“{short}”"
+    return names
+
+
+def fields(work: Work, boxes: list[Box], pages: list[Page]) -> list[dict[str, Any]]:
     """The questions to ask, in order. Boxes that are one field make one question."""
+    names = called(work, boxes) if work.totals else {}
+    sums_ = {
+        key: sums.words(how, names.__getitem__, work.comma)
+        for key, how in work.totals.items()
+    }
     away = {*work.left_out, *work.sign_at}
     groups: dict[str, list[Box]] = {}
     for box in boxes:
@@ -118,6 +149,7 @@ def fields(work: Work, boxes: Iterable[Box], pages: list[Page]) -> list[dict[str
                 "heading": heading,
                 "max": first.max_length,
                 "options": first.options,
+                "total": sums_.get(first.id, ""),
                 "boxes": [
                     {
                         "id": box.id,
