@@ -1,6 +1,7 @@
 """The desktop app: the person's own AI tool writes the questions, and sees no more."""
 
 import json
+import os
 import re
 import sys
 import time
@@ -9,16 +10,17 @@ from pathlib import Path
 from typing import Any
 
 import httpx
+import keyring
 import pytest
 from pypdf import PdfReader, PdfWriter
 from test_all import JANE, everything, w9
 from test_page import BLACK, Person
 
-from formshy import ai, app, details
+from formshy import ai, app, details, server
 
 __all__ = ["w9"]
 FAKE = """#!{python}
-import json, os, sys, time
+import json, os, subprocess, sys
 from pathlib import Path
 here = Path(__file__).parent
 if sys.argv[1:] in (["login", "status"], ["auth", "status"]):
@@ -29,7 +31,9 @@ said = {{"args": sys.argv[1:], "text": sys.stdin.read(), "cwd": os.getcwd()}}
 (turns / str(turn)).write_text(json.dumps(said))
 answer = json.loads((here / "answers.json").read_text())[turn]
 if answer == "wait":
-    time.sleep(60)
+    helper = subprocess.Popen(["/bin/sleep", "60"])
+    (here / "helper").write_text(str(helper.pid))
+    helper.wait()
 if isinstance(answer, str):
     print(answer, file=sys.stderr)
     sys.exit(1)
@@ -81,6 +85,21 @@ def fake(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Fake:
     return Fake(tmp_path / "bin")
 
 
+def alive(process: int) -> bool:
+    try:
+        os.kill(process, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+def soon(what: Callable[[], bool]) -> None:
+    until = time.monotonic() + 20
+    while not what():
+        assert time.monotonic() < until
+        time.sleep(0.02)
+
+
 class Window(Person):
     """The app's window."""
 
@@ -97,10 +116,11 @@ class Window(Person):
 
     def wait(self) -> str:
         """Until the questions are there, or something went wrong."""
-        until = time.monotonic() + 20
-        while self.step("status")["view"] == "busy" and time.monotonic() < until:
-            time.sleep(0.02)
+        self.settle()
         return self.view()
+
+    def settle(self) -> None:
+        soon(lambda: self.step("status")["view"] != "busy")
 
 
 @pytest.fixture
@@ -208,8 +228,7 @@ def test_what_went_wrong_is_shown_once(
     fake.answers("You have hit <your> limit")
     mine = window()
     mine.drop(w9)
-    while mine.step("status")["view"] == "busy":
-        time.sleep(0.02)
+    mine.settle()
     assert "Codex says: You have hit &lt;your&gt; limit" in mine.see()
     assert "You have hit" not in mine.see()
 
@@ -224,12 +243,13 @@ def test_stopping_stops_the_ai(
     assert mine.view() == "busy"
     job = mine.app.job
     assert job
-    while not fake.heard():
-        time.sleep(0.02)
+    helper = fake.folder / "helper"
+    soon(lambda: helper.exists() and bool(helper.read_text()))
     assert mine.step("stop") == {}
     assert mine.view() == "home"
     assert job.process
     job.process.wait(5)
+    soon(lambda: not alive(int(helper.read_text())))
     assert mine.step("stop") == 404
     assert "listed here" in mine.see()
 
@@ -281,8 +301,7 @@ def test_a_scan_is_explained_without_asking_the_ai(
     writer.write(scan)
     mine = window()
     mine.drop(scan)
-    while mine.step("status")["view"] == "busy":
-        time.sleep(0.02)
+    mine.settle()
     text = mine.see()
     assert "can&#x27;t do those yet" in text
     assert "add_boxes" not in text
@@ -307,9 +326,37 @@ def test_details_go_back_to_the_list(fake: Fake, window: Callable[[], Window]) -
     assert details.load()["first_name"] == "Zebedee"
 
 
+def test_a_locked_keychain_is_explained(
+    w9: Path,
+    fake: Fake,
+    window: Callable[[], Window],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    fake.install("codex")
+    fake.answers(PLAN)
+    mine = window()
+    mine.drop(w9)
+    assert mine.wait() == "fill"
+    mine.step("history")
+
+    def locked(*who: str) -> None:
+        raise keyring.errors.KeyringLocked
+
+    monkeypatch.setattr(keyring, "get_password", locked)
+    assert "reach this computer&#x27;s keychain" in mine.see()
+    assert mine.step("details") == {}
+    assert mine.view() == "home"
+    mine.drop(w9)
+    mine.settle()
+    assert "reach this computer&#x27;s keychain" in mine.see().split('id="history"')[0]
+    assert len(fake.heard()) == 1  # The AI wasn't asked for nothing.
+
+
 def test_only_the_window_gets_in(fake: Fake, window: Callable[[], Window]) -> None:
     mine = window()
     assert httpx.get(mine.url).status_code == 404
+    # With Strict, a Mac window drops it and shows nothing.
+    assert "SameSite=Lax" in httpx.get(mine.app.launch()).headers["Set-Cookie"]
     assert httpx.get(mine.opened[0]).status_code == 404  # It works once.
     assert mine.step("save", values={"p1-1": "x"}) == 404
     assert mine.step("nonsense") == 404
@@ -340,13 +387,14 @@ def test_every_page_of_a_long_form_is_read(
 ) -> None:
     long = tmp_path / "long.pdf"
     writer = PdfWriter()
-    for number in range(40):
+    for number in range(12):
         reader = PdfReader(w9)
         reader.add_form_topname(f"n{number}")
         writer.append(reader)
     writer.write(long)
     text = app.prompt(long, "English")
-    assert "p235-1 [" in text  # The first page of the last one.
+    assert "call read_form again" in server.read_form(str(long))
+    assert "p67-1 [" in text  # The first page of the last one.
     assert "call read_form again" not in text
 
 

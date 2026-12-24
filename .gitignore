@@ -6,3 +6,5 @@ dist/
 .DS_Store
 !tests/forms/*.pdf
 *.mcpb
+app/target/
+app/gen/

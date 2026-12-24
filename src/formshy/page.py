@@ -33,6 +33,7 @@ from .details import (
     GROUPS,
     NAME,
     OPTIONS,
+    LockedError,
     approve,
     is_date,
     load,
@@ -147,6 +148,13 @@ def _rows(works: list[Work]) -> str:
     )
 
 
+def _works() -> str:
+    try:
+        return _rows(work.every())
+    except LockedError as error:
+        return f'<p class="wrong" role="alert">{html.escape(str(error))}</p>'
+
+
 def _ended(job: Signing | None) -> tuple[str, str]:
     """What happened, once they've answered."""
     if not job:
@@ -227,7 +235,7 @@ def _render(nonce: str, page: "Page", done: bool) -> str:
         back="" if page.work else "hidden",
         form=html.escape(page.work.name if page.work else ""),
         work=html.escape(json.dumps(page.fields())) if view == "fill" else "",
-        works=_rows(work.every()) if view in ("history", "home") else "",
+        works=_works() if view in ("history", "home") else "",
         script=f'<script nonce="{nonce}">{SCRIPT}</script>'
         if page.stays or view in ("sign", "pick", "fill", "history")
         else "",
@@ -295,8 +303,10 @@ class _Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         if self.headers.get("Host") == self.server.host and self.server.use(self.path):
             self.send_response(303)
+            # The app's window comes from a page of its own, and counts as another site.
+            site = "Lax" if self.server.stays else "Strict"
             self.send_header(
-                "Set-Cookie", f"{self.server.cookie}; HttpOnly; SameSite=Strict; Path=/"
+                "Set-Cookie", f"{self.server.cookie}; HttpOnly; SameSite={site}; Path=/"
             )
             self.send_header("Location", "/")
             self.send_header("Cache-Control", "no-store")
@@ -395,7 +405,7 @@ class _Handler(BaseHTTPRequestHandler):
         except ValidationError:
             self.send_error(400)
             return
-        except FormError as error:
+        except (FormError, LockedError) as error:
             answer = {"wrong": str(error)}
         self._answer("application/json", json.dumps(answer).encode())
 

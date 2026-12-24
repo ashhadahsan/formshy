@@ -7,6 +7,7 @@ The AI gets the text of the form and no tools, so it can't open any file here.
 import json
 import os
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -63,6 +64,16 @@ class Plan(_Strict):
         }
 
 
+def _end(process: "subprocess.Popen[str]") -> None:
+    """Stop it, with whatever it started. Codex can be a script around a program."""
+    if sys.platform == "win32":
+        kill = ["taskkill", "/T", "/F", "/PID", str(process.pid)]
+        subprocess.run(kill, capture_output=True)  # noqa: S603
+        return
+    with suppress(ProcessLookupError):
+        os.killpg(process.pid, signal.SIGKILL)
+
+
 @dataclass
 class Job:
     """One question to the AI, which the person can stop."""
@@ -73,7 +84,7 @@ class Job:
     def stop(self) -> None:
         self.stopped = True
         if self.process:
-            self.process.kill()
+            _end(self.process)
 
     def run(self, command: list[str], text: str, folder: str) -> str:
         with subprocess.Popen(  # noqa: S603
@@ -85,14 +96,15 @@ class Job:
             stderr=subprocess.PIPE,
             text=True,
             encoding="utf-8",
+            start_new_session=True,
         ) as process:
             self.process = process
             if self.stopped:
-                process.kill()
+                _end(process)
             try:
                 out, wrong = process.communicate(text, timeout=LONGEST)
             except subprocess.TimeoutExpired:
-                process.kill()
+                _end(process)
                 raise AIError("It took too long. Please try again.") from None
         if self.stopped:
             raise AIError("Stopped.")

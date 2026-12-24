@@ -388,6 +388,12 @@ function sign() {
 }
 
 click("back", { do: "history" });
+// Safari and the Mac app show today in a date that nobody has filled in
+document.querySelectorAll("input[type=date]").forEach((input) => {
+  const tell = () => input.classList.toggle("empty", !input.value);
+  input.addEventListener("input", tell);
+  tell();
+});
 if (view.className === "view-home") { home(); history(); }
 if (view.className === "view-busy") busy();
 if (view.className === "view-pick") choose();

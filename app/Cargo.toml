@@ -1,0 +1,17 @@
+[package]
+name = "formshy"
+version = "0.4.0"
+description = "Turn a PDF form into a web page"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2.8.1", features = [] }
+
+[dependencies]
+tauri = { version = "2.13.1", features = [] }
+
+[profile.release]
+strip = true
+lto = "thin"
