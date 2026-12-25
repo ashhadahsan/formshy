@@ -20,6 +20,7 @@ import time
 from contextlib import suppress
 from datetime import datetime
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from importlib.metadata import version
 from pathlib import Path
 from socketserver import TCPServer
 from string import Template
@@ -27,25 +28,30 @@ from urllib.parse import parse_qs, unquote
 
 from pydantic import BaseModel, TypeAdapter, ValidationError
 
-from . import paper, work
+from . import backup, paper, work
 from .ai import TOOLS
 from .details import (
     GROUPS,
     NAME,
-    OPTIONS,
+    PEOPLE,
     LockedError,
+    _one,
     approve,
     is_date,
     load,
     load_signature,
+    options,
+    others,
     save,
     save_signature,
+    whose,
 )
 from .form import FormError, blank_of, boxes, filled, free
 from .sign import Ink, Mark, Signing, prepare, sign
 from .sign import Page as Sheet
 from .work import Work
 
+NOBODY = "none"  # The tool, for someone who doesn't want an AI to read the form.
 LIFETIME = 30 * 60
 LONG = 4 * 60 * 60  # A tax return takes a while. Counts from the last click.
 REOPEN_AFTER = 60
@@ -69,6 +75,7 @@ KINDS = {
     ),
 }
 MOST = {
+    "form": 200_000_000,  # A backup, with every empty form in it.
     "home": 50_000_000,
     "pick": 50_000_000,
     "sign": 500_000,
@@ -91,27 +98,32 @@ class Step(BaseModel):
 OPENER = "import sys, webbrowser; webbrowser.open(sys.stdin.read())"
 
 
-def label(name: str) -> str:
-    words = name.replace("_", " ").capitalize()
-    return words.replace(" id", " ID").replace("Tax ID", "Tax ID or SSN")
+def label(name: str, person: bool = True) -> str:
+    who, what = whose(name)
+    words = what.replace("_", " ").capitalize()
+    words = words.replace(" id", " ID").replace("Tax ID", "Tax ID or SSN")
+    if not (who and person):
+        return words
+    title = PEOPLE[who.rstrip("123456789")][0]
+    return f"{title}{f' {who[5:]}' if who.startswith('child') else ''}: {words}"
 
 
-def _select(name: str, value: str) -> str:
+def _select(name: str, value: str, words: str) -> str:
     choices = "".join(
         f"<option{' selected' if x == value else ''}>{x}</option>"
-        for x in OPTIONS[name]
+        for x in options(name)
     )
     return (
-        f'<label>{label(name)}<select name="{name}"><option value=""></option>'
+        f'<label>{words}<select name="{name}"><option value=""></option>'
         f"{choices}</select></label>"
     )
 
 
-def _inputs(names: list[str], saved: dict[str, str]) -> str:
+def _inputs(names: list[str], saved: dict[str, str], person: bool = True) -> str:
     return "".join(
-        _select(name, saved.get(name, ""))
-        if name in OPTIONS
-        else f"<label>{html.escape(label(name))}"
+        _select(name, saved.get(name, ""), html.escape(label(name, person)))
+        if options(name)
+        else f"<label>{html.escape(label(name, person))}"
         f'<input name="{name}" type="{"date" if is_date(name) else "text"}" '
         f'value="{html.escape(saved.get(name, ""))}" autocomplete="off" '
         'spellcheck="false"></label>'
@@ -167,14 +179,25 @@ def _ended(job: Signing | None) -> tuple[str, str]:
 
 
 def _tools(page: "Page") -> str:
-    """The AI tools to choose from, or how to get one."""
-    now = page.settings.get("tool")
+    """Who can write the questions."""
+    now = page.settings.get("tool") or NOBODY
+    names = {k: TOOLS[k].name for k, state in page.states.items() if state == "ready"}
+    names[NOBODY] = "Nobody, use the words on the form"
     return "".join(
-        f'<option value="{key}"{" selected" if key == now else ""}>{TOOLS[key].name}'
-        "</option>"
-        for key, state in page.states.items()
-        if state == "ready"
+        f'<option value="{key}"{" selected" if key == now else ""}>{name}</option>'
+        for key, name in names.items()
     )
+
+
+def _mine() -> list[tuple[str, str]]:
+    """The saved details with their names, to pick from while typing."""
+    try:
+        saved = load()
+    except LockedError:
+        return []
+    ways = {k: ("DD.MM.YYYY", "MM/DD/YYYY") if is_date(k) else ("",) for k in saved}
+    every = [(_one(saved[k], how), label(k)) for k in saved for how in ways[k]]
+    return [(value, name) for value, name in every if value]
 
 
 def _missing(page: "Page") -> str:
@@ -195,14 +218,16 @@ def _render(nonce: str, page: "Page", done: bool) -> str:
     ended = _ended(job)
     view = "done" if done else page.view
     _, pick, why = KINDS[page.kind or ".pdf"]
+    tool = TOOLS[name].name if (name := page.settings.get("tool")) in TOOLS else ""
     signature = load_signature() if view == "sign" else None
     saved = load() if view == "form" else {}
     known = [name for names in GROUPS.values() for name in names]
-    other = [name for name in saved if name not in known and name not in needed]
-    groups = {**GROUPS, "Other": other}
+    other = [name for name in saved if name not in known and not whose(name)[0]]
+    people = others([*saved, *needed])
+    groups = {**GROUPS, "Other": other, **people}
     sections = "".join(
-        f"<details {'' if needed else 'open'}><summary>{title}</summary>"
-        f"{_inputs(names, saved)}</details>"
+        f"<details {'' if needed or title in people else 'open'}>"
+        f"<summary>{title}</summary>{_inputs(names, saved, False)}</details>"
         for title, group in groups.items()
         if (names := [name for name in group if name not in needed])
     )
@@ -218,10 +243,16 @@ def _render(nonce: str, page: "Page", done: bool) -> str:
         busy=html.escape(page.form.stem if page.form else ""),
         language=html.escape(page.settings.get("language", "")),
         tools=_tools(page) if view == "home" else "",
-        some="" if page.settings.get("tool") else "hidden",
-        none="hidden" if page.settings.get("tool") else "",
+        none="hidden" if "ready" in page.states.values() else "",
+        reads=(
+            f"{tool} reads the form, or looks at your photos of it, to write the "
+            "questions. So anything already filled in could be read too. It never gets "
+            "what you type here."
+            if tool
+            else "No AI is used. The questions are the words printed on the form."
+        ),
         missing=_missing(page) if view == "home" else "",
-        tool=TOOLS[page.settings["tool"]].name if page.settings.get("tool") else "",
+        tool=tool or "Formshy",
         pick=pick,
         why=why,
         accept=".pdf,image/*" if page.kind == ".pdf" else page.kind,
@@ -237,9 +268,12 @@ def _render(nonce: str, page: "Page", done: bool) -> str:
         work=html.escape(json.dumps(page.fields())) if view == "fill" else "",
         works=_works() if view in ("history", "home") else "",
         script=f'<script nonce="{nonce}">{SCRIPT}</script>'
-        if page.stays or view in ("sign", "pick", "fill", "history")
+        if page.stays or view in ("form", "sign", "pick", "fill", "history")
         else "",
         titles="".join(f"<li>{html.escape(title)}</li>" for title in titles),
+        dates="" if page.ask_dates else "hidden",
+        everything="hidden" if needed else "",
+        version=version("formshy"),
         title="This form needs a few details" if needed else "Your details",
         needed=_inputs(needed, saved),
         sections=sections,
@@ -325,6 +359,9 @@ class _Handler(BaseHTTPRequestHandler):
         if not self._allowed():
             return
         self.server.rest()
+        if password := self.headers.get("X-Password"):
+            self._put_back(body, unquote(password))
+            return
         if self.headers.get("Content-Type") == "application/json":
             self._step(body)
             return
@@ -337,8 +374,11 @@ class _Handler(BaseHTTPRequestHandler):
                 self.send_error(415)
                 return
             if self.server.stays:
-                with self.server.busy:
-                    self.server.took(chosen.pop(self.server.kind))
+                # The sheet comes last, so it's never left over for another form.
+                if not self.headers.get("X-More"):
+                    with self.server.busy:
+                        sheet = chosen.pop(".xlsx", None)
+                        self.server.took(chosen.pop(".pdf"), sheet)
                 self._answer("application/json", b"{}")
                 return
             fields = {}
@@ -347,6 +387,12 @@ class _Handler(BaseHTTPRequestHandler):
             fields = parse_qs(text, keep_blank_values=True)
         if self.server.work and fields.get("answer") == ["back"]:
             self.server.fill(self.server.work)
+            self._again()
+            return
+        if self.server.stays and self.server.titles:
+            yes = fields.get("column_names") == ["yes"]
+            with self.server.busy:
+                self.server.checked(yes, fields.get("day_first") != ["no"])
             self._again()
             return
         if self.server.signing:
@@ -397,6 +443,10 @@ class _Handler(BaseHTTPRequestHandler):
                     answer = page.keep(step.values, again)
                     if step.do == "finish":
                         answer = page.finish(step.anyway)
+                elif step.do == "backup" and page.view == "form" and not page.needed:
+                    made = backup.make(step.values.get("password", ""), files())
+                    open_it(str(made.parent))
+                    answer = {"made": f'Saved as "{made.name}", in {made.parent}.'}
                 elif (more := page.more(step)) is not None:
                     answer = more
                 else:
@@ -409,10 +459,25 @@ class _Handler(BaseHTTPRequestHandler):
             answer = {"wrong": str(error)}
         self._answer("application/json", json.dumps(answer).encode())
 
+    def _put_back(self, body: bytes, password: str) -> None:
+        """Bring in a backup, on the page with all details."""
+        if self.server.view != "form" or self.server.needed:
+            self.send_error(404)
+            return
+        try:
+            with self.server.busy:
+                self.server.note = backup.put_back(body, password)
+            answer = {}
+        except (FormError, LockedError) as error:
+            answer = {"wrong": str(error)}
+        self._answer("application/json", json.dumps(answer).encode())
+
     def _take(self, body: bytes) -> bool:
         """Keep the chosen file, if it's what it says it is."""
         end = self.server.kind
         name = Path(unquote(self.headers.get("X-File-Name") or "").replace("\\", "/"))
+        if self.server.stays and ".pdf" in chosen and name.suffix.lower() == ".xlsx":
+            end = ".xlsx"  # With one person per row, to fill in that form for.
         sizes = self.headers.get("X-Photos") or ""
         if end == ".pdf" and re.fullmatch(r"\d{1,9}(,\d{1,9}){0,49}", sizes):
             photos, start = [], 0
@@ -470,6 +535,7 @@ class _Handler(BaseHTTPRequestHandler):
 class Page(ThreadingHTTPServer):
     stays = False  # The desktop app's page does, and has more on it.
     note = trouble = ""
+    ask_dates = False
     form: Path | None = None
     settings: dict[str, str] = {}
     states: dict[str, str] = {}
@@ -543,6 +609,7 @@ class Page(ThreadingHTTPServer):
             "pages": sizes,
             "own": self.work.own,
             "unclear": self.unclear(),
+            "mine": _mine(),
         }
 
     def unclear(self) -> dict[str, str]:
@@ -557,8 +624,11 @@ class Page(ThreadingHTTPServer):
             for key, those in wrong.items()
         }
 
-    def took(self, form: Path) -> None:
+    def took(self, form: Path, sheet: Path | None = None) -> None:
         """They chose a form, in the app."""
+
+    def checked(self, yes: bool, day_first: bool) -> None:
+        """They looked at the column names of a sheet, in the app."""
 
     def more(self, step: Step) -> dict[str, object] | None:
         """Any other click, or nothing if there's no such thing."""
@@ -636,7 +706,7 @@ def open_it(what: str) -> None:
         os.startfile(what)  # noqa: S606
         return
     opens_files = "open" if sys.platform == "darwin" else "xdg-open"
-    is_page = what.startswith("http")
+    is_page = what.startswith("http://127.0.0.1")
     process = subprocess.Popen(  # noqa: S603
         [sys.executable, "-I", "-c", OPENER] if is_page else [opens_files, what],
         stdin=subprocess.PIPE,

@@ -4,27 +4,25 @@ const view = document.querySelector("main"), app = "app" in view.dataset;
 
 function choose() {
   ui("file").onchange = async () => {
-    const files = [...ui("file").files], headers = {};
+    const files = [...ui("file").files];
     if (!files.length) return;
-    ui("wrong").textContent = "";
-    headers["X-File-Name"] = encodeURIComponent(files[0].name);
-    let body = files[0];
-    if (files.every((file) => file.type.startsWith("image/"))) {
-      const photos = await Promise.all(files.map(jpeg));
-      if (photos.some((photo) => !photo)) {
-        ui("wrong").textContent = "This browser can't open that kind of picture. Save it as a JPEG and try again.";
-        return;
-      }
-      headers["X-Photos"] = photos.map((photo) => photo.size).join(",");
-      body = new Blob(photos);
-    } else if (files.length > 1) {
-      ui("wrong").textContent = "Choose one PDF, or only photos.";
-      return;
-    }
-    const answer = await fetch("/", { method: "POST", headers, body }).catch(() => null);
-    if (answer && answer.ok) view.className = "view-done";
-    else ui("wrong").textContent = "That file didn't work. " + ui("file").dataset.hint;
+    ui("wrong").textContent = await give(files, ui("file").dataset.hint);
+    if (!ui("wrong").textContent) view.className = "view-done";
   };
+}
+
+// Hand over a file, or photos as one form. Says what went wrong, if anything
+async function give(files, hint, more = {}) {
+  const headers = { "X-File-Name": encodeURIComponent(files[0].name), ...more };
+  let body = files[0];
+  if (files.every((file) => file.type.startsWith("image/"))) {
+    const photos = await Promise.all(files.map(jpeg));
+    if (photos.some((photo) => !photo)) return "This picture can't be opened here. Save it as a JPEG and try again.";
+    headers["X-Photos"] = photos.map((photo) => photo.size).join(",");
+    body = new Blob(photos);
+  } else if (files.length > 1) return "Choose one PDF, or only photos.";
+  const answer = await fetch("/", { method: "POST", headers, body }).catch(() => null);
+  return answer && answer.ok ? "" : "That file didn't work. " + hint;
 }
 
 async function jpeg(file) {
@@ -53,16 +51,16 @@ function home() {
   const drop = ui("drop"), wrong = ui("failed");
   const settings = () => send({ do: "settings", values: { language: ui("language").value, tool: ui("tool").value } });
   const take = async (files) => {
+    const sheets = files.filter((file) => /\.xlsx$/i.test(file.name)), form = files.filter((file) => !sheets.includes(file));
     wrong.textContent = "";
-    if (files.length !== 1 || !/\.pdf$/i.test(files[0].name)) {
-      wrong.textContent = "Choose one PDF. Photos of paper forms don't work in the app yet.";
+    if (!form.length || sheets.length > 1) {
+      wrong.textContent = sheets.length > 1 ? "Choose one Excel sheet." : "Choose the form too, together with the Excel sheet.";
       return;
     }
     await settings();
-    const headers = { "X-File-Name": encodeURIComponent(files[0].name) };
-    const answer = await fetch("/", { method: "POST", headers, body: files[0] }).catch(() => null);
-    if (answer && answer.ok) location.reload();
-    else wrong.textContent = "That file didn't work. Choose a PDF up to 50 MB.";
+    wrong.textContent = await give(form, "Choose a PDF or photos, up to 50 MB.", sheets.length ? { "X-More": "yes" } : {});
+    if (!wrong.textContent && sheets.length) wrong.textContent = await give(sheets, "Choose an .xlsx file up to 50 MB.");
+    if (!wrong.textContent) location.reload();
   };
   ui("pdf").onchange = () => { if (ui("pdf").files.length) take([...ui("pdf").files]); };
   // Anywhere in the window, or a miss would open the PDF instead of the app
@@ -216,6 +214,7 @@ function fill() {
       input = make("select", {}, ...["", ...field.options.filter((x) => x.trim())].map((x) => make("option", { textContent: x })));
     } else input = make(field.kind === "lines" ? "textarea" : "input", { rows: 2, autocomplete: "off", spellcheck: false });
     input.value = values[box.id] || "";
+    if (field.kind === "text" && work.mine.length) input.setAttribute("list", "mine");
     input.onfocus = show;
     input.oninput = () => set(box.id, input.value);
     if (!field.total) return make("div", {}, make("label", {}, field.ask, input), ...after);
@@ -243,6 +242,7 @@ function fill() {
   }
   const turn = (to) => { step(to); ui("step").focus({ preventScroll: true }); ui("steps").scrollIntoView({ block: "start" }); };
 
+  ui("fill").append(make("datalist", { id: "mine" }, ...work.mine.map(([value, label]) => make("option", { value, label }))));
   ui("before").onclick = () => { save(); turn(now - 1); };
   ui("next").onclick = async () => {
     ui("trouble").textContent = "";
@@ -387,7 +387,28 @@ function sign() {
   if (ink) place(); else step();
 }
 
+function everything() {
+  const say = (text) => { ui("packs").textContent = text; }, wait = "This takes a few seconds.";
+  ui("pack").onclick = async () => {
+    say(wait);
+    const answer = await send({ do: "backup", values: { password: ui("lock").value } });
+    if (answer && answer.made) ui("lock").value = "";
+    say(answer ? answer.wrong || answer.made : gone);
+  };
+  ui("unpack").onclick = async () => {
+    const file = ui("packed").files[0];
+    if (!file || !ui("key").value) { say("Choose the backup and type its password."); return; }
+    say(wait);
+    const headers = { "X-Password": encodeURIComponent(ui("key").value) };
+    const sent = await fetch("/", { method: "POST", headers, body: file }).catch(() => null);
+    const answer = sent && sent.ok ? await sent.json() : { wrong: gone };
+    // The page still has the old details, and saving those would undo it
+    if (answer.wrong) say(answer.wrong); else location.reload();
+  };
+}
+
 click("back", { do: "history" });
+click("newer", { do: "newer" });
 // Safari and the Mac app show today in a date that nobody has filled in
 document.querySelectorAll("input[type=date]").forEach((input) => {
   const tell = () => input.classList.toggle("empty", !input.value);
@@ -395,6 +416,7 @@ document.querySelectorAll("input[type=date]").forEach((input) => {
   tell();
 });
 if (view.className === "view-home") { home(); history(); }
+if (view.className === "view-form") everything();
 if (view.className === "view-busy") busy();
 if (view.className === "view-pick") choose();
 if (view.className === "view-sign") sign();

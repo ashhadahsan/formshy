@@ -10,6 +10,7 @@ import zlib
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any, Self
+from urllib.parse import quote
 
 import httpx
 import pypdfium2 as pdfium
@@ -468,3 +469,94 @@ def test_the_app_bundle_matches(monkeypatch: pytest.MonkeyPatch) -> None:
     # The install line in the README must give this version.
     readme = (build.ROOT / "README.md").read_text("utf-8")
     assert set(re.findall(r"@v([\d.]+)", readme)) == {made["version"]}
+
+
+async def test_typed_text_next_to_a_signature(w9: Path, person: Person) -> None:
+    name = "Łukasz, شاہد"
+    await call("sign_form", path=str(w9))
+    done = person.go().sign(
+        {"page": 1, "x": 100, "y": 500, "width": 120},
+        {"page": 1, "x": 300, "y": 500, "text": name},
+        {"page": 1, "x": 300, "y": 530, "text": "Köln"},
+    )
+    assert "Saved as" in done
+    signed = pdfium.PdfDocument(w9.with_name("w9 - signed.pdf"))
+    seen = signed[0].get_textpage().get_text_range()
+    assert all(word in seen for word in ("Łukasz", "شاہد", "Köln"))
+
+
+async def test_details_of_the_family(w9: Path, person: Person) -> None:
+    await call("ask_for_details", names=["spouse_first_name", "child2_date_of_birth"])
+    seen = person.go().text
+    assert "Husband, wife or partner: First name" in seen
+    assert re.search(r"Child 2: Date of birth<input [^>]*type=\"date\"", seen)
+    assert "<summary>Child 3</summary>" in seen and "Child 4" not in seen
+    assert re.search(r'<select name="spouse_sex">.*?<option>Female</option>', seen)
+    sent = {"spouse_first_name": "Zoë", "child2_date_of_birth": "2020-02-01"}
+    person.browser.post(person.url, data=sent)
+    answers = {"p1-1": "{spouse_first_name}", "p1-2": "{child2_date_of_birth:DD.MM.YY}"}
+    told = await call("fill_form", path=str(w9), answers=answers)
+    assert "Zoë" not in told
+    fields = PdfReader(w9.with_name("w9 - filled.pdf")).get_fields() or {}
+    assert {"Zoë", "01.02.20"} <= {field.get("/V") for field in fields.values()}
+    assert "spouse_first_name" in await call("read_form", path=str(w9))
+
+
+def test_what_to_ask_about_the_family() -> None:
+    assert list(details.others([]))[:2] == ["Husband, wife or partner", "Child 1"]
+    every = details.others(["child9_first_name", "mother_maiden_name"])
+    assert "mother_maiden_name" in every["Mother"]
+    assert "Child 9" in every and "Child 10" not in every
+    assert details.options("spouse_sex") and not details.options("first_name")
+
+
+async def test_a_backup_moves_everything_to_another_computer(
+    w9: Path, home: Path, person: Person, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    details.save(JANE)
+    details.save_signature(BLACK)
+    answers = {"p1-1": "{first_name}"}
+    await call("open_form", path=str(w9), answers=answers)
+    await call("ask_for_details", names=[])
+    person.go()
+    short = person.step("backup", values={"password": "short"})
+    assert "at least 10 characters" in short["wrong"]
+    made = person.step("backup", values={"password": "correct horse Łódź"})
+    (file,) = page.files().glob("*.formshy")
+    assert file.name in made["made"]
+    data = file.read_bytes()
+    assert b"Jane" not in data and b"%PDF" not in data
+
+    # The other computer has its own key, and something of its own.
+    monkeypatch.setenv("FORMSHY_HOME", str(home / "other"))
+    details.save({"last_name": "Newer", "phone": "123", "middle_name": "Q"})
+
+    def bring(password: str, what: bytes = data) -> Any:
+        headers = {"X-Password": quote(password)}
+        return person.browser.post(person.url, content=what, headers=headers).json()
+
+    assert "doesn't open" in bring("wrong password")["wrong"]
+    assert "isn't a Formshy backup" in bring("correct horse Łódź", b"no")["wrong"]
+    assert details.load()["last_name"] == "Newer"
+    assert bring("correct horse Łódź") == {}
+    seen = person.see()
+    assert "Your backup is back: 5 details and 1 form." in seen
+    assert 'value="Example"' in seen
+    kept = details.load()
+    assert (kept["phone"], kept["middle_name"], kept["last_name"]) == (
+        *("123", "Q", "Example"),
+    )
+    assert details.load_signature() == BLACK
+    (item,) = work.every()
+    assert item.values["p1-1"] == "Jane"
+    assert item.blank.read_bytes() == w9.read_bytes()
+
+
+async def test_a_page_for_one_detail_takes_no_backup(person: Person) -> None:
+    await call("ask_for_details", names=["phone"])
+    person.go()
+    assert re.search(r'<details id="everything" hidden>', person.text)
+    assert person.step("backup", values={"password": "correct horse"}) == 404
+    headers = {"X-Password": "x"}
+    sent = person.browser.post(person.url, content=b"x", headers=headers)
+    assert sent.status_code == 404

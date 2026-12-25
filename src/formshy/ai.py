@@ -1,9 +1,11 @@
 """Ask the AI tool that's already on this computer to write the questions for a form.
 
 It runs Claude Code or Codex, which the person installed and signed in to themselves.
-The AI gets the text of the form and no tools, so it can't open any file here.
+The AI gets the text of the form and no tools, so it can't open any file here. Of a
+form on paper, it gets a picture of each page.
 """
 
+import base64
 import json
 import os
 import shutil
@@ -18,7 +20,7 @@ from dataclasses import dataclass, field
 from functools import cache
 from glob import glob
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, TypeVar
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
@@ -66,6 +68,34 @@ class Plan(_Strict):
             "leave_out": self.leave_out,
             "decimal_comma": self.decimal_comma,
         }
+
+
+class Place(_Strict):
+    """What paper.Spot takes."""
+
+    kind: Literal["text", "tick"]
+    label: str
+    left: float
+    top: float
+    right: float
+    bottom: float
+    letters: int
+
+
+class Places(_Strict):
+    """What add_boxes takes, for one page."""
+
+    spots: list[Place]
+
+
+class Copies(_Strict):
+    """What fill_forms takes."""
+
+    answers: list[For]
+    file_name: str
+
+
+Shape = TypeVar("Shape", Plan, Places, Copies)
 
 
 def _end(process: "subprocess.Popen[str]") -> None:
@@ -177,18 +207,28 @@ def _found(command: str) -> str | None:
     return shutil.which(command, path=surroundings()["PATH"])
 
 
-def _claude(job: Job, tool: str, text: str, folder: str) -> object:
-    said = job.run(
+def _claude(
+    job: Job, tool: str, text: str, folder: str, schema: str, picture: bytes
+) -> object:
+    how = ["--output-format", "json"]
+    if picture:  # Only this way of talking to it takes one.
+        how = ["--input-format", "stream-json", "--output-format", "stream-json"]
+        how.append("--verbose")
+        data = base64.b64encode(picture).decode()
+        source = {"type": "base64", "media_type": "image/png", "data": data}
+        content = [{"type": "image", "source": source}, {"type": "text", "text": text}]
+        said = {"type": "user", "message": {"role": "user", "content": content}}
+        text = json.dumps(said) + "\n"
+    out = job.run(
         [
             *(tool, "-p", "--tools", "", "--strict-mcp-config"),
             *("--setting-sources", "project", "--no-session-persistence"),
-            *("--system-prompt", SYSTEM, "--output-format", "json"),
-            *("--json-schema", json.dumps(Plan.model_json_schema())),
+            *("--system-prompt", SYSTEM, *how, "--json-schema", schema),
         ],
         text,
         folder,
     )
-    answer = json.loads(said)
+    answer = json.loads(out.strip().splitlines()[-1] if picture else out)
     if answer.get("is_error") or not answer.get("structured_output"):
         raise AIError(str(answer.get("result") or "It gave no answer.")[:300])
     return answer["structured_output"]
@@ -220,9 +260,14 @@ def _servers() -> str:
     return f"mcp_servers={{ {off} }}"
 
 
-def _codex(job: Job, tool: str, text: str, folder: str) -> object:
-    schema, out = Path(folder, "schema.json"), Path(folder, "answer.json")
-    schema.write_text(json.dumps(Plan.model_json_schema()), "utf-8")
+def _codex(
+    job: Job, tool: str, text: str, folder: str, schema: str, picture: bytes
+) -> object:
+    shape, out = Path(folder, "schema.json"), Path(folder, "answer.json")
+    shape.write_text(schema, "utf-8")
+    seen = Path(folder, "page.png")
+    if picture:
+        seen.write_bytes(picture)
     job.run(
         [
             *(tool, "exec", "--ephemeral", "--skip-git-repo-check"),
@@ -231,7 +276,8 @@ def _codex(job: Job, tool: str, text: str, folder: str) -> object:
             *("-c", _servers()),
             *("-c", "web_search='disabled'", "-c", "project_doc_max_bytes=0"),
             *("-c", "notify=[]", "-c", "model_reasoning_effort='medium'"),
-            *("--output-schema", str(schema), "--output-last-message", str(out), "-"),
+            *(("--image", str(seen)) if picture else ()),
+            *("--output-schema", str(shape), "--output-last-message", str(out), "-"),
         ],
         f"{SYSTEM}\n\n{text}",
         folder,
@@ -255,7 +301,7 @@ class Tool:
     check: tuple[str, ...]  # Succeeds if they're signed in.
     sign_in: str  # What to type in a terminal.
     get: str
-    ask: Callable[[Job, str, str, str], object]
+    ask: Callable[[Job, str, str, str, str, bytes], object]
     ready: Callable[[], bool] | None = None  # Ready without that check.
 
     def state(self) -> str:
@@ -306,22 +352,26 @@ def states() -> dict[str, str]:
     return {key: tool.state() for key, tool in TOOLS.items()}
 
 
-def ask(which: str, text: str, job: Job) -> Plan:
-    """The questions for a form. Raises AIError with something the person can read."""
+def ask(
+    which: str, text: str, job: Job, shape: type[Shape], picture: bytes = b""
+) -> Shape:
+    """An answer in this shape. Raises AIError with something the person can read."""
     try:
-        return _ask(TOOLS[which], text, job)
+        return _ask(TOOLS[which], text, job, shape, picture)
     except AIError:
         if job.stopped or not ask_shell():
             raise
-        return _ask(TOOLS[which], text, job)
+        return _ask(TOOLS[which], text, job, shape, picture)
 
 
-def _ask(tool: Tool, text: str, job: Job) -> Plan:
+def _ask(tool: Tool, text: str, job: Job, shape: type[Shape], picture: bytes) -> Shape:
     if not (found := _found(tool.command)):
         raise AIError(f"{tool.name} isn't on this computer any more.")
+    schema = json.dumps(shape.model_json_schema())
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
         try:
-            return Plan.model_validate(tool.ask(job, found, text, folder))
+            answer = tool.ask(job, found, text, folder, schema, picture)
+            return shape.model_validate(answer)
         except AIError as error:
             if job.stopped:
                 raise

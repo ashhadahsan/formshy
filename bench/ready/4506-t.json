@@ -1,0 +1,40 @@
+{
+ "questions": {
+  "p1-1": "What name is shown on the tax return? For a joint return, give the name listed first.",
+  "p1-2": "What is the first Social Security, individual taxpayer ID or employer ID number on the return?",
+  "p1-3": "If it was a joint return, what is your spouse's name as shown on it?",
+  "p1-4": "If it was a joint return, what is the second Social Security or individual taxpayer ID number?",
+  "p1-5": "What are your current name and full address, including any apartment, room or suite number?",
+  "p1-6": "What address was on your last filed return, if different from your current one?",
+  "p1-7": "Do you have a customer file number? If so, enter it (up to 10 digits).",
+  "p1-8": "Which one tax form do you need a transcript for, such as 1040, 1065 or 1120?",
+  "p1-9": "Do you want a Return Transcript, showing most lines of your tax return as filed?",
+  "p1-10": "Do you want an Account Transcript, showing account details such as tax owed and estimated payments?",
+  "p1-11": "Do you want a Record of Account, which combines the return and account transcripts?",
+  "p1-12": "Do you want proof from the IRS that you did not file a return (Verification of Nonfiling)?",
+  "p1-13": "Do you want a transcript of income forms, such as the W-2, 1099, 1098 or 5498 series?",
+  "p1-14": "Do you confirm that you have read the signature declaration and have authority to sign this request (Form 4506-T)?",
+  "p1-15": "What is the phone number of the first taxpayer or spouse named above?",
+  "p1-16": "If the taxpayer is a corporation, partnership, estate or trust, what is your title?",
+  "p1-17": "First period: in which month does it end? (2 digits)",
+  "p1-18": "First period: on which day does it end? (2 digits)",
+  "p1-19": "First period: in which year does it end? (4 digits)",
+  "p1-20": "Second period, if needed: end month (2 digits)",
+  "p1-21": "Second period, if needed: end day (2 digits)",
+  "p1-22": "Second period, if needed: end year (4 digits)",
+  "p1-23": "Third period, if needed: end month (2 digits)",
+  "p1-24": "Third period, if needed: end day (2 digits)",
+  "p1-25": "Third period, if needed: end year (4 digits)",
+  "p1-26": "Fourth period, if needed: end month (2 digits)",
+  "p1-27": "Fourth period, if needed: end day (2 digits)",
+  "p1-28": "Fourth period, if needed: end year (4 digits)"
+ },
+ "headings": {
+  "p1-1": "Taxpayer details",
+  "p1-5": "Addresses and file number",
+  "p1-8": "Transcript you need",
+  "p1-14": "Declaration and contact",
+  "p1-17": "Tax years or periods"
+ },
+ "leave_out": []
+}

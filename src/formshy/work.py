@@ -18,9 +18,10 @@ from .details import _load, _save, folder
 from .form import Box, FormError
 from .sign import Page
 
+ID = re.compile(r"[0-9a-f]{16}")
 LABEL = re.compile(
-    r"(?:^| / )(question|right|left|above|name): (.*?)"
-    r"(?= / (?:right|left|above|name): |$)"
+    r"(?:^| / )(question|right|left|below|above|name): (.*?)"
+    r"(?= / (?:right|left|below|above|name): |$)"
 )
 LINE = re.compile(r"((?:\w+ )?\d{1,3}[a-z]?)(?:: |\)? (?=[A-Z]))")
 
@@ -94,7 +95,7 @@ def _words(label: str) -> dict[str, str]:
 
 def _ask(box: Box) -> str:
     words = _words(box.label)
-    order = ("question", "left", "above", "name")
+    order: tuple[str, ...] = ("question", "below", "left", "above", "name")
     if box.kind in ("tick", "radio"):
         order = ("question", "right", "left", "name")
     return next((words[x] for x in order if words.get(x)), "This box has no name")
