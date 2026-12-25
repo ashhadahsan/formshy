@@ -1,0 +1,1550 @@
+{
+ "model": "claude-haiku-5-5",
+ "form": "i-130",
+ "hard": true,
+ "seconds": 259.6,
+ "dollars": 0.03916705,
+ "used": [
+  "claude-haiku-5-5"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-19",
+    "text": "{last_name}"
+   },
+   {
+    "box": "p1-20",
+    "text": "{first_name}"
+   },
+   {
+    "box": "p1-21",
+    "text": "{middle_name}"
+   },
+   {
+    "box": "p2-2",
+    "text": "{date_of_birth:MM/DD/YYYY}"
+   },
+   {
+    "box": "p2-3",
+    "text": "{sex=Male}"
+   },
+   {
+    "box": "p2-4",
+    "text": "{sex=Female}"
+   },
+   {
+    "box": "p2-5",
+    "text": "{country_of_birth}"
+   },
+   {
+    "box": "p2-8",
+    "text": "{street}"
+   },
+   {
+    "box": "p2-13",
+    "text": "{city}"
+   },
+   {
+    "box": "p2-16",
+    "text": "{postcode}"
+   },
+   {
+    "box": "p2-17",
+    "text": "{region}"
+   },
+   {
+    "box": "p2-18",
+    "text": "{country}"
+   },
+   {
+    "box": "p2-45",
+    "text": "{place_of_birth}"
+   },
+   {
+    "box": "p2-50",
+    "text": "{marital_status=Widowed}"
+   },
+   {
+    "box": "p2-51",
+    "text": "{marital_status=Separated}"
+   },
+   {
+    "box": "p2-53",
+    "text": "{marital_status=Single}"
+   },
+   {
+    "box": "p2-54",
+    "text": "{marital_status=Married}"
+   },
+   {
+    "box": "p2-55",
+    "text": "{marital_status=Divorced}"
+   },
+   {
+    "box": "p4-18",
+    "text": "{employer}"
+   },
+   {
+    "box": "p4-30",
+    "text": "{job_title}"
+   },
+   {
+    "box": "p9-2",
+    "text": "{phone}"
+   },
+   {
+    "box": "p9-3",
+    "text": "{email}"
+   },
+   {
+    "box": "p9-14",
+    "text": "{today:MM/DD/YYYY}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-7",
+    "text": "Are you filing this petition for your spouse?"
+   },
+   {
+    "box": "p1-8",
+    "text": "Are you filing this petition for your parent?"
+   },
+   {
+    "box": "p1-9",
+    "text": "Are you filing this petition for your brother or sister?"
+   },
+   {
+    "box": "p1-10",
+    "text": "Are you filing this petition for your child?"
+   },
+   {
+    "box": "p1-11",
+    "text": "If filing for a child: were the child's parents married to each other when the child was born?"
+   },
+   {
+    "box": "p1-12",
+    "text": "If filing for a child: was the child adopted?"
+   },
+   {
+    "box": "p1-13",
+    "text": "If filing for a child: is it a stepchild or stepparent relationship?"
+   },
+   {
+    "box": "p1-14",
+    "text": "If filing for a child: were the child's parents not married to each other when the child was born?"
+   },
+   {
+    "box": "p1-15",
+    "text": "Did you get your U.S. citizenship through adoption? (Yes)"
+   },
+   {
+    "box": "p1-16",
+    "text": "Did you get your U.S. citizenship through adoption? (No)"
+   },
+   {
+    "box": "p1-17",
+    "text": "Are you related to this person by adoption? (Yes)"
+   },
+   {
+    "box": "p1-18",
+    "text": "Are you related to this person by adoption? (No)"
+   },
+   {
+    "box": "p1-22",
+    "text": "Your A-Number, if you have one"
+   },
+   {
+    "box": "p1-23",
+    "text": "Your USCIS online account number, if you have one"
+   },
+   {
+    "box": "p2-6",
+    "text": "Is your mailing address the same as your physical address? (Yes)"
+   },
+   {
+    "box": "p2-7",
+    "text": "Is your mailing address the same as your physical address? (No)"
+   },
+   {
+    "box": "p2-9",
+    "text": "Does your address have an apartment (Apt) number?"
+   },
+   {
+    "box": "p2-10",
+    "text": "Does your address have a suite (Ste) number?"
+   },
+   {
+    "box": "p2-11",
+    "text": "Does your address have a floor (Flr) number?"
+   },
+   {
+    "box": "p2-12",
+    "text": "Apartment, suite or floor number, if any"
+   },
+   {
+    "box": "p2-19",
+    "text": "In care of name for your mailing address, if any"
+   },
+   {
+    "box": "p2-20",
+    "text": "Mailing address: street number and name"
+   },
+   {
+    "box": "p2-21",
+    "text": "Mailing address: does it have an apartment (Apt) number?"
+   },
+   {
+    "box": "p2-22",
+    "text": "Mailing address: does it have a suite (Ste) number?"
+   },
+   {
+    "box": "p2-23",
+    "text": "Mailing address: does it have a floor (Flr) number?"
+   },
+   {
+    "box": "p2-24",
+    "text": "Mailing address: apartment, suite or floor number"
+   },
+   {
+    "box": "p2-25",
+    "text": "Mailing address: city or town"
+   },
+   {
+    "box": "p2-26",
+    "text": "Mailing address: state"
+   },
+   {
+    "box": "p2-27",
+    "text": "Mailing address: ZIP code"
+   },
+   {
+    "box": "p2-29",
+    "text": "Mailing address: country"
+   },
+   {
+    "box": "p2-31",
+    "text": "When did you start living at your mailing address? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p2-32",
+    "text": "When did you start living at your physical address? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p2-33",
+    "text": "When did you stop living at your physical address? Leave blank if you still live there. (mm/dd/yyyy)"
+   },
+   {
+    "box": "p2-34",
+    "text": "Street number and name for the address in this section"
+   },
+   {
+    "box": "p2-35",
+    "text": "Does this address have an apartment (Apt) number?"
+   },
+   {
+    "box": "p2-36",
+    "text": "Does this address have a suite (Ste) number?"
+   },
+   {
+    "box": "p2-37",
+    "text": "Does this address have a floor (Flr) number?"
+   },
+   {
+    "box": "p2-38",
+    "text": "Apartment, suite or floor number for this address"
+   },
+   {
+    "box": "p2-39",
+    "text": "City or town for this address"
+   },
+   {
+    "box": "p2-40",
+    "text": "State for this address"
+   },
+   {
+    "box": "p2-41",
+    "text": "ZIP code for this address"
+   },
+   {
+    "box": "p2-42",
+    "text": "Province for this address, if outside the U.S."
+   },
+   {
+    "box": "p2-43",
+    "text": "Country for this address"
+   },
+   {
+    "box": "p2-44",
+    "text": "Postal code for this address, if outside the U.S."
+   },
+   {
+    "box": "p2-46",
+    "text": "Other last names you have used, including nicknames"
+   },
+   {
+    "box": "p2-47",
+    "text": "Other first names you have used, including nicknames"
+   },
+   {
+    "box": "p2-48",
+    "text": "Other middle names you have used, including nicknames"
+   },
+   {
+    "box": "p2-49",
+    "text": "How many times have you been married?"
+   },
+   {
+    "box": "p3-2",
+    "text": "Last name of a spouse you were married to before (item 20)"
+   },
+   {
+    "box": "p3-3",
+    "text": "First name of that spouse (item 20)"
+   },
+   {
+    "box": "p3-4",
+    "text": "Middle name of that spouse (item 20)"
+   },
+   {
+    "box": "p3-5",
+    "text": "Date the marriage ended (item 23, mm/dd/yyyy)"
+   },
+   {
+    "box": "p3-6",
+    "text": "Middle name of the spouse in item 22"
+   },
+   {
+    "box": "p3-7",
+    "text": "First name of the spouse in item 22"
+   },
+   {
+    "box": "p3-8",
+    "text": "Last name of the spouse in item 22"
+   },
+   {
+    "box": "p3-9",
+    "text": "Date the marriage ended (item 21, mm/dd/yyyy)"
+   },
+   {
+    "box": "p3-10",
+    "text": "Date of your current marriage, if married (mm/dd/yyyy)"
+   },
+   {
+    "box": "p3-11",
+    "text": "Last name of the person in item 24"
+   },
+   {
+    "box": "p3-12",
+    "text": "First name of the person in item 24"
+   },
+   {
+    "box": "p3-13",
+    "text": "Middle name of the person in item 24"
+   },
+   {
+    "box": "p3-14",
+    "text": "Date of birth of the person in item 25 (mm/dd/yyyy)"
+   },
+   {
+    "box": "p3-15",
+    "text": "City, town or village of residence for the person in this section"
+   },
+   {
+    "box": "p3-16",
+    "text": "Country of residence for the person in this section"
+   },
+   {
+    "box": "p3-17",
+    "text": "Country of birth for the person in this section"
+   },
+   {
+    "box": "p3-18",
+    "text": "First name of the person in item 30"
+   },
+   {
+    "box": "p3-19",
+    "text": "Middle name of the person in item 30"
+   },
+   {
+    "box": "p3-20",
+    "text": "Last name of the person in item 30"
+   },
+   {
+    "box": "p3-21",
+    "text": "Date of birth of the person in item 31 (mm/dd/yyyy)"
+   },
+   {
+    "box": "p3-22",
+    "text": "City, town or village of residence for the person in item 31"
+   },
+   {
+    "box": "p3-23",
+    "text": "Country of residence for the person in item 31"
+   },
+   {
+    "box": "p3-24",
+    "text": "Country of birth for the person in item 31"
+   },
+   {
+    "box": "p3-25",
+    "text": "Are you a U.S. citizen?"
+   },
+   {
+    "box": "p3-26",
+    "text": "Are you a lawful permanent resident (green card holder)?"
+   },
+   {
+    "box": "p3-31",
+    "text": "Do you have a naturalization or citizenship certificate? (Yes)"
+   },
+   {
+    "box": "p3-32",
+    "text": "Do you have a naturalization or citizenship certificate? (No)"
+   },
+   {
+    "box": "p3-35",
+    "text": "Sex of the person in item 26: male?"
+   },
+   {
+    "box": "p3-36",
+    "text": "Sex of the person in item 26: female?"
+   },
+   {
+    "box": "p3-37",
+    "text": "Sex of the person in item 32: male?"
+   },
+   {
+    "box": "p3-38",
+    "text": "Sex of the person in item 32: female?"
+   },
+   {
+    "box": "p3-39",
+    "text": "City or town where your current marriage took place (item 19)"
+   },
+   {
+    "box": "p3-40",
+    "text": "State where your current marriage took place (item 19)"
+   },
+   {
+    "box": "p3-41",
+    "text": "Province where your current marriage took place, if outside the U.S."
+   },
+   {
+    "box": "p3-42",
+    "text": "Country where your current marriage took place"
+   },
+   {
+    "box": "p4-2",
+    "text": "Class of admission, if any (item 41)"
+   },
+   {
+    "box": "p4-3",
+    "text": "Date of admission (item 40 b, mm/dd/yyyy)"
+   },
+   {
+    "box": "p4-4",
+    "text": "City or town of admission"
+   },
+   {
+    "box": "p4-5",
+    "text": "Did you gain permanent resident status while living in the U.S.? (No)"
+   },
+   {
+    "box": "p4-6",
+    "text": "Did you gain permanent resident status while living in the U.S.? (Yes)"
+   },
+   {
+    "box": "p4-7",
+    "text": "Street number and name for item 43"
+   },
+   {
+    "box": "p4-8",
+    "text": "Does this address have an apartment (Apt) number?"
+   },
+   {
+    "box": "p4-9",
+    "text": "Does this address have a suite (Ste) number?"
+   },
+   {
+    "box": "p4-10",
+    "text": "Does this address have a floor (Flr) number?"
+   },
+   {
+    "box": "p4-11",
+    "text": "Apartment, suite or floor number for item 43"
+   },
+   {
+    "box": "p4-12",
+    "text": "City or town for item 43"
+   },
+   {
+    "box": "p4-15",
+    "text": "ZIP code for item 43"
+   },
+   {
+    "box": "p4-16",
+    "text": "State for item 43"
+   },
+   {
+    "box": "p4-17",
+    "text": "Country for item 43"
+   },
+   {
+    "box": "p4-19",
+    "text": "Employer's street number and name"
+   },
+   {
+    "box": "p4-20",
+    "text": "Employer's address: does it have an apartment (Apt) number?"
+   },
+   {
+    "box": "p4-21",
+    "text": "Employer's address: does it have a suite (Ste) number?"
+   },
+   {
+    "box": "p4-22",
+    "text": "Employer's address: does it have a floor (Flr) number?"
+   },
+   {
+    "box": "p4-23",
+    "text": "Employer's address: apartment, suite or floor number"
+   },
+   {
+    "box": "p4-24",
+    "text": "Employer's city or town"
+   },
+   {
+    "box": "p4-27",
+    "text": "Employer's ZIP code"
+   },
+   {
+    "box": "p4-28",
+    "text": "Employer's state"
+   },
+   {
+    "box": "p4-29",
+    "text": "Country (item 47)"
+   },
+   {
+    "box": "p4-31",
+    "text": "Start date of this job (item 49 a, mm/dd/yyyy)"
+   },
+   {
+    "box": "p4-32",
+    "text": "End date of this job (item 49 b, mm/dd/yyyy)"
+   },
+   {
+    "box": "p4-33",
+    "text": "Ethnicity: Not Hispanic or Latino?"
+   },
+   {
+    "box": "p4-34",
+    "text": "Ethnicity: Hispanic or Latino?"
+   },
+   {
+    "box": "p4-35",
+    "text": "Race: Black or African American?"
+   },
+   {
+    "box": "p4-36",
+    "text": "Race: American Indian or Alaska Native?"
+   },
+   {
+    "box": "p4-37",
+    "text": "Race: White?"
+   },
+   {
+    "box": "p4-38",
+    "text": "Race: Asian?"
+   },
+   {
+    "box": "p4-39",
+    "text": "Race: Native Hawaiian or other Pacific Islander?"
+   },
+   {
+    "box": "p4-40",
+    "text": "Height in feet"
+   },
+   {
+    "box": "p4-41",
+    "text": "Height in inches"
+   },
+   {
+    "box": "p4-42",
+    "text": "Weight in pounds: first digit"
+   },
+   {
+    "box": "p4-43",
+    "text": "Weight in pounds: second digit"
+   },
+   {
+    "box": "p4-44",
+    "text": "Weight in pounds: third digit"
+   },
+   {
+    "box": "p4-45",
+    "text": "Name of second employer, if any"
+   },
+   {
+    "box": "p4-46",
+    "text": "Occupation at second employer, if any"
+   },
+   {
+    "box": "p4-47",
+    "text": "Start date for second employer (item 45 a, mm/dd/yyyy)"
+   },
+   {
+    "box": "p4-49",
+    "text": "Eye color: Blue?"
+   },
+   {
+    "box": "p4-50",
+    "text": "Eye color: Brown?"
+   },
+   {
+    "box": "p4-51",
+    "text": "Eye color: Hazel?"
+   },
+   {
+    "box": "p4-52",
+    "text": "Eye color: Pink?"
+   },
+   {
+    "box": "p4-53",
+    "text": "Eye color: Maroon?"
+   },
+   {
+    "box": "p4-54",
+    "text": "Eye color: Green?"
+   },
+   {
+    "box": "p4-55",
+    "text": "Eye color: Gray?"
+   },
+   {
+    "box": "p4-56",
+    "text": "Eye color: Black?"
+   },
+   {
+    "box": "p4-57",
+    "text": "Eye color: Unknown or other?"
+   },
+   {
+    "box": "p4-58",
+    "text": "State for item 40 d"
+   },
+   {
+    "box": "p5-2",
+    "text": "Relative's A-Number, if any"
+   },
+   {
+    "box": "p5-3",
+    "text": "Relative's USCIS online account number, if any"
+   },
+   {
+    "box": "p5-4",
+    "text": "Relative's last name"
+   },
+   {
+    "box": "p5-5",
+    "text": "Relative's first name"
+   },
+   {
+    "box": "p5-6",
+    "text": "Relative's middle name"
+   },
+   {
+    "box": "p5-7",
+    "text": "Other last names the relative has used, including nicknames"
+   },
+   {
+    "box": "p5-8",
+    "text": "Other first names the relative has used, including nicknames"
+   },
+   {
+    "box": "p5-9",
+    "text": "Other middle names the relative has used, including nicknames"
+   },
+   {
+    "box": "p5-10",
+    "text": "Relative's city, town or village of birth"
+   },
+   {
+    "box": "p5-11",
+    "text": "Relative's country of birth"
+   },
+   {
+    "box": "p5-12",
+    "text": "Province of the relative's address, if outside the U.S."
+   },
+   {
+    "box": "p5-13",
+    "text": "Postal code of the relative's address, if outside the U.S."
+   },
+   {
+    "box": "p5-14",
+    "text": "Country of the relative's address"
+   },
+   {
+    "box": "p5-15",
+    "text": "Relative's street number and name (item 12 a)"
+   },
+   {
+    "box": "p5-16",
+    "text": "Relative's address: does it have an apartment (Apt) number?"
+   },
+   {
+    "box": "p5-17",
+    "text": "Relative's address: does it have a suite (Ste) number?"
+   },
+   {
+    "box": "p5-18",
+    "text": "Relative's address: does it have a floor (Flr) number?"
+   },
+   {
+    "box": "p5-19",
+    "text": "Relative's apartment, suite or floor number (item 12 b)"
+   },
+   {
+    "box": "p5-20",
+    "text": "Relative's city or town (item 12 c)"
+   },
+   {
+    "box": "p5-21",
+    "text": "Relative's ZIP code (item 12 e)"
+   },
+   {
+    "box": "p5-22",
+    "text": "Relative's state (item 12 d)"
+   },
+   {
+    "box": "p5-23",
+    "text": "Relative's postal code, if outside the U.S. (item 13 e)"
+   },
+   {
+    "box": "p5-24",
+    "text": "Apartment, suite or floor number (item 13 b)"
+   },
+   {
+    "box": "p5-25",
+    "text": "Item 13: does this address have an apartment (Apt) number?"
+   },
+   {
+    "box": "p5-26",
+    "text": "Item 13: does this address have a suite (Ste) number?"
+   },
+   {
+    "box": "p5-27",
+    "text": "Item 13: does this address have a floor (Flr) number?"
+   },
+   {
+    "box": "p5-28",
+    "text": "Street number and name (item 13 a)"
+   },
+   {
+    "box": "p5-29",
+    "text": "City or town (item 13 c)"
+   },
+   {
+    "box": "p5-30",
+    "text": "Country (item 13)"
+   },
+   {
+    "box": "p5-31",
+    "text": "Province (item 13 d)"
+   },
+   {
+    "box": "p5-32",
+    "text": "Street number and name (item 11 a)"
+   },
+   {
+    "box": "p5-33",
+    "text": "Item 11: does this address have an apartment (Apt) number?"
+   },
+   {
+    "box": "p5-34",
+    "text": "Item 11: does this address have a suite (Ste) number?"
+   },
+   {
+    "box": "p5-35",
+    "text": "Item 11: does this address have a floor (Flr) number?"
+   },
+   {
+    "box": "p5-36",
+    "text": "Apartment, suite or floor number (item 11 b)"
+   },
+   {
+    "box": "p5-37",
+    "text": "City or town (item 11 c)"
+   },
+   {
+    "box": "p5-38",
+    "text": "ZIP code (item 11 e)"
+   },
+   {
+    "box": "p5-39",
+    "text": "State (item 11 d)"
+   },
+   {
+    "box": "p5-40",
+    "text": "Relative's date of birth (mm/dd/yyyy)"
+   },
+   {
+    "box": "p5-41",
+    "text": "Relative's sex: male?"
+   },
+   {
+    "box": "p5-42",
+    "text": "Relative's sex: female?"
+   },
+   {
+    "box": "p5-43",
+    "text": "Hair color: bald (no hair)?"
+   },
+   {
+    "box": "p5-44",
+    "text": "Hair color: black?"
+   },
+   {
+    "box": "p5-45",
+    "text": "Hair color: blond?"
+   },
+   {
+    "box": "p5-46",
+    "text": "Hair color: brown?"
+   },
+   {
+    "box": "p5-47",
+    "text": "Hair color: gray?"
+   },
+   {
+    "box": "p5-48",
+    "text": "Hair color: red?"
+   },
+   {
+    "box": "p5-49",
+    "text": "Hair color: sandy?"
+   },
+   {
+    "box": "p5-50",
+    "text": "Hair color: white?"
+   },
+   {
+    "box": "p5-51",
+    "text": "Hair color: unknown or other?"
+   },
+   {
+    "box": "p5-52",
+    "text": "Has anyone filed a petition for the relative before? (Yes)"
+   },
+   {
+    "box": "p5-53",
+    "text": "Has anyone filed a petition for the relative before? (No)"
+   },
+   {
+    "box": "p5-54",
+    "text": "Has anyone filed a petition for the relative before? (Unknown)"
+   },
+   {
+    "box": "p5-55",
+    "text": "Relative's daytime phone number, if any"
+   },
+   {
+    "box": "p5-56",
+    "text": "Relative's postal code, if outside the U.S. (item 11 g)"
+   },
+   {
+    "box": "p6-2",
+    "text": "Province of the marriage place (item 20 c)"
+   },
+   {
+    "box": "p6-3",
+    "text": "How many times has the relative been married?"
+   },
+   {
+    "box": "p6-4",
+    "text": "Relative's marital status: widowed?"
+   },
+   {
+    "box": "p6-5",
+    "text": "Relative's marital status: annulled?"
+   },
+   {
+    "box": "p6-6",
+    "text": "Relative's marital status: separated?"
+   },
+   {
+    "box": "p6-7",
+    "text": "Relative's marital status: single, never married?"
+   },
+   {
+    "box": "p6-8",
+    "text": "Relative's marital status: married?"
+   },
+   {
+    "box": "p6-9",
+    "text": "Relative's marital status: divorced?"
+   },
+   {
+    "box": "p6-10",
+    "text": "Relative's mobile phone number, if any"
+   },
+   {
+    "box": "p6-11",
+    "text": "Relative's email address, if any"
+   },
+   {
+    "box": "p6-12",
+    "text": "Country of birth (item 28)"
+   },
+   {
+    "box": "p6-13",
+    "text": "Last name of the person in item 23"
+   },
+   {
+    "box": "p6-14",
+    "text": "First name of the person in item 23"
+   },
+   {
+    "box": "p6-15",
+    "text": "Middle name of the person in item 23"
+   },
+   {
+    "box": "p6-16",
+    "text": "Last name of the person in item 21"
+   },
+   {
+    "box": "p6-17",
+    "text": "First name of the person in item 21"
+   },
+   {
+    "box": "p6-18",
+    "text": "Middle name of the person in item 21"
+   },
+   {
+    "box": "p6-19",
+    "text": "Date the marriage ended (item 22, mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-20",
+    "text": "Date the marriage ended (item 24, mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-21",
+    "text": "Relationship (item 26)"
+   },
+   {
+    "box": "p6-22",
+    "text": "Last name of the person in item 25"
+   },
+   {
+    "box": "p6-23",
+    "text": "First name of the person in item 25"
+   },
+   {
+    "box": "p6-24",
+    "text": "Middle name of the person in item 25"
+   },
+   {
+    "box": "p6-25",
+    "text": "Date of birth of the person in item 27 (mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-26",
+    "text": "Country of birth of the person in item 27"
+   },
+   {
+    "box": "p6-27",
+    "text": "Relationship (item 30)"
+   },
+   {
+    "box": "p6-28",
+    "text": "Date of birth of the person in item 31 (mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-29",
+    "text": "Country of birth of the relative's spouse, if any"
+   },
+   {
+    "box": "p6-30",
+    "text": "Last name of the person in item 29"
+   },
+   {
+    "box": "p6-31",
+    "text": "First name of the person in item 29"
+   },
+   {
+    "box": "p6-32",
+    "text": "Middle name of the person in item 29"
+   },
+   {
+    "box": "p6-33",
+    "text": "First name of the person in item 33"
+   },
+   {
+    "box": "p6-34",
+    "text": "Middle name of the person in item 33"
+   },
+   {
+    "box": "p6-35",
+    "text": "Last name of the person in item 33"
+   },
+   {
+    "box": "p6-36",
+    "text": "Country of birth of the person in item 33"
+   },
+   {
+    "box": "p6-37",
+    "text": "Date of birth of the person in item 35 (mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-38",
+    "text": "Relationship (item 34)"
+   },
+   {
+    "box": "p6-39",
+    "text": "City or town of the marriage place (item 20 a)"
+   },
+   {
+    "box": "p6-40",
+    "text": "State of the marriage place (item 20 b)"
+   },
+   {
+    "box": "p6-41",
+    "text": "Country of the marriage place (item 20)"
+   },
+   {
+    "box": "p7-2",
+    "text": "Middle name of the person in item 37"
+   },
+   {
+    "box": "p7-3",
+    "text": "First name of the person in item 37"
+   },
+   {
+    "box": "p7-4",
+    "text": "Last name of the person in item 37"
+   },
+   {
+    "box": "p7-5",
+    "text": "Country of birth of the person in item 37"
+   },
+   {
+    "box": "p7-6",
+    "text": "Date of birth of the person in item 39 (mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-7",
+    "text": "Relationship to the relative (item 38)"
+   },
+   {
+    "box": "p7-8",
+    "text": "Last name of the person in item 41"
+   },
+   {
+    "box": "p7-9",
+    "text": "First name of the person in item 41"
+   },
+   {
+    "box": "p7-10",
+    "text": "Middle name of the person in item 41"
+   },
+   {
+    "box": "p7-11",
+    "text": "Relationship to the relative (item 42)"
+   },
+   {
+    "box": "p7-12",
+    "text": "Country of birth of the person in item 41"
+   },
+   {
+    "box": "p7-13",
+    "text": "Date of birth of the person in item 43 (mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-14",
+    "text": "Is the relative in the United States? (Yes)"
+   },
+   {
+    "box": "p7-15",
+    "text": "Is the relative in the United States? (No)"
+   },
+   {
+    "box": "p7-16",
+    "text": "Current status in the U.S., if any (item 55 b)"
+   },
+   {
+    "box": "p7-17",
+    "text": "How did the relative arrive? Choose the class of admission (item 46 a)"
+   },
+   {
+    "box": "p7-18",
+    "text": "Date of arrival (item 46 c, mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-19",
+    "text": "Passport number"
+   },
+   {
+    "box": "p7-20",
+    "text": "Travel document number, if any"
+   },
+   {
+    "box": "p7-21",
+    "text": "Country that issued the passport or travel document"
+   },
+   {
+    "box": "p7-22",
+    "text": "Expiry date of the passport or travel document (mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-23",
+    "text": "Name of the relative's current employer, if any (item 51 a)"
+   },
+   {
+    "box": "p7-24",
+    "text": "Street number and name of the relative's employer (item 51 b)"
+   },
+   {
+    "box": "p7-25",
+    "text": "Employer's address: does it have an apartment (Apt) number?"
+   },
+   {
+    "box": "p7-26",
+    "text": "Employer's address: does it have a suite (Ste) number?"
+   },
+   {
+    "box": "p7-27",
+    "text": "Employer's address: does it have a floor (Flr) number?"
+   },
+   {
+    "box": "p7-28",
+    "text": "Employer's apartment, suite or floor number (item 51 c)"
+   },
+   {
+    "box": "p7-29",
+    "text": "Employer's city or town (item 51 d)"
+   },
+   {
+    "box": "p7-30",
+    "text": "Employer's state (item 51 e)"
+   },
+   {
+    "box": "p7-31",
+    "text": "Employer's ZIP code (item 51 f)"
+   },
+   {
+    "box": "p7-32",
+    "text": "Employer's province, if outside the U.S. (item 51 g)"
+   },
+   {
+    "box": "p7-33",
+    "text": "Date of the relative's last entry into the United States (mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-34",
+    "text": "Is the relative in removal (deportation) proceedings? (Yes)"
+   },
+   {
+    "box": "p7-35",
+    "text": "Is the relative in removal (deportation) proceedings? (No)"
+   },
+   {
+    "box": "p7-41",
+    "text": "Employer's postal code, if outside the U.S. (item 51 h)"
+   },
+   {
+    "box": "p7-42",
+    "text": "Employer's country (item 51)"
+   },
+   {
+    "box": "p7-45",
+    "text": "Form I-94 or departure record number, if any"
+   },
+   {
+    "box": "p8-2",
+    "text": "Name in native alphabet: middle name (item 57 c)"
+   },
+   {
+    "box": "p8-3",
+    "text": "Name in native alphabet: last name (item 57 a)"
+   },
+   {
+    "box": "p8-4",
+    "text": "Name in native alphabet: first name (item 57 b)"
+   },
+   {
+    "box": "p8-5",
+    "text": "Item 58 b: does the address have an apartment (Apt) number?"
+   },
+   {
+    "box": "p8-6",
+    "text": "Item 58 b: does the address have a suite (Ste) number?"
+   },
+   {
+    "box": "p8-7",
+    "text": "Item 58 b: does the address have a floor (Flr) number?"
+   },
+   {
+    "box": "p8-8",
+    "text": "Item 58 b: apartment, suite or floor number"
+   },
+   {
+    "box": "p8-9",
+    "text": "Item 58 c: city or town"
+   },
+   {
+    "box": "p8-10",
+    "text": "Item 58 d: province"
+   },
+   {
+    "box": "p8-11",
+    "text": "Item 58: country"
+   },
+   {
+    "box": "p8-12",
+    "text": "Item 58 e: postal code"
+   },
+   {
+    "box": "p8-13",
+    "text": "Street number and name (item 58 a)"
+   },
+   {
+    "box": "p8-14",
+    "text": "Item 59 b: does the address have an apartment (Apt) number?"
+   },
+   {
+    "box": "p8-15",
+    "text": "Item 59 b: does the address have a suite (Ste) number?"
+   },
+   {
+    "box": "p8-16",
+    "text": "Item 59 b: apartment, suite or floor number"
+   },
+   {
+    "box": "p8-17",
+    "text": "Item 59 b: does the address have a floor (Flr) number?"
+   },
+   {
+    "box": "p8-18",
+    "text": "Street number and name (item 59 a)"
+   },
+   {
+    "box": "p8-19",
+    "text": "City or town (item 59 c)"
+   },
+   {
+    "box": "p8-20",
+    "text": "ZIP code (item 59 e)"
+   },
+   {
+    "box": "p8-21",
+    "text": "State (item 59 d)"
+   },
+   {
+    "box": "p8-22",
+    "text": "Date from (item 60 a, mm/dd/yyyy)"
+   },
+   {
+    "box": "p8-23",
+    "text": "Date to (item 60 b, mm/dd/yyyy)"
+   },
+   {
+    "box": "p8-24",
+    "text": "Province (item 59 f)"
+   },
+   {
+    "box": "p8-25",
+    "text": "Country (item 59)"
+   },
+   {
+    "box": "p8-26",
+    "text": "Postal code (item 59 g)"
+   },
+   {
+    "box": "p8-27",
+    "text": "City where the relative will apply for an immigrant visa (item 62 a)"
+   },
+   {
+    "box": "p8-28",
+    "text": "Province where the relative will apply (item 62 b)"
+   },
+   {
+    "box": "p8-29",
+    "text": "Country where the relative will apply (item 62)"
+   },
+   {
+    "box": "p8-30",
+    "text": "Have you filed a petition for this relative or any other alien before? (Yes)"
+   },
+   {
+    "box": "p8-31",
+    "text": "Have you filed a petition for this relative or any other alien before? (No)"
+   },
+   {
+    "box": "p8-39",
+    "text": "City of the USCIS office (item 61 a)"
+   },
+   {
+    "box": "p8-40",
+    "text": "State of the USCIS office (item 61 b)"
+   },
+   {
+    "box": "p8-41",
+    "text": "Relationship (item 7)"
+   },
+   {
+    "box": "p8-42",
+    "text": "Last name (item 6 a)"
+   },
+   {
+    "box": "p8-43",
+    "text": "First name (item 6 b)"
+   },
+   {
+    "box": "p8-44",
+    "text": "Middle name (item 6 c)"
+   },
+   {
+    "box": "p9-4",
+    "text": "Your mobile phone number, if any"
+   },
+   {
+    "box": "p9-9",
+    "text": "Can you read and understand English? (Statement A)"
+   },
+   {
+    "box": "p9-10",
+    "text": "Did an interpreter read this form and your answers to you in a language you understand? (Statement B)"
+   },
+   {
+    "box": "p9-12",
+    "text": "Did a preparer help you, and do you understand this in a language you are fluent in? (Statement C)"
+   },
+   {
+    "box": "p12-3",
+    "text": "Page number for extra information"
+   },
+   {
+    "box": "p12-4",
+    "text": "Part number for extra information"
+   },
+   {
+    "box": "p12-5",
+    "text": "Item number for extra information"
+   },
+   {
+    "box": "p12-6",
+    "text": "Extra information for item 3 d"
+   },
+   {
+    "box": "p12-7",
+    "text": "Page number for extra information (item 4)"
+   },
+   {
+    "box": "p12-8",
+    "text": "Part number for extra information (item 4)"
+   },
+   {
+    "box": "p12-9",
+    "text": "Item number for extra information (item 4)"
+   },
+   {
+    "box": "p12-10",
+    "text": "Extra information for item 4 d"
+   },
+   {
+    "box": "p12-11",
+    "text": "Page number for extra information (item 5)"
+   },
+   {
+    "box": "p12-12",
+    "text": "Part number for extra information (item 5)"
+   },
+   {
+    "box": "p12-13",
+    "text": "Item number for extra information (item 5)"
+   },
+   {
+    "box": "p12-14",
+    "text": "Page number for extra information (item 6)"
+   },
+   {
+    "box": "p12-15",
+    "text": "Part number for extra information (item 6)"
+   },
+   {
+    "box": "p12-16",
+    "text": "Item number for extra information (item 6)"
+   },
+   {
+    "box": "p12-20",
+    "text": "Extra information for item 6 d"
+   },
+   {
+    "box": "p12-21",
+    "text": "Additional information, if any"
+   },
+   {
+    "box": "p12-22",
+    "text": "Page number for extra information (item 7)"
+   },
+   {
+    "box": "p12-23",
+    "text": "Part number for extra information (item 7)"
+   },
+   {
+    "box": "p12-24",
+    "text": "Item number for extra information (item 7)"
+   },
+   {
+    "box": "p12-25",
+    "text": "Extra information for item 7 d"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-7",
+    "text": "Relationship to Relative"
+   },
+   {
+    "box": "p1-19",
+    "text": "Your Name and Numbers"
+   },
+   {
+    "box": "p2-2",
+    "text": "Your Birth and Address"
+   },
+   {
+    "box": "p2-46",
+    "text": "Other Names and Marriage"
+   },
+   {
+    "box": "p3-2",
+    "text": "Previous Marriages"
+   },
+   {
+    "box": "p3-25",
+    "text": "Your Citizenship Status"
+   },
+   {
+    "box": "p4-2",
+    "text": "Immigration and Work History"
+   },
+   {
+    "box": "p4-33",
+    "text": "Ethnicity and Appearance"
+   },
+   {
+    "box": "p5-2",
+    "text": "Relative's Name and Address"
+   },
+   {
+    "box": "p5-40",
+    "text": "Relative's Birth and Looks"
+   },
+   {
+    "box": "p5-52",
+    "text": "Previous Petitions"
+   },
+   {
+    "box": "p6-2",
+    "text": "Relative's Marriage History"
+   },
+   {
+    "box": "p6-10",
+    "text": "Relative's Contact Details"
+   },
+   {
+    "box": "p7-2",
+    "text": "Relative's Family Members"
+   },
+   {
+    "box": "p7-14",
+    "text": "Relative's Arrival and Status"
+   },
+   {
+    "box": "p7-23",
+    "text": "Relative's Employer"
+   },
+   {
+    "box": "p8-2",
+    "text": "Name and Visa Location"
+   },
+   {
+    "box": "p8-30",
+    "text": "Other Petitions Filed"
+   },
+   {
+    "box": "p8-39",
+    "text": "USCIS Office Details"
+   },
+   {
+    "box": "p9-2",
+    "text": "Your Contact Details"
+   },
+   {
+    "box": "p9-9",
+    "text": "Language and Statements"
+   },
+   {
+    "box": "p12-3",
+    "text": "Extra Information Pages"
+   }
+  ],
+  "leave_out": [
+   "p1-2",
+   "p1-3",
+   "p1-4",
+   "p1-5",
+   "p1-6",
+   "p9-5",
+   "p9-6",
+   "p9-7",
+   "p9-8",
+   "p10-2",
+   "p10-3",
+   "p10-4",
+   "p10-5",
+   "p10-6",
+   "p10-7",
+   "p10-8",
+   "p10-9",
+   "p10-10",
+   "p10-11",
+   "p10-12",
+   "p10-13",
+   "p10-14",
+   "p10-15",
+   "p10-16",
+   "p10-17",
+   "p10-19",
+   "p10-20",
+   "p10-21",
+   "p10-22",
+   "p10-23",
+   "p10-24",
+   "p10-25",
+   "p10-26",
+   "p10-27",
+   "p10-28",
+   "p10-29",
+   "p10-30",
+   "p10-31",
+   "p10-32",
+   "p10-33",
+   "p10-34",
+   "p10-35",
+   "p11-2",
+   "p11-3",
+   "p11-4",
+   "p11-5",
+   "p11-6",
+   "p11-10"
+  ],
+  "totals": [],
+  "decimal_comma": false
+ }
+}

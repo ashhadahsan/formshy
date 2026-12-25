@@ -1,0 +1,1734 @@
+{
+ "model": "claude-haiku-5-5",
+ "form": "i-130",
+ "hard": true,
+ "seconds": 238.0,
+ "dollars": 0.03324702,
+ "used": [
+  "claude-haiku-5-5"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-19",
+    "text": "{last_name}"
+   },
+   {
+    "box": "p1-20",
+    "text": "{first_name}"
+   },
+   {
+    "box": "p1-21",
+    "text": "{middle_name}"
+   },
+   {
+    "box": "p2-2",
+    "text": "{date_of_birth:MM/DD/YYYY}"
+   },
+   {
+    "box": "p2-3",
+    "text": "{sex=Male}"
+   },
+   {
+    "box": "p2-4",
+    "text": "{sex=Female}"
+   },
+   {
+    "box": "p2-5",
+    "text": "{country_of_birth}"
+   },
+   {
+    "box": "p2-8",
+    "text": "{street}"
+   },
+   {
+    "box": "p2-13",
+    "text": "{city}"
+   },
+   {
+    "box": "p2-16",
+    "text": "{postcode}"
+   },
+   {
+    "box": "p2-17",
+    "text": "{region}"
+   },
+   {
+    "box": "p2-18",
+    "text": "{country}"
+   },
+   {
+    "box": "p2-45",
+    "text": "{place_of_birth}"
+   },
+   {
+    "box": "p2-50",
+    "text": "{marital_status=Widowed}"
+   },
+   {
+    "box": "p2-52",
+    "text": "{marital_status=Separated}"
+   },
+   {
+    "box": "p2-53",
+    "text": "{marital_status=Single}"
+   },
+   {
+    "box": "p2-54",
+    "text": "{marital_status=Married}"
+   },
+   {
+    "box": "p2-55",
+    "text": "{marital_status=Divorced}"
+   },
+   {
+    "box": "p3-2",
+    "text": "{spouse_last_name}"
+   },
+   {
+    "box": "p3-3",
+    "text": "{spouse_first_name}"
+   },
+   {
+    "box": "p3-4",
+    "text": "{spouse_middle_name}"
+   },
+   {
+    "box": "p3-14",
+    "text": "{spouse_date_of_birth:MM/DD/YYYY}"
+   },
+   {
+    "box": "p3-35",
+    "text": "{spouse_sex=Male}"
+   },
+   {
+    "box": "p3-36",
+    "text": "{spouse_sex=Female}"
+   },
+   {
+    "box": "p4-18",
+    "text": "{employer}"
+   },
+   {
+    "box": "p4-30",
+    "text": "{job_title}"
+   },
+   {
+    "box": "p9-2",
+    "text": "{phone}"
+   },
+   {
+    "box": "p9-3",
+    "text": "{email}"
+   },
+   {
+    "box": "p9-14",
+    "text": "{today:MM/DD/YYYY}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-7",
+    "text": "Are you filing this petition for your spouse? Tick one relationship only."
+   },
+   {
+    "box": "p1-8",
+    "text": "Are you filing this petition for your parent? Tick one relationship only."
+   },
+   {
+    "box": "p1-9",
+    "text": "Are you filing this petition for your brother or sister? Tick one relationship only."
+   },
+   {
+    "box": "p1-10",
+    "text": "Are you filing this petition for your child? Tick one relationship only."
+   },
+   {
+    "box": "p1-11",
+    "text": "Was the child born to parents who were married to each other at the time of birth?"
+   },
+   {
+    "box": "p1-12",
+    "text": "Was the child adopted (not an orphan or Hague Convention adoption)?"
+   },
+   {
+    "box": "p1-13",
+    "text": "Is the relationship a stepchild or stepparent?"
+   },
+   {
+    "box": "p1-14",
+    "text": "Was the child born to parents who were not married to each other at the time of birth?"
+   },
+   {
+    "box": "p1-15",
+    "text": "If you are brother or sister, are you related by adoption? Tick Yes."
+   },
+   {
+    "box": "p1-16",
+    "text": "Did you get citizenship through adoption? Tick No."
+   },
+   {
+    "box": "p1-17",
+    "text": "Did the child get US status or citizenship through adoption? Tick Yes."
+   },
+   {
+    "box": "p1-18",
+    "text": "If you are brother or sister, are you related by adoption? Tick No."
+   },
+   {
+    "box": "p1-19",
+    "text": "What is your family name (last name)?"
+   },
+   {
+    "box": "p1-20",
+    "text": "What is your given name (first name)?"
+   },
+   {
+    "box": "p1-21",
+    "text": "What is your middle name, if you have one?"
+   },
+   {
+    "box": "p1-22",
+    "text": "What is your A-Number, if you have one?"
+   },
+   {
+    "box": "p1-23",
+    "text": "What is your USCIS online account number, if you have one?"
+   },
+   {
+    "box": "p2-2",
+    "text": "What is your date of birth?"
+   },
+   {
+    "box": "p2-3",
+    "text": "Is your sex Male?"
+   },
+   {
+    "box": "p2-4",
+    "text": "Is your sex Female?"
+   },
+   {
+    "box": "p2-5",
+    "text": "What is your country of birth?"
+   },
+   {
+    "box": "p2-6",
+    "text": "Is your mailing address the same as your physical address? Tick Yes."
+   },
+   {
+    "box": "p2-7",
+    "text": "Is your mailing address the same as your physical address? Tick No."
+   },
+   {
+    "box": "p2-8",
+    "text": "What is the street number and name of your physical address?"
+   },
+   {
+    "box": "p2-9",
+    "text": "Does your physical address have an apartment?"
+   },
+   {
+    "box": "p2-10",
+    "text": "Does your physical address have a suite?"
+   },
+   {
+    "box": "p2-11",
+    "text": "Does your physical address have a floor?"
+   },
+   {
+    "box": "p2-12",
+    "text": "What is the apartment, suite or floor number?"
+   },
+   {
+    "box": "p2-13",
+    "text": "What is the city or town of your physical address?"
+   },
+   {
+    "box": "p2-14",
+    "text": "What is the province, if your address is outside the US?"
+   },
+   {
+    "box": "p2-15",
+    "text": "What is the postal code, if your address is outside the US?"
+   },
+   {
+    "box": "p2-16",
+    "text": "What is the ZIP code of your physical address?"
+   },
+   {
+    "box": "p2-17",
+    "text": "What is the state of your physical address?"
+   },
+   {
+    "box": "p2-18",
+    "text": "What is the country of your physical address?"
+   },
+   {
+    "box": "p2-19",
+    "text": "Is there an in care of name for your mailing address?"
+   },
+   {
+    "box": "p2-20",
+    "text": "What is the street number and name of your mailing address?"
+   },
+   {
+    "box": "p2-21",
+    "text": "Does your mailing address have an apartment?"
+   },
+   {
+    "box": "p2-22",
+    "text": "Does your mailing address have a suite?"
+   },
+   {
+    "box": "p2-23",
+    "text": "Does your mailing address have a floor?"
+   },
+   {
+    "box": "p2-24",
+    "text": "What is the apartment, suite or floor number of your mailing address?"
+   },
+   {
+    "box": "p2-25",
+    "text": "What is the city or town of your mailing address?"
+   },
+   {
+    "box": "p2-26",
+    "text": "What is the state of your mailing address?"
+   },
+   {
+    "box": "p2-27",
+    "text": "What is the ZIP code of your mailing address?"
+   },
+   {
+    "box": "p2-28",
+    "text": "What is the province of your mailing address, if outside the US?"
+   },
+   {
+    "box": "p2-29",
+    "text": "What is the country of your mailing address?"
+   },
+   {
+    "box": "p2-30",
+    "text": "What is the postal code of your mailing address, if outside the US?"
+   },
+   {
+    "box": "p2-31",
+    "text": "When did you start living at your physical address? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p2-32",
+    "text": "When did you start living at your previous address? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p2-33",
+    "text": "When did you stop living at your previous address? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p2-34",
+    "text": "What is the street number and name of this address?"
+   },
+   {
+    "box": "p2-35",
+    "text": "Does this address have an apartment?"
+   },
+   {
+    "box": "p2-36",
+    "text": "Does this address have a suite?"
+   },
+   {
+    "box": "p2-37",
+    "text": "Does this address have a floor?"
+   },
+   {
+    "box": "p2-38",
+    "text": "What is the apartment, suite or floor number of this address?"
+   },
+   {
+    "box": "p2-39",
+    "text": "What is the city or town of this address?"
+   },
+   {
+    "box": "p2-40",
+    "text": "What is the state of this address?"
+   },
+   {
+    "box": "p2-41",
+    "text": "What is the ZIP code of this address?"
+   },
+   {
+    "box": "p2-42",
+    "text": "What is the province of birth, if outside the US?"
+   },
+   {
+    "box": "p2-43",
+    "text": "What is the country of this address?"
+   },
+   {
+    "box": "p2-44",
+    "text": "What is the postal code of this address, if outside the US?"
+   },
+   {
+    "box": "p2-45",
+    "text": "What is the city, town or village where you were born?"
+   },
+   {
+    "box": "p2-46",
+    "text": "What other family names (last names) have you used, including aliases and nicknames?"
+   },
+   {
+    "box": "p2-47",
+    "text": "What other given names (first names) have you used?"
+   },
+   {
+    "box": "p2-48",
+    "text": "What other middle names have you used?"
+   },
+   {
+    "box": "p2-49",
+    "text": "How many times have you been married?"
+   },
+   {
+    "box": "p2-50",
+    "text": "Is your current marital status Widowed?"
+   },
+   {
+    "box": "p2-51",
+    "text": "Is your current marital status Annulled?"
+   },
+   {
+    "box": "p2-52",
+    "text": "Is your current marital status Separated?"
+   },
+   {
+    "box": "p2-53",
+    "text": "Is your current marital status Single, never married?"
+   },
+   {
+    "box": "p2-54",
+    "text": "Is your current marital status Married?"
+   },
+   {
+    "box": "p2-55",
+    "text": "Is your current marital status Divorced?"
+   },
+   {
+    "box": "p3-2",
+    "text": "What is your spouse's family name (last name)?"
+   },
+   {
+    "box": "p3-3",
+    "text": "What is your spouse's given name (first name)?"
+   },
+   {
+    "box": "p3-4",
+    "text": "What is your spouse's middle name, if any?"
+   },
+   {
+    "box": "p3-5",
+    "text": "When did your previous marriage end? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p3-6",
+    "text": "What is the middle name of a previous spouse?"
+   },
+   {
+    "box": "p3-7",
+    "text": "What is the given name of a previous spouse?"
+   },
+   {
+    "box": "p3-8",
+    "text": "What is the family name of a previous spouse?"
+   },
+   {
+    "box": "p3-9",
+    "text": "When did that marriage end? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p3-10",
+    "text": "What is the city, town or village where that spouse was born?"
+   },
+   {
+    "box": "p3-11",
+    "text": "What is the family name of another spouse?"
+   },
+   {
+    "box": "p3-12",
+    "text": "What is the given name of another spouse?"
+   },
+   {
+    "box": "p3-13",
+    "text": "What is the middle name of another spouse?"
+   },
+   {
+    "box": "p3-14",
+    "text": "What is your spouse's date of birth? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p3-15",
+    "text": "What is the city, town or village where your spouse lives?"
+   },
+   {
+    "box": "p3-16",
+    "text": "What is the country where your spouse lives?"
+   },
+   {
+    "box": "p3-17",
+    "text": "What is your spouse's country of birth?"
+   },
+   {
+    "box": "p3-18",
+    "text": "What is the given name of this person?"
+   },
+   {
+    "box": "p3-19",
+    "text": "What is the middle name of this person?"
+   },
+   {
+    "box": "p3-20",
+    "text": "What is the family name of this person?"
+   },
+   {
+    "box": "p3-21",
+    "text": "What is this person's date of birth? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p3-22",
+    "text": "What is the city, town or village where this person lives?"
+   },
+   {
+    "box": "p3-23",
+    "text": "What is the country where this person lives?"
+   },
+   {
+    "box": "p3-24",
+    "text": "What is this person's country of birth?"
+   },
+   {
+    "box": "p3-25",
+    "text": "Are you a US citizen? Tick if yes."
+   },
+   {
+    "box": "p3-26",
+    "text": "Are you a lawful permanent resident? Tick if yes."
+   },
+   {
+    "box": "p3-31",
+    "text": "Did you get citizenship through naturalization or a Certificate of Citizenship? Tick Yes."
+   },
+   {
+    "box": "p3-32",
+    "text": "Did you get citizenship through naturalization or a Certificate of Citizenship? Tick No."
+   },
+   {
+    "box": "p3-35",
+    "text": "Is your spouse's sex Male?"
+   },
+   {
+    "box": "p3-36",
+    "text": "Is your spouse's sex Female?"
+   },
+   {
+    "box": "p3-37",
+    "text": "Is the sex of a previous spouse Male?"
+   },
+   {
+    "box": "p3-38",
+    "text": "Is the sex of a previous spouse Female?"
+   },
+   {
+    "box": "p3-39",
+    "text": "What is the city or town where you got married to your current spouse?"
+   },
+   {
+    "box": "p3-40",
+    "text": "What is the state where you got married to your current spouse?"
+   },
+   {
+    "box": "p3-41",
+    "text": "What is the province where you got married, if outside the US?"
+   },
+   {
+    "box": "p3-42",
+    "text": "What is the country where you got married?"
+   },
+   {
+    "box": "p4-2",
+    "text": "What is your class of admission (the status you were admitted under)?"
+   },
+   {
+    "box": "p4-3",
+    "text": "What is your date of admission? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p4-4",
+    "text": "What is the city or town of your admission?"
+   },
+   {
+    "box": "p4-5",
+    "text": "Are you a lawful permanent resident now? Tick No."
+   },
+   {
+    "box": "p4-6",
+    "text": "Did you gain lawful permanent resident status? Tick Yes."
+   },
+   {
+    "box": "p4-7",
+    "text": "What is the street number and name of the address in this section?"
+   },
+   {
+    "box": "p4-8",
+    "text": "Does this address have an apartment?"
+   },
+   {
+    "box": "p4-9",
+    "text": "Does this address have a suite?"
+   },
+   {
+    "box": "p4-10",
+    "text": "Does this address have a floor?"
+   },
+   {
+    "box": "p4-11",
+    "text": "What is the apartment, suite or floor number of this address?"
+   },
+   {
+    "box": "p4-12",
+    "text": "What is the city or town of this address?"
+   },
+   {
+    "box": "p4-13",
+    "text": "What is the province of this address, if outside the US?"
+   },
+   {
+    "box": "p4-14",
+    "text": "What is the postal code of this address, if outside the US?"
+   },
+   {
+    "box": "p4-15",
+    "text": "What is the ZIP code of this address?"
+   },
+   {
+    "box": "p4-16",
+    "text": "What is the state of this address?"
+   },
+   {
+    "box": "p4-17",
+    "text": "What is the country of this address?"
+   },
+   {
+    "box": "p4-18",
+    "text": "What is the name of your employer?"
+   },
+   {
+    "box": "p4-19",
+    "text": "What is the street number and name of your employer's address?"
+   },
+   {
+    "box": "p4-20",
+    "text": "Does your employer's address have an apartment?"
+   },
+   {
+    "box": "p4-21",
+    "text": "Does your employer's address have a suite?"
+   },
+   {
+    "box": "p4-22",
+    "text": "Does your employer's address have a floor?"
+   },
+   {
+    "box": "p4-23",
+    "text": "What is the apartment, suite or floor number of your employer's address?"
+   },
+   {
+    "box": "p4-24",
+    "text": "What is the city or town of your employer's address?"
+   },
+   {
+    "box": "p4-25",
+    "text": "What is the province of your employer's address, if outside the US?"
+   },
+   {
+    "box": "p4-26",
+    "text": "What is the postal code of your employer's address, if outside the US?"
+   },
+   {
+    "box": "p4-27",
+    "text": "What is the ZIP code of your employer's address?"
+   },
+   {
+    "box": "p4-28",
+    "text": "What is the state of your employer's address?"
+   },
+   {
+    "box": "p4-29",
+    "text": "What is the country for this section?"
+   },
+   {
+    "box": "p4-30",
+    "text": "What is your occupation?"
+   },
+   {
+    "box": "p4-31",
+    "text": "When did this job start? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p4-32",
+    "text": "When did this job end? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p4-33",
+    "text": "Are you Not Hispanic or Latino? Tick if yes."
+   },
+   {
+    "box": "p4-34",
+    "text": "Are you Hispanic or Latino? Tick if yes."
+   },
+   {
+    "box": "p4-35",
+    "text": "Are you Black or African American? Tick if yes."
+   },
+   {
+    "box": "p4-36",
+    "text": "Are you American Indian or Alaska Native? Tick if yes."
+   },
+   {
+    "box": "p4-37",
+    "text": "Are you White? Tick if yes."
+   },
+   {
+    "box": "p4-38",
+    "text": "Are you Asian? Tick if yes."
+   },
+   {
+    "box": "p4-39",
+    "text": "Are you Native Hawaiian or Other Pacific Islander? Tick if yes."
+   },
+   {
+    "box": "p4-40",
+    "text": "What is your height in feet?"
+   },
+   {
+    "box": "p4-41",
+    "text": "What is your height in inches?"
+   },
+   {
+    "box": "p4-42",
+    "text": "What is your weight in pounds? Hundreds digit."
+   },
+   {
+    "box": "p4-43",
+    "text": "What is your weight in pounds? Tens digit."
+   },
+   {
+    "box": "p4-44",
+    "text": "What is your weight in pounds? Ones digit."
+   },
+   {
+    "box": "p4-45",
+    "text": "What is the name of your second employer?"
+   },
+   {
+    "box": "p4-46",
+    "text": "What is your occupation for the second employer?"
+   },
+   {
+    "box": "p4-47",
+    "text": "When did the second job start? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p4-49",
+    "text": "What is your eye color? Tick Blue if it is blue."
+   },
+   {
+    "box": "p4-50",
+    "text": "What is your eye color? Tick Brown if it is brown."
+   },
+   {
+    "box": "p4-51",
+    "text": "What is your eye color? Tick Hazel if it is hazel."
+   },
+   {
+    "box": "p4-52",
+    "text": "What is your eye color? Tick Pink if it is pink."
+   },
+   {
+    "box": "p4-53",
+    "text": "What is your eye color? Tick Maroon if it is maroon."
+   },
+   {
+    "box": "p4-54",
+    "text": "What is your eye color? Tick Green if it is green."
+   },
+   {
+    "box": "p4-55",
+    "text": "What is your eye color? Tick Gray if it is gray."
+   },
+   {
+    "box": "p4-56",
+    "text": "What is your eye color? Tick Black if it is black."
+   },
+   {
+    "box": "p4-57",
+    "text": "What is your eye color? Tick Unknown or Other if it is neither."
+   },
+   {
+    "box": "p4-58",
+    "text": "What is the state for item 40 d?"
+   },
+   {
+    "box": "p5-2",
+    "text": "What is the beneficiary's A-Number, if any?"
+   },
+   {
+    "box": "p5-3",
+    "text": "What is the beneficiary's USCIS online account number, if any?"
+   },
+   {
+    "box": "p5-4",
+    "text": "What is the beneficiary's family name (last name)?"
+   },
+   {
+    "box": "p5-5",
+    "text": "What is the beneficiary's given name (first name)?"
+   },
+   {
+    "box": "p5-6",
+    "text": "What is the beneficiary's middle name, if any?"
+   },
+   {
+    "box": "p5-7",
+    "text": "What other family names has the beneficiary used?"
+   },
+   {
+    "box": "p5-8",
+    "text": "What other given names has the beneficiary used?"
+   },
+   {
+    "box": "p5-9",
+    "text": "What other middle names has the beneficiary used?"
+   },
+   {
+    "box": "p5-10",
+    "text": "What is the beneficiary's city, town or village of birth?"
+   },
+   {
+    "box": "p5-11",
+    "text": "What is the beneficiary's country of birth?"
+   },
+   {
+    "box": "p5-12",
+    "text": "What is the beneficiary's province, if outside the US?"
+   },
+   {
+    "box": "p5-13",
+    "text": "What is the beneficiary's postal code, if outside the US?"
+   },
+   {
+    "box": "p5-14",
+    "text": "What is the beneficiary's country of address?"
+   },
+   {
+    "box": "p5-15",
+    "text": "What is the beneficiary's street number and name?"
+   },
+   {
+    "box": "p5-16",
+    "text": "Does the beneficiary's address have an apartment?"
+   },
+   {
+    "box": "p5-17",
+    "text": "Does the beneficiary's address have a suite?"
+   },
+   {
+    "box": "p5-18",
+    "text": "Does the beneficiary's address have a floor?"
+   },
+   {
+    "box": "p5-19",
+    "text": "What is the apartment, suite or floor number?"
+   },
+   {
+    "box": "p5-20",
+    "text": "What is the city or town of this address?"
+   },
+   {
+    "box": "p5-21",
+    "text": "What is the ZIP code of this address?"
+   },
+   {
+    "box": "p5-22",
+    "text": "What is the state of this address?"
+   },
+   {
+    "box": "p5-23",
+    "text": "What is the postal code of this address?"
+   },
+   {
+    "box": "p5-24",
+    "text": "What is the apartment, suite or floor number of this address?"
+   },
+   {
+    "box": "p5-25",
+    "text": "Does this address have an apartment?"
+   },
+   {
+    "box": "p5-26",
+    "text": "Does this address have a suite?"
+   },
+   {
+    "box": "p5-27",
+    "text": "Does this address have a floor?"
+   },
+   {
+    "box": "p5-28",
+    "text": "What is the street number and name of the beneficiary's address abroad?"
+   },
+   {
+    "box": "p5-29",
+    "text": "What is the city or town of the address abroad?"
+   },
+   {
+    "box": "p5-30",
+    "text": "What is the country of the address abroad?"
+   },
+   {
+    "box": "p5-31",
+    "text": "What is the province of the address abroad?"
+   },
+   {
+    "box": "p5-32",
+    "text": "What is the street number and name of the beneficiary's US address?"
+   },
+   {
+    "box": "p5-33",
+    "text": "Does the US address have an apartment?"
+   },
+   {
+    "box": "p5-34",
+    "text": "Does the US address have a suite?"
+   },
+   {
+    "box": "p5-35",
+    "text": "Does the US address have a floor?"
+   },
+   {
+    "box": "p5-36",
+    "text": "What is the apartment, suite or floor number of the US address?"
+   },
+   {
+    "box": "p5-37",
+    "text": "What is the city or town of the US address?"
+   },
+   {
+    "box": "p5-38",
+    "text": "What is the ZIP code of the US address?"
+   },
+   {
+    "box": "p5-39",
+    "text": "What is the state of the US address?"
+   },
+   {
+    "box": "p5-40",
+    "text": "What is the beneficiary's date of birth? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p5-41",
+    "text": "Is the beneficiary's sex Male? Tick if yes."
+   },
+   {
+    "box": "p5-42",
+    "text": "Is the beneficiary's sex Female? Tick if yes."
+   },
+   {
+    "box": "p5-43",
+    "text": "What is the beneficiary's hair color? Tick Bald if bald."
+   },
+   {
+    "box": "p5-44",
+    "text": "What is the beneficiary's hair color? Tick Black if black."
+   },
+   {
+    "box": "p5-45",
+    "text": "What is the beneficiary's hair color? Tick Blond if blond."
+   },
+   {
+    "box": "p5-46",
+    "text": "What is the beneficiary's hair color? Tick Brown if brown."
+   },
+   {
+    "box": "p5-47",
+    "text": "What is the beneficiary's hair color? Tick Gray if gray."
+   },
+   {
+    "box": "p5-48",
+    "text": "What is the beneficiary's hair color? Tick Red if red."
+   },
+   {
+    "box": "p5-49",
+    "text": "What is the beneficiary's hair color? Tick Sandy if sandy."
+   },
+   {
+    "box": "p5-50",
+    "text": "What is the beneficiary's hair color? Tick White if white."
+   },
+   {
+    "box": "p5-51",
+    "text": "What is the beneficiary's hair color? Tick Unknown or Other if neither."
+   },
+   {
+    "box": "p5-52",
+    "text": "Have you filed a petition for the beneficiary before? Tick Yes."
+   },
+   {
+    "box": "p5-53",
+    "text": "Have you filed a petition for the beneficiary before? Tick No."
+   },
+   {
+    "box": "p5-54",
+    "text": "Have you filed a petition for the beneficiary before? Tick Unknown."
+   },
+   {
+    "box": "p5-55",
+    "text": "What is the beneficiary's daytime phone number, if any?"
+   },
+   {
+    "box": "p5-56",
+    "text": "What is the beneficiary's postal code?"
+   },
+   {
+    "box": "p6-2",
+    "text": "What is the province of the beneficiary's address, if outside the US?"
+   },
+   {
+    "box": "p6-3",
+    "text": "What is the given name of the beneficiary's spouse?"
+   },
+   {
+    "box": "p6-4",
+    "text": "Is the beneficiary's marital status Widowed?"
+   },
+   {
+    "box": "p6-5",
+    "text": "Is the beneficiary's marital status Annulled?"
+   },
+   {
+    "box": "p6-6",
+    "text": "Is the beneficiary's marital status Separated?"
+   },
+   {
+    "box": "p6-7",
+    "text": "Is the beneficiary's marital status Single, never married?"
+   },
+   {
+    "box": "p6-8",
+    "text": "Is the beneficiary's marital status Married?"
+   },
+   {
+    "box": "p6-9",
+    "text": "Is the beneficiary's marital status Divorced?"
+   },
+   {
+    "box": "p6-10",
+    "text": "What is the mobile phone number, if any?"
+   },
+   {
+    "box": "p6-11",
+    "text": "What is the email address, if any?"
+   },
+   {
+    "box": "p6-12",
+    "text": "What is the date (mm/dd/yyyy) for the spouse entry above?"
+   },
+   {
+    "box": "p6-13",
+    "text": "What is the family name of a previous spouse of the beneficiary?"
+   },
+   {
+    "box": "p6-14",
+    "text": "What is the given name of a previous spouse of the beneficiary?"
+   },
+   {
+    "box": "p6-15",
+    "text": "What is the middle name of a previous spouse of the beneficiary?"
+   },
+   {
+    "box": "p6-16",
+    "text": "What is the family name of another previous spouse?"
+   },
+   {
+    "box": "p6-17",
+    "text": "What is the given name of another previous spouse?"
+   },
+   {
+    "box": "p6-18",
+    "text": "What is the middle name of another previous spouse?"
+   },
+   {
+    "box": "p6-19",
+    "text": "When did that marriage end? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-20",
+    "text": "When did the other marriage end? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-21",
+    "text": "What is the relationship of this person to the beneficiary?"
+   },
+   {
+    "box": "p6-22",
+    "text": "What is the family name of this person?"
+   },
+   {
+    "box": "p6-23",
+    "text": "What is the given name of this person?"
+   },
+   {
+    "box": "p6-24",
+    "text": "What is the middle name of this person?"
+   },
+   {
+    "box": "p6-25",
+    "text": "What is this person's date of birth? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-26",
+    "text": "What is this person's country of birth?"
+   },
+   {
+    "box": "p6-27",
+    "text": "What is this person's relationship to the beneficiary?"
+   },
+   {
+    "box": "p6-28",
+    "text": "What is this person's date of birth? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-29",
+    "text": "What is the country of birth of the beneficiary's spouse?"
+   },
+   {
+    "box": "p6-30",
+    "text": "What is the family name of another person linked to the beneficiary?"
+   },
+   {
+    "box": "p6-31",
+    "text": "What is the given name of that person?"
+   },
+   {
+    "box": "p6-32",
+    "text": "What is the middle name of that person?"
+   },
+   {
+    "box": "p6-33",
+    "text": "What is the given name of this related person?"
+   },
+   {
+    "box": "p6-34",
+    "text": "What is the middle name of this related person?"
+   },
+   {
+    "box": "p6-35",
+    "text": "What is the family name of this related person?"
+   },
+   {
+    "box": "p6-36",
+    "text": "What is this related person's country of birth?"
+   },
+   {
+    "box": "p6-37",
+    "text": "What is this related person's date of birth? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p6-38",
+    "text": "What is this related person's relationship to the beneficiary?"
+   },
+   {
+    "box": "p6-39",
+    "text": "What is the city or town of the address?"
+   },
+   {
+    "box": "p6-40",
+    "text": "What is the state of the address?"
+   },
+   {
+    "box": "p6-41",
+    "text": "What is the country of the address?"
+   },
+   {
+    "box": "p7-2",
+    "text": "What is the middle name of the beneficiary's parent?"
+   },
+   {
+    "box": "p7-3",
+    "text": "What is the given name of the beneficiary's parent?"
+   },
+   {
+    "box": "p7-4",
+    "text": "What is the family name of the beneficiary's parent?"
+   },
+   {
+    "box": "p7-5",
+    "text": "What is the parent's country of birth?"
+   },
+   {
+    "box": "p7-6",
+    "text": "What is the parent's date of birth? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-7",
+    "text": "What is the parent's relationship to the beneficiary?"
+   },
+   {
+    "box": "p7-8",
+    "text": "What is the family name of the second parent?"
+   },
+   {
+    "box": "p7-9",
+    "text": "What is the given name of the second parent?"
+   },
+   {
+    "box": "p7-10",
+    "text": "What is the middle name of the second parent?"
+   },
+   {
+    "box": "p7-11",
+    "text": "What is the second parent's relationship to the beneficiary?"
+   },
+   {
+    "box": "p7-12",
+    "text": "What is the second parent's country of birth?"
+   },
+   {
+    "box": "p7-13",
+    "text": "What is the second parent's date of birth? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-14",
+    "text": "Has the beneficiary been in the United States? Tick Yes."
+   },
+   {
+    "box": "p7-15",
+    "text": "Has the beneficiary been in the United States? Tick No."
+   },
+   {
+    "box": "p7-16",
+    "text": "What is the beneficiary's state or address in the United States?"
+   },
+   {
+    "box": "p7-17",
+    "text": "How did the beneficiary arrive? Choose the class of admission."
+   },
+   {
+    "box": "p7-18",
+    "text": "What is the date of arrival? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-19",
+    "text": "What is the beneficiary's passport number?"
+   },
+   {
+    "box": "p7-20",
+    "text": "What is the beneficiary's travel document number?"
+   },
+   {
+    "box": "p7-21",
+    "text": "Which country issued the passport or travel document?"
+   },
+   {
+    "box": "p7-22",
+    "text": "What is the expiration date of the document? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-23",
+    "text": "What is the name of the beneficiary's current employer, if any?"
+   },
+   {
+    "box": "p7-24",
+    "text": "What is the street number and name of the employer's address?"
+   },
+   {
+    "box": "p7-25",
+    "text": "Does the employer's address have an apartment?"
+   },
+   {
+    "box": "p7-26",
+    "text": "Does the employer's address have a suite?"
+   },
+   {
+    "box": "p7-27",
+    "text": "Does the employer's address have a floor?"
+   },
+   {
+    "box": "p7-28",
+    "text": "What is the apartment, suite or floor number of the employer's address?"
+   },
+   {
+    "box": "p7-29",
+    "text": "What is the city or town of the employer's address?"
+   },
+   {
+    "box": "p7-30",
+    "text": "What is the state of the employer's address?"
+   },
+   {
+    "box": "p7-31",
+    "text": "What is the ZIP code of the employer's address?"
+   },
+   {
+    "box": "p7-32",
+    "text": "What is the province of the employer's address, if outside the US?"
+   },
+   {
+    "box": "p7-33",
+    "text": "When did the beneficiary last enter the United States? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p7-34",
+    "text": "Has the beneficiary been in removal proceedings? Tick Yes if so."
+   },
+   {
+    "box": "p7-35",
+    "text": "Has the beneficiary been in removal proceedings? Tick No if not."
+   },
+   {
+    "box": "p7-41",
+    "text": "What is the postal code of the employer's address?"
+   },
+   {
+    "box": "p7-42",
+    "text": "What is the country of the employer's address?"
+   },
+   {
+    "box": "p7-45",
+    "text": "What is the I-94 arrival-departure record number?"
+   },
+   {
+    "box": "p8-2",
+    "text": "What is the middle name in the beneficiary's native alphabet?"
+   },
+   {
+    "box": "p8-3",
+    "text": "What is the family name in the beneficiary's native alphabet?"
+   },
+   {
+    "box": "p8-4",
+    "text": "What is the given name in the beneficiary's native alphabet?"
+   },
+   {
+    "box": "p8-5",
+    "text": "Does the beneficiary's address abroad have an apartment?"
+   },
+   {
+    "box": "p8-6",
+    "text": "Does the beneficiary's address abroad have a suite?"
+   },
+   {
+    "box": "p8-7",
+    "text": "Does the beneficiary's address abroad have a floor?"
+   },
+   {
+    "box": "p8-8",
+    "text": "What is the apartment, suite or floor number of the address abroad?"
+   },
+   {
+    "box": "p8-9",
+    "text": "What is the city or town of the address abroad?"
+   },
+   {
+    "box": "p8-10",
+    "text": "What is the province of the address abroad?"
+   },
+   {
+    "box": "p8-11",
+    "text": "What is the country of the address abroad?"
+   },
+   {
+    "box": "p8-12",
+    "text": "What is the postal code of the address abroad?"
+   },
+   {
+    "box": "p8-13",
+    "text": "What is the street number and name of the address abroad?"
+   },
+   {
+    "box": "p8-14",
+    "text": "Does this address have an apartment?"
+   },
+   {
+    "box": "p8-15",
+    "text": "Does this address have a suite?"
+   },
+   {
+    "box": "p8-16",
+    "text": "What is the apartment, suite or floor number of this address?"
+   },
+   {
+    "box": "p8-17",
+    "text": "Does this address have a floor?"
+   },
+   {
+    "box": "p8-18",
+    "text": "What is the street number and name of this address?"
+   },
+   {
+    "box": "p8-19",
+    "text": "What is the city or town of this address?"
+   },
+   {
+    "box": "p8-20",
+    "text": "What is the ZIP code of this address?"
+   },
+   {
+    "box": "p8-21",
+    "text": "What is the state of this address?"
+   },
+   {
+    "box": "p8-22",
+    "text": "When did this address start? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p8-23",
+    "text": "When did this address end? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p8-24",
+    "text": "What is the province of this address, if outside the US?"
+   },
+   {
+    "box": "p8-25",
+    "text": "What is the country of this address?"
+   },
+   {
+    "box": "p8-26",
+    "text": "What is the postal code of this address, if outside the US?"
+   },
+   {
+    "box": "p8-27",
+    "text": "Which city or town has the US embassy or consulate where the beneficiary will apply?"
+   },
+   {
+    "box": "p8-28",
+    "text": "What is the province of that embassy or consulate, if outside the US?"
+   },
+   {
+    "box": "p8-29",
+    "text": "What is the country of that embassy or consulate?"
+   },
+   {
+    "box": "p8-30",
+    "text": "Have you filed a petition for this beneficiary or any other alien before? Tick Yes."
+   },
+   {
+    "box": "p8-31",
+    "text": "Have you filed a petition for this beneficiary or any other alien before? Tick No."
+   },
+   {
+    "box": "p8-39",
+    "text": "What is the city or town of the USCIS office or consulate?"
+   },
+   {
+    "box": "p8-40",
+    "text": "What is the state of the USCIS office or consulate?"
+   },
+   {
+    "box": "p8-41",
+    "text": "What is the relationship of the relative in the United States to the beneficiary?"
+   },
+   {
+    "box": "p8-42",
+    "text": "What is the family name of the relative in the United States?"
+   },
+   {
+    "box": "p8-43",
+    "text": "What is the given name of the relative in the United States?"
+   },
+   {
+    "box": "p8-44",
+    "text": "What is the middle name of the relative in the United States?"
+   },
+   {
+    "box": "p9-2",
+    "text": "What is your daytime phone number?"
+   },
+   {
+    "box": "p9-3",
+    "text": "What is your email address, if any?"
+   },
+   {
+    "box": "p9-4",
+    "text": "What is your mobile phone number, if any?"
+   },
+   {
+    "box": "p9-5",
+    "text": "What is the middle name of the person listed in item 8?"
+   },
+   {
+    "box": "p9-6",
+    "text": "What is the given name of the person listed in item 8?"
+   },
+   {
+    "box": "p9-7",
+    "text": "What is the family name of the person listed in item 8?"
+   },
+   {
+    "box": "p9-8",
+    "text": "What is that person's relationship to you?"
+   },
+   {
+    "box": "p9-9",
+    "text": "Can you read and understand English? Tick if yes."
+   },
+   {
+    "box": "p9-10",
+    "text": "Did an interpreter read the petition and your answers to you in a language you understand? Tick if yes."
+   },
+   {
+    "box": "p9-12",
+    "text": "Did a preparer help you, and did you understand the information in your own language? Tick if yes."
+   },
+   {
+    "box": "p9-14",
+    "text": "What is today's date? (mm/dd/yyyy)"
+   },
+   {
+    "box": "p12-3",
+    "text": "Which page does the additional information refer to?"
+   },
+   {
+    "box": "p12-4",
+    "text": "Which part does the additional information refer to?"
+   },
+   {
+    "box": "p12-5",
+    "text": "Which item number does the additional information refer to?"
+   },
+   {
+    "box": "p12-6",
+    "text": "What additional information do you want to give for item 3 d?"
+   },
+   {
+    "box": "p12-7",
+    "text": "Which page does this additional information refer to?"
+   },
+   {
+    "box": "p12-8",
+    "text": "Which part does this additional information refer to?"
+   },
+   {
+    "box": "p12-9",
+    "text": "Which item number does this additional information refer to?"
+   },
+   {
+    "box": "p12-10",
+    "text": "What additional information do you want to give for item 4 d?"
+   },
+   {
+    "box": "p12-11",
+    "text": "Which page does this additional information refer to?"
+   },
+   {
+    "box": "p12-12",
+    "text": "Which part does this additional information refer to?"
+   },
+   {
+    "box": "p12-13",
+    "text": "Which item number does this additional information refer to?"
+   },
+   {
+    "box": "p12-14",
+    "text": "Which page does this additional information refer to?"
+   },
+   {
+    "box": "p12-15",
+    "text": "Which part does this additional information refer to?"
+   },
+   {
+    "box": "p12-16",
+    "text": "Which item number does this additional information refer to?"
+   },
+   {
+    "box": "p12-20",
+    "text": "What additional information do you want to give for item 6 d?"
+   },
+   {
+    "box": "p12-21",
+    "text": "What is the full name of the person this additional information is about?"
+   },
+   {
+    "box": "p12-22",
+    "text": "Which page does this additional information refer to?"
+   },
+   {
+    "box": "p12-23",
+    "text": "Which part does this additional information refer to?"
+   },
+   {
+    "box": "p12-24",
+    "text": "Which item number does this additional information refer to?"
+   },
+   {
+    "box": "p12-25",
+    "text": "What additional information do you want to give for item 7 d?"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-7",
+    "text": "Relationship to beneficiary"
+   },
+   {
+    "box": "p1-19",
+    "text": "Your full name"
+   },
+   {
+    "box": "p2-2",
+    "text": "Your birth details"
+   },
+   {
+    "box": "p2-6",
+    "text": "Your addresses"
+   },
+   {
+    "box": "p2-46",
+    "text": "Other names and marital status"
+   },
+   {
+    "box": "p3-2",
+    "text": "Spouse and prior marriages"
+   },
+   {
+    "box": "p3-25",
+    "text": "Your citizenship status"
+   },
+   {
+    "box": "p4-2",
+    "text": "Your immigration history"
+   },
+   {
+    "box": "p4-18",
+    "text": "Your employment"
+   },
+   {
+    "box": "p4-33",
+    "text": "Ethnicity and race"
+   },
+   {
+    "box": "p4-40",
+    "text": "Physical description"
+   },
+   {
+    "box": "p5-2",
+    "text": "Beneficiary's details"
+   },
+   {
+    "box": "p5-40",
+    "text": "Beneficiary's birth and looks"
+   },
+   {
+    "box": "p5-52",
+    "text": "Previous petitions"
+   },
+   {
+    "box": "p6-2",
+    "text": "Beneficiary's marriages"
+   },
+   {
+    "box": "p6-10",
+    "text": "Beneficiary's contact details"
+   },
+   {
+    "box": "p7-2",
+    "text": "Beneficiary's parents"
+   },
+   {
+    "box": "p7-14",
+    "text": "Beneficiary's US history"
+   },
+   {
+    "box": "p7-23",
+    "text": "Beneficiary's employment"
+   },
+   {
+    "box": "p8-2",
+    "text": "Beneficiary's native name"
+   },
+   {
+    "box": "p8-5",
+    "text": "Beneficiary's addresses"
+   },
+   {
+    "box": "p8-22",
+    "text": "Dates and embassy"
+   },
+   {
+    "box": "p8-30",
+    "text": "Other petitions filed"
+   },
+   {
+    "box": "p8-41",
+    "text": "Relative in the United States"
+   },
+   {
+    "box": "p9-2",
+    "text": "Your contact details"
+   },
+   {
+    "box": "p9-9",
+    "text": "Your statement and date"
+   },
+   {
+    "box": "p12-3",
+    "text": "Additional information"
+   }
+  ],
+  "leave_out": [
+   "p1-2",
+   "p1-3",
+   "p1-4",
+   "p1-5",
+   "p1-6",
+   "p10-2",
+   "p10-3",
+   "p10-4",
+   "p10-5",
+   "p10-6",
+   "p10-7",
+   "p10-8",
+   "p10-9",
+   "p10-10",
+   "p10-11",
+   "p10-12",
+   "p10-13",
+   "p10-14",
+   "p10-15",
+   "p10-16",
+   "p10-17",
+   "p10-19",
+   "p10-20",
+   "p10-21",
+   "p10-22",
+   "p10-23",
+   "p10-24",
+   "p10-25",
+   "p10-26",
+   "p10-27",
+   "p10-28",
+   "p10-29",
+   "p10-30",
+   "p10-31",
+   "p10-32",
+   "p10-33",
+   "p10-34",
+   "p10-35",
+   "p11-2",
+   "p11-3",
+   "p11-4",
+   "p11-5",
+   "p11-6",
+   "p11-10"
+  ],
+  "totals": [],
+  "decimal_comma": false
+ }
+}

@@ -1,0 +1,158 @@
+{
+ "model": "claude-sonnet-5-6",
+ "form": "w-9",
+ "hard": false,
+ "seconds": 12.1,
+ "dollars": 0.033227700000000006,
+ "used": [
+  "claude-haiku-5-5",
+  "claude-sonnet-5-6"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-1",
+    "text": "{first_name} {middle_name} {last_name}"
+   },
+   {
+    "box": "p1-15",
+    "text": "{street}"
+   },
+   {
+    "box": "p1-16",
+    "text": "{city}, {region} {postcode}"
+   },
+   {
+    "box": "p1-19",
+    "text": "{tax_id:1-3}"
+   },
+   {
+    "box": "p1-20",
+    "text": "{tax_id:4-5}"
+   },
+   {
+    "box": "p1-21",
+    "text": "{tax_id:6-9}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-1",
+    "text": "What is your name, or the name of the entity? For a sole proprietor or disregarded entity, give the owner's name."
+   },
+   {
+    "box": "p1-2",
+    "text": "What is your business or disregarded entity name, if it differs from the name above?"
+   },
+   {
+    "box": "p1-3",
+    "text": "For federal tax purposes, are you an individual or sole proprietor? Tick only one tax classification."
+   },
+   {
+    "box": "p1-4",
+    "text": "Is the tax classification a C corporation?"
+   },
+   {
+    "box": "p1-5",
+    "text": "Is the tax classification an S corporation?"
+   },
+   {
+    "box": "p1-6",
+    "text": "Is the tax classification a partnership?"
+   },
+   {
+    "box": "p1-7",
+    "text": "Is the tax classification a trust or estate?"
+   },
+   {
+    "box": "p1-8",
+    "text": "Is the tax classification a limited liability company (LLC)?"
+   },
+   {
+    "box": "p1-9",
+    "text": "If an LLC, how is it taxed? Enter C (C corporation), S (S corporation) or P (partnership). A disregarded entity should instead tick its owner's classification."
+   },
+   {
+    "box": "p1-10",
+    "text": "Is the tax classification something else not listed here?"
+   },
+   {
+    "box": "p1-11",
+    "text": "If you chose something else, what is the classification?"
+   },
+   {
+    "box": "p1-12",
+    "text": "If this is a partnership, trust or estate (or an LLC taxed as a partnership) giving this form to a partnership, trust or estate it owns part of: does it have any foreign partners, owners or beneficiaries?"
+   },
+   {
+    "box": "p1-13",
+    "text": "Exempt payee code, if any (only certain entities, not individuals)"
+   },
+   {
+    "box": "p1-14",
+    "text": "Exemption code from FATCA (foreign account) reporting, if any. This applies to accounts kept outside the United States."
+   },
+   {
+    "box": "p1-15",
+    "text": "What is your street address, including any apartment or suite number?"
+   },
+   {
+    "box": "p1-16",
+    "text": "What are your city, state and ZIP code?"
+   },
+   {
+    "box": "p1-17",
+    "text": "Name and address of whoever asked you for this form (optional)"
+   },
+   {
+    "box": "p1-18",
+    "text": "Any account numbers you want to list (optional)"
+   },
+   {
+    "box": "p1-19",
+    "text": "Social Security number: first 3 digits"
+   },
+   {
+    "box": "p1-20",
+    "text": "Social Security number: middle 2 digits"
+   },
+   {
+    "box": "p1-21",
+    "text": "Social Security number: last 4 digits"
+   },
+   {
+    "box": "p1-22",
+    "text": "Employer Identification Number, if used instead of a Social Security number: first 2 digits"
+   },
+   {
+    "box": "p1-23",
+    "text": "Employer Identification Number: last 7 digits"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-1",
+    "text": "Your name"
+   },
+   {
+    "box": "p1-3",
+    "text": "Tax classification"
+   },
+   {
+    "box": "p1-13",
+    "text": "Exemption codes"
+   },
+   {
+    "box": "p1-15",
+    "text": "Address and accounts"
+   },
+   {
+    "box": "p1-19",
+    "text": "Taxpayer identification number"
+   }
+  ],
+  "leave_out": [],
+  "totals": [],
+  "decimal_comma": false
+ }
+}

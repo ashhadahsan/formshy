@@ -1,0 +1,534 @@
+{
+ "model": "claude-haiku-5-5",
+ "form": "i-130",
+ "hard": false,
+ "seconds": 133.7,
+ "dollars": 0.019434559999999997,
+ "used": [
+  "claude-haiku-5-5"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-2",
+    "text": "{tax_id}"
+   },
+   {
+    "box": "p1-19",
+    "text": "{last_name}"
+   },
+   {
+    "box": "p1-20",
+    "text": "{first_name}"
+   },
+   {
+    "box": "p1-21",
+    "text": "{middle_name}"
+   },
+   {
+    "box": "p2-2",
+    "text": "{date_of_birth:MM/DD/YYYY}"
+   },
+   {
+    "box": "p2-3",
+    "text": "{sex=Male}"
+   },
+   {
+    "box": "p2-4",
+    "text": "{sex=Female}"
+   },
+   {
+    "box": "p2-5",
+    "text": "{country_of_birth}"
+   },
+   {
+    "box": "p2-6",
+    "text": "yes"
+   },
+   {
+    "box": "p2-8",
+    "text": "{street}"
+   },
+   {
+    "box": "p2-13",
+    "text": "{city}"
+   },
+   {
+    "box": "p2-14",
+    "text": "{region}"
+   },
+   {
+    "box": "p2-15",
+    "text": "{postcode}"
+   },
+   {
+    "box": "p2-17",
+    "text": "{region}"
+   },
+   {
+    "box": "p2-18",
+    "text": "{country}"
+   },
+   {
+    "box": "p2-45",
+    "text": "{place_of_birth}"
+   },
+   {
+    "box": "p2-50",
+    "text": "{marital_status=Widowed}"
+   },
+   {
+    "box": "p2-52",
+    "text": "{marital_status=Separated}"
+   },
+   {
+    "box": "p2-53",
+    "text": "{marital_status=Single}"
+   },
+   {
+    "box": "p2-54",
+    "text": "{marital_status=Married}"
+   },
+   {
+    "box": "p2-55",
+    "text": "{marital_status=Divorced}"
+   },
+   {
+    "box": "p4-18",
+    "text": "{employer}"
+   },
+   {
+    "box": "p4-46",
+    "text": "{job_title}"
+   },
+   {
+    "box": "p9-2",
+    "text": "{phone}"
+   },
+   {
+    "box": "p9-3",
+    "text": "{email}"
+   },
+   {
+    "box": "p9-14",
+    "text": "{today:MM/DD/YYYY}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-22",
+    "text": "Your Alien Registration (A-) number, if you have one"
+   },
+   {
+    "box": "p1-23",
+    "text": "Your USCIS online account number, if you have one"
+   },
+   {
+    "box": "p2-19",
+    "text": "Name of the person who receives your mail (care of), if any"
+   },
+   {
+    "box": "p2-20",
+    "text": "Street number and name of an address you lived at in the last five years"
+   },
+   {
+    "box": "p2-31",
+    "text": "When did you start living at your physical address?"
+   },
+   {
+    "box": "p2-32",
+    "text": "When did you start living at this earlier address?"
+   },
+   {
+    "box": "p2-33",
+    "text": "When did you stop living at this earlier address?"
+   },
+   {
+    "box": "p2-34",
+    "text": "Street number and name of your physical address, only if it is different from your mailing address"
+   },
+   {
+    "box": "p3-5",
+    "text": "When did your marriage to your second listed spouse end?"
+   },
+   {
+    "box": "p3-9",
+    "text": "When did your marriage to your first listed spouse end?"
+   },
+   {
+    "box": "p4-2",
+    "text": "Class of admission, only if you are a lawful permanent resident"
+   },
+   {
+    "box": "p4-4",
+    "text": "City where you were admitted as a permanent resident"
+   },
+   {
+    "box": "p4-31",
+    "text": "When did you start working for your second employer?"
+   },
+   {
+    "box": "p4-32",
+    "text": "When did you stop working for your second employer?"
+   },
+   {
+    "box": "p4-47",
+    "text": "When did you start working for your current employer?"
+   },
+   {
+    "box": "p5-2",
+    "text": "Beneficiary's A-number (Alien Registration number), if any"
+   },
+   {
+    "box": "p5-3",
+    "text": "Beneficiary's USCIS online account number, if any"
+   },
+   {
+    "box": "p5-15",
+    "text": "Beneficiary's mailing street address (type SAME if it is the same as their physical address)"
+   },
+   {
+    "box": "p5-28",
+    "text": "Other street address for the beneficiary (type SAME if it is the same as the address above)"
+   },
+   {
+    "box": "p5-32",
+    "text": "Beneficiary's physical street address (leave blank if they live outside the US in a home with no street name)"
+   },
+   {
+    "box": "p6-19",
+    "text": "When did the beneficiary's first prior marriage end?"
+   },
+   {
+    "box": "p6-20",
+    "text": "When did the beneficiary's second prior marriage end?"
+   },
+   {
+    "box": "p6-21",
+    "text": "How is this family member related to the beneficiary?"
+   },
+   {
+    "box": "p6-27",
+    "text": "How is this family member related to the beneficiary?"
+   },
+   {
+    "box": "p6-38",
+    "text": "How is this family member related to the beneficiary?"
+   },
+   {
+    "box": "p7-7",
+    "text": "How is this family member related to the beneficiary?"
+   },
+   {
+    "box": "p7-11",
+    "text": "How is this family member related to the beneficiary?"
+   },
+   {
+    "box": "p7-45",
+    "text": "Beneficiary's Form I-94 arrival-departure record number, if they are in the US"
+   },
+   {
+    "box": "p8-3",
+    "text": "Beneficiary's family name in their own alphabet, if the name is not in Roman letters"
+   },
+   {
+    "box": "p8-13",
+    "text": "Street number and name of the foreign address (write in the native language if it is not in Roman letters)"
+   },
+   {
+    "box": "p8-18",
+    "text": "Street address where you lived together with the beneficiary (type 'Never lived together' if you never did)"
+   },
+   {
+    "box": "p8-22",
+    "text": "When did you start living together at that address?"
+   },
+   {
+    "box": "p8-23",
+    "text": "When did you stop living together at that address?"
+   },
+   {
+    "box": "p8-27",
+    "text": "City where the beneficiary will apply for an immigrant visa"
+   },
+   {
+    "box": "p8-39",
+    "text": "City of the USCIS office where the beneficiary's status will change, if applicable"
+   },
+   {
+    "box": "p8-41",
+    "text": "How is this other relative related to you?"
+   },
+   {
+    "box": "p9-8",
+    "text": "How is this relative related to you?"
+   },
+   {
+    "box": "p12-3",
+    "text": "Note 3: which page of the form does it refer to?"
+   },
+   {
+    "box": "p12-4",
+    "text": "Note 3: which part of the form does it refer to?"
+   },
+   {
+    "box": "p12-5",
+    "text": "Note 3: which item number does it refer to?"
+   },
+   {
+    "box": "p12-6",
+    "text": "Note 3: extra information"
+   },
+   {
+    "box": "p12-7",
+    "text": "Note 4: which page of the form does it refer to?"
+   },
+   {
+    "box": "p12-8",
+    "text": "Note 4: which part of the form does it refer to?"
+   },
+   {
+    "box": "p12-9",
+    "text": "Note 4: which item number does it refer to?"
+   },
+   {
+    "box": "p12-10",
+    "text": "Note 4: extra information"
+   },
+   {
+    "box": "p12-11",
+    "text": "Note 5: which page of the form does it refer to?"
+   },
+   {
+    "box": "p12-12",
+    "text": "Note 5: which part of the form does it refer to?"
+   },
+   {
+    "box": "p12-13",
+    "text": "Note 5: which item number does it refer to?"
+   },
+   {
+    "box": "p12-14",
+    "text": "Note 6: which page of the form does it refer to?"
+   },
+   {
+    "box": "p12-15",
+    "text": "Note 6: which part of the form does it refer to?"
+   },
+   {
+    "box": "p12-16",
+    "text": "Note 6: which item number does it refer to?"
+   },
+   {
+    "box": "p12-20",
+    "text": "Note 6: extra information"
+   },
+   {
+    "box": "p12-21",
+    "text": "Note 5: extra information"
+   },
+   {
+    "box": "p12-22",
+    "text": "Note 7: which page of the form does it refer to?"
+   },
+   {
+    "box": "p12-23",
+    "text": "Note 7: which part of the form does it refer to?"
+   },
+   {
+    "box": "p12-24",
+    "text": "Note 7: which item number does it refer to?"
+   },
+   {
+    "box": "p12-25",
+    "text": "Note 7: extra information"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-2",
+    "text": "Your Identity Numbers"
+   },
+   {
+    "box": "p1-7",
+    "text": "Your Relationship to Beneficiary"
+   },
+   {
+    "box": "p1-19",
+    "text": "Your Full Name"
+   },
+   {
+    "box": "p2-2",
+    "text": "Your Birth Details"
+   },
+   {
+    "box": "p2-6",
+    "text": "Your Mailing Address"
+   },
+   {
+    "box": "p2-20",
+    "text": "Previous Addresses"
+   },
+   {
+    "box": "p2-34",
+    "text": "Physical Address If Different"
+   },
+   {
+    "box": "p2-45",
+    "text": "Birth City and Other Names"
+   },
+   {
+    "box": "p2-49",
+    "text": "Your Marriage Details"
+   },
+   {
+    "box": "p3-2",
+    "text": "Your Spouses"
+   },
+   {
+    "box": "p3-11",
+    "text": "Your Parents"
+   },
+   {
+    "box": "p3-25",
+    "text": "Your Citizenship Status"
+   },
+   {
+    "box": "p4-2",
+    "text": "Permanent Resident Details"
+   },
+   {
+    "box": "p4-7",
+    "text": "Your Employment"
+   },
+   {
+    "box": "p4-33",
+    "text": "Your Background Details"
+   },
+   {
+    "box": "p5-2",
+    "text": "Beneficiary's Identity Numbers"
+   },
+   {
+    "box": "p5-4",
+    "text": "Beneficiary's Full Name"
+   },
+   {
+    "box": "p5-7",
+    "text": "Beneficiary's Other Names"
+   },
+   {
+    "box": "p5-10",
+    "text": "Beneficiary's Birth Details"
+   },
+   {
+    "box": "p5-12",
+    "text": "Beneficiary's Address"
+   },
+   {
+    "box": "p5-40",
+    "text": "Beneficiary's Personal Details"
+   },
+   {
+    "box": "p6-2",
+    "text": "Beneficiary's Marriage"
+   },
+   {
+    "box": "p6-13",
+    "text": "Beneficiary's Spouses"
+   },
+   {
+    "box": "p6-21",
+    "text": "Beneficiary's Family Members"
+   },
+   {
+    "box": "p6-39",
+    "text": "Place of Beneficiary's Marriage"
+   },
+   {
+    "box": "p7-14",
+    "text": "Beneficiary's Entry Details"
+   },
+   {
+    "box": "p7-23",
+    "text": "Beneficiary's Employment"
+   },
+   {
+    "box": "p7-34",
+    "text": "Beneficiary's Immigration History"
+   },
+   {
+    "box": "p8-2",
+    "text": "Other Beneficiary Details"
+   },
+   {
+    "box": "p8-30",
+    "text": "Your Previous Petitions"
+   },
+   {
+    "box": "p8-41",
+    "text": "Other Relatives You Petition For"
+   },
+   {
+    "box": "p9-2",
+    "text": "Your Contact Details"
+   },
+   {
+    "box": "p9-9",
+    "text": "Your Declaration"
+   },
+   {
+    "box": "p12-3",
+    "text": "Extra Information"
+   }
+  ],
+  "leave_out": [
+   "p1-3",
+   "p1-4",
+   "p1-5",
+   "p1-6",
+   "p8-29",
+   "p10-2",
+   "p10-3",
+   "p10-4",
+   "p10-5",
+   "p10-6",
+   "p10-7",
+   "p10-8",
+   "p10-9",
+   "p10-10",
+   "p10-11",
+   "p10-12",
+   "p10-13",
+   "p10-14",
+   "p10-15",
+   "p10-16",
+   "p10-17",
+   "p10-19",
+   "p10-20",
+   "p10-21",
+   "p10-22",
+   "p10-23",
+   "p10-24",
+   "p10-25",
+   "p10-26",
+   "p10-27",
+   "p10-28",
+   "p10-29",
+   "p10-30",
+   "p10-31",
+   "p10-32",
+   "p10-33",
+   "p10-34",
+   "p10-35",
+   "p11-2",
+   "p11-3",
+   "p11-4",
+   "p11-5",
+   "p11-6",
+   "p11-10"
+  ],
+  "totals": [],
+  "decimal_comma": false
+ }
+}

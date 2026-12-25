@@ -1,0 +1,173 @@
+{
+ "model": "claude-haiku-5-5",
+ "form": "4506-t",
+ "hard": true,
+ "seconds": 36.1,
+ "dollars": 0.00474349,
+ "used": [
+  "claude-haiku-5-5"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-1",
+    "text": "{first_name} {last_name}"
+   },
+   {
+    "box": "p1-2",
+    "text": "{tax_id}"
+   },
+   {
+    "box": "p1-5",
+    "text": "{street}, {city}, {region} {postcode}"
+   },
+   {
+    "box": "p1-14",
+    "text": "yes"
+   },
+   {
+    "box": "p1-15",
+    "text": "{phone}"
+   },
+   {
+    "box": "p1-16",
+    "text": "{signature}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-1",
+    "text": "What is your full name as it appears on your tax return?"
+   },
+   {
+    "box": "p1-2",
+    "text": "What is your Social Security number (or ITIN or EIN)?"
+   },
+   {
+    "box": "p1-3",
+    "text": "If you filed a joint return, what is your spouse's name as shown on that return?"
+   },
+   {
+    "box": "p1-4",
+    "text": "If you filed a joint return, what is your spouse's Social Security number or ITIN?"
+   },
+   {
+    "box": "p1-5",
+    "text": "What is your current address, including apartment or suite number?"
+   },
+   {
+    "box": "p1-6",
+    "text": "What was your previous address? Fill this in only if it is different from your current address."
+   },
+   {
+    "box": "p1-7",
+    "text": "What is your customer file number, if you have one?"
+   },
+   {
+    "box": "p1-8",
+    "text": "Which tax form do you need a transcript for? For example 1040, 1065 or 1120."
+   },
+   {
+    "box": "p1-9",
+    "text": "Which transcript type do you need? Tick only one option."
+   },
+   {
+    "box": "p1-10",
+    "text": "Which transcript type do you need? Tick only one option."
+   },
+   {
+    "box": "p1-11",
+    "text": "Which transcript type do you need? Tick only one option."
+   },
+   {
+    "box": "p1-12",
+    "text": "Which transcript type do you need? Tick only one option."
+   },
+   {
+    "box": "p1-13",
+    "text": "Which transcript type do you need? Tick only one option."
+   },
+   {
+    "box": "p1-14",
+    "text": "Do you confirm that you have read the attestation and have the authority to sign this form?"
+   },
+   {
+    "box": "p1-15",
+    "text": "What is your phone number?"
+   },
+   {
+    "box": "p1-16",
+    "text": "Please sign here with your signature."
+   },
+   {
+    "box": "p1-17",
+    "text": "First tax period: end date month (MM)"
+   },
+   {
+    "box": "p1-18",
+    "text": "First tax period: end date day (DD)"
+   },
+   {
+    "box": "p1-19",
+    "text": "First tax period: end date year (YYYY)"
+   },
+   {
+    "box": "p1-20",
+    "text": "Second tax period: end date month (MM)"
+   },
+   {
+    "box": "p1-21",
+    "text": "Second tax period: end date day (DD)"
+   },
+   {
+    "box": "p1-22",
+    "text": "Second tax period: end date year (YYYY)"
+   },
+   {
+    "box": "p1-23",
+    "text": "Third tax period: end date month (MM)"
+   },
+   {
+    "box": "p1-24",
+    "text": "Third tax period: end date day (DD)"
+   },
+   {
+    "box": "p1-25",
+    "text": "Third tax period: end date year (YYYY)"
+   },
+   {
+    "box": "p1-26",
+    "text": "Fourth tax period: end date month (MM)"
+   },
+   {
+    "box": "p1-27",
+    "text": "Fourth tax period: end date day (DD)"
+   },
+   {
+    "box": "p1-28",
+    "text": "Fourth tax period: end date year (YYYY)"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-1",
+    "text": "Your taxpayer details"
+   },
+   {
+    "box": "p1-8",
+    "text": "Transcript you need"
+   },
+   {
+    "box": "p1-14",
+    "text": "Sign and contact"
+   },
+   {
+    "box": "p1-17",
+    "text": "Tax periods requested"
+   }
+  ],
+  "leave_out": [],
+  "totals": [],
+  "decimal_comma": false
+ }
+}

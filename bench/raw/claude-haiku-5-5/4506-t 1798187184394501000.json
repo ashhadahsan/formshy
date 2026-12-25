@@ -1,0 +1,169 @@
+{
+ "model": "claude-haiku-5-5",
+ "form": "4506-t",
+ "hard": false,
+ "seconds": 31.4,
+ "dollars": 0.00462385,
+ "used": [
+  "claude-haiku-5-5"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-1",
+    "text": "{first_name} {last_name}"
+   },
+   {
+    "box": "p1-2",
+    "text": "{tax_id}"
+   },
+   {
+    "box": "p1-5",
+    "text": "{first_name} {last_name}, {street}, {city}, {region} {postcode}"
+   },
+   {
+    "box": "p1-15",
+    "text": "{phone}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-1",
+    "text": "Name shown on your tax return"
+   },
+   {
+    "box": "p1-2",
+    "text": "Your social security number or taxpayer ID"
+   },
+   {
+    "box": "p1-3",
+    "text": "Spouse's name, only if you filed a joint return"
+   },
+   {
+    "box": "p1-4",
+    "text": "Spouse's social security number, only if you filed a joint return"
+   },
+   {
+    "box": "p1-5",
+    "text": "Your current name and address"
+   },
+   {
+    "box": "p1-6",
+    "text": "Previous address on your last return, if different from your current address"
+   },
+   {
+    "box": "p1-7",
+    "text": "Customer file number, if you have one (up to 10 digits)"
+   },
+   {
+    "box": "p1-8",
+    "text": "Which tax form number do you need? For example, 1040"
+   },
+   {
+    "box": "p1-9",
+    "text": "Do you want a return transcript?"
+   },
+   {
+    "box": "p1-10",
+    "text": "Do you want an account transcript?"
+   },
+   {
+    "box": "p1-11",
+    "text": "Do you want a record of account?"
+   },
+   {
+    "box": "p1-12",
+    "text": "Do you want a verification of nonfiling letter?"
+   },
+   {
+    "box": "p1-13",
+    "text": "Do you want wage and information transcripts (W-2, 1099, 1098 or 5498)?"
+   },
+   {
+    "box": "p1-14",
+    "text": "I have read the attestation clause and I am authorized to sign this form"
+   },
+   {
+    "box": "p1-15",
+    "text": "Your phone number"
+   },
+   {
+    "box": "p1-16",
+    "text": "Your title, only if signing for a company, partnership, estate or trust"
+   },
+   {
+    "box": "p1-17",
+    "text": "First period end date: month (MM)"
+   },
+   {
+    "box": "p1-18",
+    "text": "First period end date: day (DD)"
+   },
+   {
+    "box": "p1-19",
+    "text": "First period end date: year (YYYY)"
+   },
+   {
+    "box": "p1-20",
+    "text": "Second period end date: month (MM)"
+   },
+   {
+    "box": "p1-21",
+    "text": "Second period end date: day (DD)"
+   },
+   {
+    "box": "p1-22",
+    "text": "Second period end date: year (YYYY)"
+   },
+   {
+    "box": "p1-23",
+    "text": "Third period end date: month (MM)"
+   },
+   {
+    "box": "p1-24",
+    "text": "Third period end date: day (DD)"
+   },
+   {
+    "box": "p1-25",
+    "text": "Third period end date: year (YYYY)"
+   },
+   {
+    "box": "p1-26",
+    "text": "Fourth period end date: month (MM)"
+   },
+   {
+    "box": "p1-27",
+    "text": "Fourth period end date: day (DD)"
+   },
+   {
+    "box": "p1-28",
+    "text": "Fourth period end date: year (YYYY)"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-1",
+    "text": "Your details"
+   },
+   {
+    "box": "p1-5",
+    "text": "Your address"
+   },
+   {
+    "box": "p1-8",
+    "text": "Tax form and transcript"
+   },
+   {
+    "box": "p1-14",
+    "text": "Sign and confirm"
+   },
+   {
+    "box": "p1-17",
+    "text": "Period requested"
+   }
+  ],
+  "leave_out": [],
+  "totals": [],
+  "decimal_comma": false
+ }
+}
