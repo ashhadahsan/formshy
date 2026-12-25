@@ -15,7 +15,7 @@ Use it as [an app of its own](#the-desktop-app) on Windows, Mac or Linux, or [ad
 | Download | For |
 |---|---|
 | [**Windows**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Windows.exe) | PCs with an Intel or AMD chip |
-| [**Mac**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Mac.dmg) | Macs with an Apple chip, M1 or later |
+| [**Mac**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Mac.dmg) | Macs with an Apple chip (M1 or later) and macOS 13 or later |
 | [**Ubuntu and Debian**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.deb) | Ubuntu 22.04 or later, Intel or AMD |
 | [**Other Linux**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.AppImage) | An AppImage. Allow it to run as a program first |
 
