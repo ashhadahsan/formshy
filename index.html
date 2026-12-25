@@ -51,11 +51,16 @@ header a:hover { text-decoration: underline; }
 .feature h2 { margin-top: 22px; }
 .feature p { color: var(--soft); margin-top: 10px; }
 .wide { grid-column: 1 / -1; }
-#install { border-top: 1px solid var(--line); padding-block: clamp(56px, 8vw, 96px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(28px, 6vw, 88px); }
-#install p { margin-top: 16px; }
-#install .button { display: inline-block; margin-top: 20px; }
-#install ul { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.get { border-top: 1px solid var(--line); padding-block: clamp(56px, 8vw, 96px); display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 32px clamp(28px, 6vw, 88px); }
+.get p { margin-top: 16px; }
+.get .button { display: inline-block; margin-top: 20px; }
+.get ul { list-style: none; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
 h3 { font-size: 1rem; font-weight: 600; }
+#app ul { margin-top: 28px; gap: 12px; }
+#app li { display: flex; align-items: center; gap: 8px 16px; }
+#app .button { margin: 0; flex: none; width: 118px; text-align: center; padding-inline: 0; }
+#app li span { color: var(--soft); font-size: 1rem; }
+#app img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 14px; }
 #install li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 h3 { grid-column: 1 / -1; }
 pre { background: var(--field); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; overflow-x: auto; font: .875rem/1.6 ui-monospace, Menlo, Consolas, monospace; }
@@ -66,15 +71,15 @@ pre { background: var(--field); border: 1px solid var(--line); border-radius: 10
 .limits ul { padding-left: 1.1em; display: grid; gap: 12px; }
 footer { border-top: 1px solid var(--line); color: var(--soft); padding-block: 28px 48px; display: flex; flex-wrap: wrap; gap: 8px 28px; }
 @media (prefers-color-scheme: dark) { .clip video { border-radius: 14px; } }
-@media (max-width: 760px) { .features, #install, .limits { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 760px) { .features, .get, .limits { grid-template-columns: minmax(0, 1fr); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 </style>
 <div class="wrap">
-<header><a class="name" href="#top" id="top">Formshy</a><nav><a href="#install">Install</a><a href="https://github.com/ashhadahsan/formshy">GitHub</a></nav></header>
+<header><a class="name" href="#top" id="top">Formshy</a><nav><a href="#app">Get it</a><a href="https://github.com/ashhadahsan/formshy">GitHub</a></nav></header>
 <main class="hero">
 <h1>Turn a PDF form into a web page.</h1>
 <p>Give your AI assistant a tax return, a visa form or a school form. It asks you each question in plain words, and your answers stay on your computer.</p>
-<div class="go"><a class="button" href="#install">Install Formshy</a><a href="v/tour.mp4">Watch the 40-second video</a></div>
+<div class="go"><a class="button" href="#app">Get Formshy</a><a href="v/tour.mp4">Watch the 40-second video</a></div>
 <figure class="clip"><video src="v/hero.mp4" poster="v/hero.jpg" width="1600" height="764" muted loop playsinline controls preload="none" aria-label="A US tax return lifts apart and becomes a web page with named steps, plain questions, and the real form next to them."></video></figure>
 </main>
 </div>
@@ -122,19 +127,32 @@ footer { border-top: 1px solid var(--line); color: var(--soft); padding-block: 2
 <p>Give it a spreadsheet with one person in each row. In a test, 20 visa forms took 33 seconds. The assistant sees the column names, but not the rows.</p>
 </section>
 </div>
-<section id="install">
-<div><h2>Install it</h2>
+<section class="get" id="app">
+<div><h2>Get the app</h2>
+<p>Open it, drop in an empty PDF form, and fill it in as a web page about a minute later.</p>
+<ul>
+<li><a class="button" href="https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Windows.exe">Windows</a><span>Intel or AMD chip</span></li>
+<li><a class="button" href="https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Mac.dmg">Mac</a><span>Apple chip, macOS 13 or later</span></li>
+<li><a class="button" href="https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.deb">Ubuntu</a><span>22.04 or later, or <a href="https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.AppImage">an AppImage</a> for other Linux</span></li>
+</ul>
+<p>You also need <a href="https://developers.openai.com/codex/cli">Codex</a> or <a href="https://code.claude.com/docs/en/setup">Claude Code</a> on the same computer, signed in. Formshy uses it to write the questions.</p>
+<p class="small">The app isn’t signed with a paid certificate yet, so your computer warns you the first time. On Windows, click “More info”, then “Run anyway”. On a Mac, close the warning, then click “Open Anyway” in System Settings, Privacy &amp; Security.</p></div>
+<figure><img src="v/app.jpg" width="1014" height="749" loading="lazy" alt="The app’s first page: a place to drop a PDF form, the language of the questions, and who writes them."></figure>
+</section>
+<section class="get" id="install">
+<div><h2>Or add it to your AI app</h2>
+<p>This way it also takes photos of paper forms and spreadsheets, and the AI can fill in a whole form for you.</p>
 <p>In the Claude desktop app, download this file and double-click it. You don’t need anything else.</p>
 <a class="button" href="https://github.com/ashhadahsan/formshy/releases/latest/download/formshy.mcpb">Download for Claude</a>
 <p>In any other app, install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> first, then run the line for your app.</p>
 <p>Then say: <strong>“Turn this form into a web page.”</strong></p>
 <p class="small">The first start downloads about 170 MB, so give it a minute. Whole forms have only been filled in with Claude so far. Codex, Gemini CLI and Cursor were checked to connect.</p></div>
 <ul>
-<li><h3>Claude Code</h3><pre tabindex="0"><code>claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy</code></pre></li>
-<li><h3>Codex</h3><pre tabindex="0"><code>codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy</code></pre></li>
-<li><h3>Gemini CLI</h3><pre tabindex="0"><code>gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy</code></pre></li>
-<li><h3>VS Code</h3><pre tabindex="0"><code>code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.3.0","formshy"]}'</code></pre></li>
-<li><h3>Cursor and most others, in their MCP settings</h3><pre tabindex="0"><code>{ "mcpServers": { "formshy": { "command": "uvx", "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.3.0", "formshy"] } } }</code></pre></li>
+<li><h3>Claude Code</h3><pre tabindex="0"><code>claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy</code></pre></li>
+<li><h3>Codex</h3><pre tabindex="0"><code>codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy</code></pre></li>
+<li><h3>Gemini CLI</h3><pre tabindex="0"><code>gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy</code></pre></li>
+<li><h3>VS Code</h3><pre tabindex="0"><code>code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.4.0","formshy"]}'</code></pre></li>
+<li><h3>Cursor and most others, in their MCP settings</h3><pre tabindex="0"><code>{ "mcpServers": { "formshy": { "command": "uvx", "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.4.0", "formshy"] } } }</code></pre></li>
 </ul>
 </section>
 <section class="limits">
