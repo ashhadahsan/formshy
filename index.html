@@ -99,12 +99,12 @@ footer { border-top: 1px solid var(--line); color: var(--soft); padding-block: 2
 <section class="feature">
 <figure class="clip"><video src="v/languages.mp4" poster="v/languages.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="The same box on a French form is asked for in English and then in Urdu. A US form is asked for in Spanish."></video></figure>
 <h2>It asks in your language</h2>
-<p>Read a French form in English, or a US form in Spanish. The answers have to be in Latin letters for now.</p>
+<p>Read a French form in English, or a US form in Spanish. Answers can be in Latin, Greek, Cyrillic, Hebrew, Arabic, Persian and Urdu letters.</p>
 </section>
 <section class="feature">
 <figure class="clip"><video src="v/details.mp4" poster="v/details.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="A name and a passport number are typed on a private page."></video></figure>
 <h2>Or let the AI fill it in</h2>
-<p>Save your name, address and passport number once, on a page on your own computer. After that the assistant can fill in a whole form with them.</p>
+<p>Save your name, address and passport number once, on a page on your own computer. After that the assistant can fill in a whole form with them. You can save your family’s details too, for visa forms.</p>
 </section>
 <section class="feature">
 <figure class="clip"><video src="v/paper.mp4" poster="v/paper.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="A photo of a paper form gets boxes on it, and then the answers appear in them."></video></figure>
@@ -119,7 +119,7 @@ footer { border-top: 1px solid var(--line); color: var(--soft); padding-block: 2
 <section class="feature">
 <figure class="clip"><video src="v/later.mp4" poster="v/later.jpg" width="880" height="1016" muted loop playsinline controls preload="none" aria-label="A list of three saved forms. The first one opens again with its answers."></video></figure>
 <h2>Stop, and go on later</h2>
-<p>Every form is saved while you type, encrypted on your computer. Open it again to finish it or to change an answer.</p>
+<p>Every form is saved while you type, encrypted on your computer. Open it again to finish it or to change an answer. A backup with a password takes everything to a new computer.</p>
 </section>
 <section class="feature wide">
 <figure class="clip"><video src="v/people.mp4" poster="v/people.jpg" width="1600" height="800" muted loop playsinline controls preload="none" aria-label="A spreadsheet with 20 people, and 20 filled visa forms appearing next to it."></video></figure>
@@ -129,37 +129,37 @@ footer { border-top: 1px solid var(--line); color: var(--soft); padding-block: 2
 </div>
 <section class="get" id="app">
 <div><h2>Get the app</h2>
-<p>Open it, drop in an empty PDF form, and fill it in as a web page about a minute later.</p>
+<p>Open it and drop in an empty form: a PDF, or photos of a paper one. It becomes a web page that you fill in, sign and save. Add an Excel sheet, and you get a filled copy for each person on it.</p>
 <ul>
 <li><a class="button" href="https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Windows.exe">Windows</a><span>Intel or AMD chip</span></li>
 <li><a class="button" href="https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Mac.dmg">Mac</a><span>Apple chip, macOS 13 or later</span></li>
 <li><a class="button" href="https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.deb">Ubuntu</a><span>22.04 or later, or <a href="https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.AppImage">an AppImage</a> for other Linux</span></li>
 </ul>
-<p>You also need <a href="https://developers.openai.com/codex/cli">Codex</a> or <a href="https://code.claude.com/docs/en/setup">Claude Code</a> on the same computer, signed in. Formshy uses it to write the questions.</p>
+<p>For plain questions in your language, photos and sheets, it uses <a href="https://developers.openai.com/codex/cli">Codex</a> or <a href="https://code.claude.com/docs/en/setup">Claude Code</a> on the same computer, signed in. Without them, the questions are the words printed on the form. The US forms W-9, I-9 and 4506-T come with plain questions in English.</p>
 <p class="small">The app isn’t signed with a paid certificate yet, so your computer warns you the first time. On Windows, click “More info”, then “Run anyway”. On a Mac, close the warning, then click “Open Anyway” in System Settings, Privacy &amp; Security.</p></div>
-<figure><img src="v/app.jpg" width="1014" height="749" loading="lazy" alt="The app’s first page: a place to drop a PDF form, the language of the questions, and who writes them."></figure>
+<figure><img src="v/app.jpg" width="1014" height="749" loading="lazy" alt="The app’s first page: a place to drop a form, the language of the questions, and who writes them."></figure>
 </section>
 <section class="get" id="install">
 <div><h2>Or add it to your AI app</h2>
-<p>This way it also takes photos of paper forms and spreadsheets, and the AI can fill in a whole form for you.</p>
+<p>This way the AI can also fill in a whole form for you, in a chat.</p>
 <p>In the Claude desktop app, download this file and double-click it. You don’t need anything else.</p>
 <a class="button" href="https://github.com/ashhadahsan/formshy/releases/latest/download/formshy.mcpb">Download for Claude</a>
 <p>In any other app, install <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a> first, then run the line for your app.</p>
 <p>Then say: <strong>“Turn this form into a web page.”</strong></p>
 <p class="small">The first start downloads about 170 MB, so give it a minute. Whole forms have only been filled in with Claude so far. Codex, Gemini CLI and Cursor were checked to connect.</p></div>
 <ul>
-<li><h3>Claude Code</h3><pre tabindex="0"><code>claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy</code></pre></li>
-<li><h3>Codex</h3><pre tabindex="0"><code>codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy</code></pre></li>
-<li><h3>Gemini CLI</h3><pre tabindex="0"><code>gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy</code></pre></li>
-<li><h3>VS Code</h3><pre tabindex="0"><code>code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.4.0","formshy"]}'</code></pre></li>
-<li><h3>Cursor and most others, in their MCP settings</h3><pre tabindex="0"><code>{ "mcpServers": { "formshy": { "command": "uvx", "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.4.0", "formshy"] } } }</code></pre></li>
+<li><h3>Claude Code</h3><pre tabindex="0"><code>claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.5.0 formshy</code></pre></li>
+<li><h3>Codex</h3><pre tabindex="0"><code>codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.5.0 formshy</code></pre></li>
+<li><h3>Gemini CLI</h3><pre tabindex="0"><code>gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.5.0 formshy</code></pre></li>
+<li><h3>VS Code</h3><pre tabindex="0"><code>code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.5.0","formshy"]}'</code></pre></li>
+<li><h3>Cursor and most others, in their MCP settings</h3><pre tabindex="0"><code>{ "mcpServers": { "formshy": { "command": "uvx", "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.5.0", "formshy"] } } }</code></pre></li>
 </ul>
 </section>
 <section class="limits">
 <h2>What it can’t do yet</h2>
 <ul>
 <li>It isn’t a tax adviser. It does the sums printed on the form, and doesn’t look up rates or tables.</li>
-<li>It can’t write Chinese, Arabic, Cyrillic or other non-Latin letters on a form.</li>
+<li>It can’t write Chinese, Japanese, Korean, Hindi or Thai on a form.</li>
 <li>It can’t change a form that already has a digital signature in it.</li>
 <li>It’s an early version. Always check a form before you send it.</li>
 </ul>
