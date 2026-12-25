@@ -17,6 +17,7 @@
     }
   }
   * { box-sizing: border-box; }
+  html { accent-color: var(--accent); }
   body {
     margin: 0; padding: clamp(1rem, 6vh, 4rem) 1rem; background: var(--page);
     color: var(--text); font: 1rem/1.5 system-ui, sans-serif;
@@ -73,7 +74,7 @@
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0 1rem; }
   .news { margin-top: 1rem; padding: .75rem 1rem; border-radius: .5rem; background: var(--page); color: var(--text); overflow-wrap: anywhere; }
   .news:empty { display: none; }
-  progress { width: 100%; margin-top: 1rem; accent-color: var(--accent); }
+  progress { width: 100%; margin-top: 1rem; }
   code { overflow-wrap: anywhere; }
   .look figure { cursor: default; }
   textarea { display: block; width: 100%; margin-top: .3rem; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .5rem; background: transparent; color: inherit; font: inherit; font-weight: 400; resize: vertical; }
@@ -89,7 +90,7 @@
   .sides figure { margin-top: 1.5rem; cursor: default; }
   #step { margin-top: 1.5rem; color: inherit; font-size: 1.25rem; }
   .tick { display: flex; gap: .7rem; align-items: baseline; font-weight: 400; }
-  .tick input { flex: none; width: auto; margin: 0; accent-color: var(--accent); }
+  .tick input { flex: none; width: auto; margin: 0; }
   fieldset { margin: 1rem 0 0; padding: 0; border: 0; }
   legend { padding: 0; font-weight: 600; }
   fieldset .tick { margin-top: .5rem; }

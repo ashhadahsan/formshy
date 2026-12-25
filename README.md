@@ -8,9 +8,33 @@ Real runs, sped up, with made-up people. [See each feature on the product page](
 
 Visa, tax, HR and school forms ask for your passport number, tax ID and address. With Formshy your assistant only decides which box is what. Your real details go in on your own computer, and the assistant hears "filled, two boxes need you".
 
-It's an [MCP](https://modelcontextprotocol.io) server, so it works in any AI app that can start MCP servers on your computer, such as Claude, Codex, Gemini CLI, Cursor and VS Code. Formshy itself needs no account and no API key.
+Use it as [an app of its own](#the-desktop-app) on Windows, Mac or Linux, or [add it to the AI app you already use](#add-it-to-your-ai-app). Formshy itself needs no account and no API key.
 
-## Install
+## The desktop app
+
+| Download | For |
+|---|---|
+| [**Windows**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Windows.exe) | PCs with an Intel or AMD chip |
+| [**Mac**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Mac.dmg) | Macs with an Apple chip, M1 or later |
+| [**Ubuntu and Debian**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.deb) | Ubuntu 22.04 or later, Intel or AMD |
+| [**Other Linux**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.AppImage) | An AppImage. Allow it to run as a program first |
+
+You also need [Codex](https://developers.openai.com/codex/cli) or [Claude Code](https://code.claude.com/docs/en/setup) on the same computer, signed in. Formshy runs it to write the questions.
+
+Open Formshy and drop in an empty PDF form. After about a minute it's a web page that you fill in, sign and save. The AI gets the words on the form and the names of your saved details, such as "passport number". It runs with its tools turned off, so it can't open your files, and it never gets what you type.
+
+**Your computer warns you the first time**, because the app isn't signed with a paid certificate yet:
+
+- **Windows:** click "More info", then "Run anyway".
+- **Mac:** open it once and close the warning. Then go to System Settings, Privacy & Security, and click "Open Anyway".
+
+The app takes PDFs. For photos of paper forms, for a spreadsheet of people, or to let the AI fill in a whole form for you, add Formshy to your AI app instead.
+
+This is the first version of the app. It was tested on Windows and on Ubuntu 22.04, 24.04 and 26.04 by a script that installs it, fills in a form and signs it, and with real Codex and Claude Code on a Mac.
+
+## Add it to your AI app
+
+Formshy is an [MCP](https://modelcontextprotocol.io) server, so it works in any AI app that can start MCP servers on your computer, such as Claude, Codex, Gemini CLI, Cursor and VS Code.
 
 **In the Claude desktop app:** download [formshy.mcpb](https://github.com/ashhadahsan/formshy/releases/latest/download/formshy.mcpb) and double-click it. You don't need anything else.
 
@@ -18,10 +42,10 @@ It's an [MCP](https://modelcontextprotocol.io) server, so it works in any AI app
 
 | App | How |
 |---|---|
-| Claude Code | `claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy` |
-| Codex | `codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy` |
-| Gemini CLI | `gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy` |
-| VS Code | `code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.3.0","formshy"]}'` |
+| Claude Code | `claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy` |
+| Codex | `codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy` |
+| Gemini CLI | `gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy` |
+| VS Code | `code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.4.0","formshy"]}'` |
 | Cursor, and most others | Add this to the app's MCP settings, in Cursor `~/.cursor/mcp.json`: |
 
 ```json
@@ -29,7 +53,7 @@ It's an [MCP](https://modelcontextprotocol.io) server, so it works in any AI app
   "mcpServers": {
     "formshy": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.3.0", "formshy"]
+      "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.4.0", "formshy"]
     }
   }
 }
@@ -37,7 +61,7 @@ It's an [MCP](https://modelcontextprotocol.io) server, so it works in any AI app
 
 Apps that only connect to MCP servers on the internet can't use it, because Formshy runs on your own computer.
 
-So far, whole forms were only filled in with Claude. For Codex, Gemini CLI, Cursor and OpenCode it was checked that they connect to Formshy. If a form goes wrong in your app, please open an issue.
+This way, whole forms were only filled in with Claude so far. For Codex, Gemini CLI, Cursor and OpenCode it was checked that they connect to Formshy. If a form goes wrong in your app, please open an issue.
 
 The first start downloads about 170 MB, so if the app says it couldn't connect, give it a minute and try again.
 
@@ -84,7 +108,7 @@ This puts a picture of your signature on the PDF. Some offices only accept ink o
 Say "show my forms", or run:
 
 ```bash
-uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy forms
+uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy forms
 ```
 
 You see every form you filled in for yourself, and can open, change or delete it.
@@ -122,7 +146,7 @@ Your details, your signature and the answers on each form are saved encrypted, i
 To see or change your details:
 
 ```bash
-uvx --from git+https://github.com/ashhadahsan/formshy@v0.3.0 formshy details
+uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy details
 ```
 
 ## What it can't do yet
@@ -142,6 +166,7 @@ git clone https://github.com/ashhadahsan/formshy && cd formshy
 uv sync
 uv run pytest
 uv run python desktop/build.py  # makes formshy.mcpb
+uv run app/build.py             # makes the desktop app, needs Rust and Node too
 ```
 
 Ideas and problems are welcome as issues. Please don't attach a form with real details on it.

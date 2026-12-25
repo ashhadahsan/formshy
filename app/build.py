@@ -10,7 +10,6 @@ from pathlib import Path
 
 HERE = Path(__file__).parent
 WORK = HERE / "target" / "engine"
-PACKED = ["formshy", "fastmcp", "mcp", "keyring"]  # They look up their own versions.
 
 
 def main() -> None:
@@ -21,7 +20,8 @@ def main() -> None:
             *("--distpath", str(HERE.parent / "dist")),
             *("--workpath", str(WORK), "--specpath", str(WORK), "--log-level", "WARN"),
             *("--collect-data", "formshy", "--collect-submodules", "keyring.backends"),
-            *(part for name in PACKED for part in ("--copy-metadata", name)),
+            # Some look up their own version, and it has their licences.
+            *("--recursive-copy-metadata", "formshy"),
             str(HERE / "engine.py"),
         ],
         check=True,

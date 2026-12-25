@@ -1,13 +1,13 @@
 name: app
 # Builds the desktop app for Windows and Linux, installs it the way people do, and uses it
-# in its real window. Started by a push to desktop-app, or by hand.
+# in its real window. A release gets the installers of the run that tested them.
 on:
   workflow_dispatch:
     inputs:
       from:
         description: Use the installers of this earlier run, and don't build again
-  push:
-    branches: [desktop-app]
+  pull_request:
+    paths: [app/**, src/**, pyproject.toml, uv.lock, .github/workflows/app.yml]
 permissions:
   actions: read # The installers of an earlier run.
   contents: read
