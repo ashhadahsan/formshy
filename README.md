@@ -37,7 +37,7 @@ You can also drop in:
 
 To let the AI fill in a whole form for you in a chat, add Formshy to your AI app instead.
 
-This is the first version of the app. It was tested on Windows and on Ubuntu 22.04, 24.04 and 26.04 by a script that installs it, fills in a form and signs it, and with real Codex and Claude Code on a Mac.
+The app is new. It was tested on Windows and on Ubuntu 22.04, 24.04 and 26.04 by a script that installs it, fills in a form and signs it, and with real Codex and Claude Code on a Mac.
 
 ## Add it to your AI app
 
@@ -49,10 +49,10 @@ Formshy is an [MCP](https://modelcontextprotocol.io) server, so it works in any 
 
 | App | How |
 |---|---|
-| Claude Code | `claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy` |
-| Codex | `codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy` |
-| Gemini CLI | `gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy` |
-| VS Code | `code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.4.0","formshy"]}'` |
+| Claude Code | `claude mcp add --scope user formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.5.0 formshy` |
+| Codex | `codex mcp add formshy -- uvx --from git+https://github.com/ashhadahsan/formshy@v0.5.0 formshy` |
+| Gemini CLI | `gemini mcp add --scope user formshy uvx -- --from git+https://github.com/ashhadahsan/formshy@v0.5.0 formshy` |
+| VS Code | `code --add-mcp '{"name":"formshy","type":"stdio","command":"uvx","args":["--from","git+https://github.com/ashhadahsan/formshy@v0.5.0","formshy"]}'` |
 | Cursor, and most others | Add this to the app's MCP settings, in Cursor `~/.cursor/mcp.json`: |
 
 ```json
@@ -60,7 +60,7 @@ Formshy is an [MCP](https://modelcontextprotocol.io) server, so it works in any 
   "mcpServers": {
     "formshy": {
       "command": "uvx",
-      "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.4.0", "formshy"]
+      "args": ["--from", "git+https://github.com/ashhadahsan/formshy@v0.5.0", "formshy"]
     }
   }
 }
@@ -121,7 +121,7 @@ This puts a picture of your signature on the PDF. Some offices only accept ink o
 Say "show my forms", or run:
 
 ```bash
-uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy forms
+uvx --from git+https://github.com/ashhadahsan/formshy@v0.5.0 formshy forms
 ```
 
 You see every form you filled in for yourself, and can open, change or delete it.
@@ -159,7 +159,7 @@ Your details, your signature and the answers on each form are saved encrypted, i
 To see or change your details:
 
 ```bash
-uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy details
+uvx --from git+https://github.com/ashhadahsan/formshy@v0.5.0 formshy details
 ```
 
 ### Back up, or move to another computer
