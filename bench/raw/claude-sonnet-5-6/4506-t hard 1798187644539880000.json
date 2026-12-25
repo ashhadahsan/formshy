@@ -1,0 +1,178 @@
+{
+ "model": "claude-sonnet-5-6",
+ "form": "4506-t",
+ "hard": true,
+ "seconds": 14.8,
+ "dollars": 0.026331800000000002,
+ "used": [
+  "claude-haiku-5-5",
+  "claude-sonnet-5-6"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-1",
+    "text": "{first_name} {middle_name} {last_name}"
+   },
+   {
+    "box": "p1-2",
+    "text": "{tax_id}"
+   },
+   {
+    "box": "p1-3",
+    "text": "{spouse_first_name} {spouse_middle_name} {spouse_last_name}"
+   },
+   {
+    "box": "p1-4",
+    "text": "{spouse_tax_id}"
+   },
+   {
+    "box": "p1-5",
+    "text": "{first_name} {last_name}, {street}, {city}, {region} {postcode}"
+   },
+   {
+    "box": "p1-15",
+    "text": "{phone}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-1",
+    "text": "What name is on the tax return? For a joint return, give the name listed first."
+   },
+   {
+    "box": "p1-2",
+    "text": "What is the first Social Security, taxpayer ID or employer ID number on the return?"
+   },
+   {
+    "box": "p1-3",
+    "text": "If it was a joint return, what is your spouse's name as shown on it?"
+   },
+   {
+    "box": "p1-4",
+    "text": "If it was a joint return, what is the second Social Security or taxpayer ID number?"
+   },
+   {
+    "box": "p1-5",
+    "text": "What are your current name and full address, including any apartment or room number?"
+   },
+   {
+    "box": "p1-6",
+    "text": "What address was on your last filed return, if different from your current one?"
+   },
+   {
+    "box": "p1-7",
+    "text": "Do you have a customer file number to include? (optional)"
+   },
+   {
+    "box": "p1-8",
+    "text": "Which tax form do you want a transcript for, such as 1040, 1065 or 1120? Enter one form number."
+   },
+   {
+    "box": "p1-9",
+    "text": "Do you want a return transcript (most lines of the return as originally filed)?"
+   },
+   {
+    "box": "p1-10",
+    "text": "Do you want an account transcript (payments, penalties and later changes to your account)?"
+   },
+   {
+    "box": "p1-11",
+    "text": "Do you want a record of account (return and account transcripts combined)?"
+   },
+   {
+    "box": "p1-12",
+    "text": "Do you want a letter verifying that you did not file a return?"
+   },
+   {
+    "box": "p1-13",
+    "text": "Do you want a transcript of W-2, 1099, 1098 or 5498 information?"
+   },
+   {
+    "box": "p1-14",
+    "text": "Do you confirm that you have read the statement above the signature and have authority to sign this request?"
+   },
+   {
+    "box": "p1-15",
+    "text": "What is the phone number of the taxpayer named first or second on the return?"
+   },
+   {
+    "box": "p1-16",
+    "text": "What is your title, if signing for a corporation, partnership, estate or trust?"
+   },
+   {
+    "box": "p1-17",
+    "text": "First tax year or period: in which month does it end? (MM)"
+   },
+   {
+    "box": "p1-18",
+    "text": "First tax year or period: on which day does it end? (DD)"
+   },
+   {
+    "box": "p1-19",
+    "text": "First tax year or period: in which year does it end? (YYYY)"
+   },
+   {
+    "box": "p1-20",
+    "text": "Second period, if needed: end month (MM)"
+   },
+   {
+    "box": "p1-21",
+    "text": "Second period, if needed: end day (DD)"
+   },
+   {
+    "box": "p1-22",
+    "text": "Second period, if needed: end year (YYYY)"
+   },
+   {
+    "box": "p1-23",
+    "text": "Third period, if needed: end month (MM)"
+   },
+   {
+    "box": "p1-24",
+    "text": "Third period, if needed: end day (DD)"
+   },
+   {
+    "box": "p1-25",
+    "text": "Third period, if needed: end year (YYYY)"
+   },
+   {
+    "box": "p1-26",
+    "text": "Fourth period, if needed: end month (MM)"
+   },
+   {
+    "box": "p1-27",
+    "text": "Fourth period, if needed: end day (DD)"
+   },
+   {
+    "box": "p1-28",
+    "text": "Fourth period, if needed: end year (YYYY)"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-1",
+    "text": "Names and ID numbers"
+   },
+   {
+    "box": "p1-5",
+    "text": "Your addresses"
+   },
+   {
+    "box": "p1-7",
+    "text": "Transcript you need"
+   },
+   {
+    "box": "p1-14",
+    "text": "Confirmation and contact"
+   },
+   {
+    "box": "p1-17",
+    "text": "Tax years or periods"
+   }
+  ],
+  "leave_out": [],
+  "totals": [],
+  "decimal_comma": false
+ }
+}

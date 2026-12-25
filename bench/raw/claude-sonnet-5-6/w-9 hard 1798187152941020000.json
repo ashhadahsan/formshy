@@ -1,0 +1,158 @@
+{
+ "model": "claude-sonnet-5-6",
+ "form": "w-9",
+ "hard": true,
+ "seconds": 13.0,
+ "dollars": 0.0321907,
+ "used": [
+  "claude-haiku-5-5",
+  "claude-sonnet-5-6"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-1",
+    "text": "{first_name} {middle_name} {last_name}"
+   },
+   {
+    "box": "p1-15",
+    "text": "{street}"
+   },
+   {
+    "box": "p1-16",
+    "text": "{city}, {region} {postcode}"
+   },
+   {
+    "box": "p1-19",
+    "text": "{tax_id:1-3}"
+   },
+   {
+    "box": "p1-20",
+    "text": "{tax_id:4-5}"
+   },
+   {
+    "box": "p1-21",
+    "text": "{tax_id:6-9}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-1",
+    "text": "What is your name, or the business owner\u2019s name, as on your tax return?"
+   },
+   {
+    "box": "p1-2",
+    "text": "Business or disregarded entity name, if different from above?"
+   },
+   {
+    "box": "p1-3",
+    "text": "Are you an individual or sole proprietor? (Tick only one tax type.)"
+   },
+   {
+    "box": "p1-4",
+    "text": "Is the taxpayer named above a C corporation?"
+   },
+   {
+    "box": "p1-5",
+    "text": "Is the taxpayer named above an S corporation?"
+   },
+   {
+    "box": "p1-6",
+    "text": "Is the taxpayer named above a partnership?"
+   },
+   {
+    "box": "p1-7",
+    "text": "Is the taxpayer named above a trust or estate?"
+   },
+   {
+    "box": "p1-8",
+    "text": "Is the taxpayer named above a limited liability company (LLC)?"
+   },
+   {
+    "box": "p1-9",
+    "text": "If an LLC, how is it taxed? (C, S or P for partnership)"
+   },
+   {
+    "box": "p1-10",
+    "text": "Is your tax classification something else not listed here?"
+   },
+   {
+    "box": "p1-11",
+    "text": "If something else, what is your tax classification?"
+   },
+   {
+    "box": "p1-12",
+    "text": "If a partnership, trust or estate: any foreign partners, owners or beneficiaries?"
+   },
+   {
+    "box": "p1-13",
+    "text": "Exempt payee code, if any (mainly for certain organisations, not individuals)?"
+   },
+   {
+    "box": "p1-14",
+    "text": "Exemption code from FATCA reporting, if any (accounts held outside the US)?"
+   },
+   {
+    "box": "p1-15",
+    "text": "What is your street address, including any apartment or suite number?"
+   },
+   {
+    "box": "p1-16",
+    "text": "What are your city, state and ZIP code?"
+   },
+   {
+    "box": "p1-17",
+    "text": "Name and address of whoever asked for this form (optional)?"
+   },
+   {
+    "box": "p1-18",
+    "text": "Any account numbers you want to list (optional)?"
+   },
+   {
+    "box": "p1-19",
+    "text": "Social security number: first three digits?"
+   },
+   {
+    "box": "p1-20",
+    "text": "Social security number: middle two digits?"
+   },
+   {
+    "box": "p1-21",
+    "text": "Social security number: last four digits?"
+   },
+   {
+    "box": "p1-22",
+    "text": "Employer identification number (EIN), first two digits, if using an EIN?"
+   },
+   {
+    "box": "p1-23",
+    "text": "Employer identification number (EIN), last seven digits, if using an EIN?"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-1",
+    "text": "Your name"
+   },
+   {
+    "box": "p1-3",
+    "text": "Federal tax classification"
+   },
+   {
+    "box": "p1-13",
+    "text": "Exemption codes"
+   },
+   {
+    "box": "p1-15",
+    "text": "Address and accounts"
+   },
+   {
+    "box": "p1-19",
+    "text": "Taxpayer identification number"
+   }
+  ],
+  "leave_out": [],
+  "totals": [],
+  "decimal_comma": false
+ }
+}

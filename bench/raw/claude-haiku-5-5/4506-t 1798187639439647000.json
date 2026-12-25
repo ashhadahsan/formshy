@@ -1,0 +1,177 @@
+{
+ "model": "claude-haiku-5-5",
+ "form": "4506-t",
+ "hard": false,
+ "seconds": 31.5,
+ "dollars": 0.00421658,
+ "used": [
+  "claude-haiku-5-5"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-1",
+    "text": "{first_name} {last_name}"
+   },
+   {
+    "box": "p1-2",
+    "text": "{tax_id}"
+   },
+   {
+    "box": "p1-3",
+    "text": "{spouse_first_name} {spouse_last_name}"
+   },
+   {
+    "box": "p1-4",
+    "text": "{spouse_tax_id}"
+   },
+   {
+    "box": "p1-5",
+    "text": "{street}, {city}, {region} {postcode}"
+   },
+   {
+    "box": "p1-15",
+    "text": "{phone}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-1",
+    "text": "What name is on your tax return?"
+   },
+   {
+    "box": "p1-2",
+    "text": "What is your Social Security number (or ITIN or employer ID number)?"
+   },
+   {
+    "box": "p1-3",
+    "text": "If you filed jointly, what is your spouse's name as shown on the tax return?"
+   },
+   {
+    "box": "p1-4",
+    "text": "If you filed jointly, what is your spouse's Social Security number (or ITIN)?"
+   },
+   {
+    "box": "p1-5",
+    "text": "What is your current address, including apartment or suite number, city, state and ZIP code?"
+   },
+   {
+    "box": "p1-6",
+    "text": "If your address on your last tax return was different from your current one, what was it?"
+   },
+   {
+    "box": "p1-7",
+    "text": "What is your customer file number, if you have one? Up to 10 digits."
+   },
+   {
+    "box": "p1-8",
+    "text": "Which tax form is this request for? Enter one form number, such as 1040, 1065 or 1120."
+   },
+   {
+    "box": "p1-9",
+    "text": "Do you want a Return Transcript? It shows most line items from your tax return and covers the current year and the 3 prior processing years."
+   },
+   {
+    "box": "p1-10",
+    "text": "Do you want an Account Transcript? It shows account details such as payments, balances and tax owed."
+   },
+   {
+    "box": "p1-11",
+    "text": "Do you want a Record of Account? It combines the Return Transcript and Account Transcript in one report."
+   },
+   {
+    "box": "p1-12",
+    "text": "Do you want a Verification of Nonfiling? This is proof from the IRS that you did not file a return for that year."
+   },
+   {
+    "box": "p1-13",
+    "text": "Do you want a Wage and Income Transcript? It shows information from Form W-2, 1099, 1098 or 5498 forms the IRS received for you."
+   },
+   {
+    "box": "p1-14",
+    "text": "Have you read the attestation clause and confirmed that you have the authority to sign this form?"
+   },
+   {
+    "box": "p1-15",
+    "text": "What is your phone number?"
+   },
+   {
+    "box": "p1-16",
+    "text": "If you are signing for a company, partnership, estate or trust, what is your title?"
+   },
+   {
+    "box": "p1-17",
+    "text": "Tax period end date: which month? Enter 2 digits, such as 12."
+   },
+   {
+    "box": "p1-18",
+    "text": "Tax period end date: which day? Enter 2 digits."
+   },
+   {
+    "box": "p1-19",
+    "text": "Tax period end date: which year? Enter 4 digits."
+   },
+   {
+    "box": "p1-20",
+    "text": "Second period end date: which month? Enter 2 digits. Leave empty if you need only one period."
+   },
+   {
+    "box": "p1-21",
+    "text": "Second period end date: which day? Enter 2 digits."
+   },
+   {
+    "box": "p1-22",
+    "text": "Second period end date: which year? Enter 4 digits."
+   },
+   {
+    "box": "p1-23",
+    "text": "Third period end date: which month? Enter 2 digits. Leave empty if not needed."
+   },
+   {
+    "box": "p1-24",
+    "text": "Third period end date: which day? Enter 2 digits."
+   },
+   {
+    "box": "p1-25",
+    "text": "Third period end date: which year? Enter 4 digits."
+   },
+   {
+    "box": "p1-26",
+    "text": "Fourth period end date: which month? Enter 2 digits. Leave empty if not needed."
+   },
+   {
+    "box": "p1-27",
+    "text": "Fourth period end date: which day? Enter 2 digits."
+   },
+   {
+    "box": "p1-28",
+    "text": "Fourth period end date: which year? Enter 4 digits."
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-1",
+    "text": "Your details"
+   },
+   {
+    "box": "p1-5",
+    "text": "Your address"
+   },
+   {
+    "box": "p1-8",
+    "text": "Form and transcript type"
+   },
+   {
+    "box": "p1-14",
+    "text": "Confirm and sign"
+   },
+   {
+    "box": "p1-17",
+    "text": "Tax year or period"
+   }
+  ],
+  "leave_out": [],
+  "totals": [],
+  "decimal_comma": false
+ }
+}
