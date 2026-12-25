@@ -1,0 +1,292 @@
+{
+ "model": "claude-haiku-5-5",
+ "form": "i-9",
+ "hard": false,
+ "seconds": 30.4,
+ "dollars": 0.0047162,
+ "used": [
+  "claude-haiku-5-5"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-1",
+    "text": "{last_name}"
+   },
+   {
+    "box": "p1-2",
+    "text": "{first_name}"
+   },
+   {
+    "box": "p1-3",
+    "text": "{middle_name:1-1}"
+   },
+   {
+    "box": "p1-5",
+    "text": "{street}"
+   },
+   {
+    "box": "p1-7",
+    "text": "{city}"
+   },
+   {
+    "box": "p1-8",
+    "text": "{region}"
+   },
+   {
+    "box": "p1-9",
+    "text": "{postcode}"
+   },
+   {
+    "box": "p1-10",
+    "text": "{date_of_birth:MM/DD/YYYY}"
+   },
+   {
+    "box": "p1-12",
+    "text": "{email}"
+   },
+   {
+    "box": "p1-13",
+    "text": "{phone}"
+   },
+   {
+    "box": "p1-22",
+    "text": "{passport_number} {passport_country}"
+   },
+   {
+    "box": "p1-23",
+    "text": "{signature}"
+   },
+   {
+    "box": "p1-24",
+    "text": "{today:MM/DD/YYYY}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-1",
+    "text": "What is your last name (family name)?"
+   },
+   {
+    "box": "p1-2",
+    "text": "What is your first name (given name)?"
+   },
+   {
+    "box": "p1-3",
+    "text": "What is your middle initial, if you have one?"
+   },
+   {
+    "box": "p1-4",
+    "text": "Have you used any other last names? If so, what are they?"
+   },
+   {
+    "box": "p1-5",
+    "text": "What is your street address, including the house number?"
+   },
+   {
+    "box": "p1-6",
+    "text": "What is your apartment number, if you have one?"
+   },
+   {
+    "box": "p1-7",
+    "text": "What city or town do you live in?"
+   },
+   {
+    "box": "p1-8",
+    "text": "Which state do you live in?"
+   },
+   {
+    "box": "p1-9",
+    "text": "What is your ZIP code?"
+   },
+   {
+    "box": "p1-10",
+    "text": "What is your date of birth?"
+   },
+   {
+    "box": "p1-11",
+    "text": "What is your U.S. Social Security number?"
+   },
+   {
+    "box": "p1-12",
+    "text": "What is your email address?"
+   },
+   {
+    "box": "p1-13",
+    "text": "What is your telephone number?"
+   },
+   {
+    "box": "p1-14",
+    "text": "Are you a U.S. citizen?"
+   },
+   {
+    "box": "p1-15",
+    "text": "Are you a noncitizen of the United States?"
+   },
+   {
+    "box": "p1-16",
+    "text": "Are you a lawful permanent resident?"
+   },
+   {
+    "box": "p1-17",
+    "text": "If you are a lawful permanent resident, what is your Alien Registration or USCIS number?"
+   },
+   {
+    "box": "p1-18",
+    "text": "Are you an alien authorized to work in the United States?"
+   },
+   {
+    "box": "p1-19",
+    "text": "If you are authorized to work, when does that authorization expire? (MMDDYYYY, if any)"
+   },
+   {
+    "box": "p1-20",
+    "text": "What is your USCIS or Alien Registration Number, if you have one?"
+   },
+   {
+    "box": "p1-21",
+    "text": "What is your Form I-94 admission number, if you have one?"
+   },
+   {
+    "box": "p1-22",
+    "text": "What is your foreign passport number and the country that issued it?"
+   },
+   {
+    "box": "p1-23",
+    "text": "Please sign your name."
+   },
+   {
+    "box": "p1-24",
+    "text": "What is today's date?"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-1",
+    "text": "Personal Details"
+   },
+   {
+    "box": "p1-14",
+    "text": "Citizenship Status"
+   },
+   {
+    "box": "p1-17",
+    "text": "Immigration Documents"
+   },
+   {
+    "box": "p1-23",
+    "text": "Sign and Date"
+   }
+  ],
+  "leave_out": [
+   "p1-25",
+   "p1-26",
+   "p1-27",
+   "p1-28",
+   "p1-29",
+   "p1-30",
+   "p1-31",
+   "p1-32",
+   "p1-33",
+   "p1-34",
+   "p1-35",
+   "p1-36",
+   "p1-37",
+   "p1-38",
+   "p1-39",
+   "p1-40",
+   "p1-41",
+   "p1-42",
+   "p1-43",
+   "p1-44",
+   "p1-45",
+   "p1-46",
+   "p1-47",
+   "p1-48",
+   "p1-49",
+   "p1-50",
+   "p1-51",
+   "p1-52",
+   "p3-1",
+   "p3-2",
+   "p3-3",
+   "p3-4",
+   "p3-5",
+   "p3-6",
+   "p3-7",
+   "p3-8",
+   "p3-9",
+   "p3-10",
+   "p3-11",
+   "p3-12",
+   "p3-13",
+   "p3-14",
+   "p3-15",
+   "p3-16",
+   "p3-17",
+   "p3-18",
+   "p3-19",
+   "p3-20",
+   "p3-21",
+   "p3-22",
+   "p3-23",
+   "p3-24",
+   "p3-25",
+   "p3-26",
+   "p3-27",
+   "p3-28",
+   "p3-29",
+   "p3-30",
+   "p3-31",
+   "p3-32",
+   "p3-33",
+   "p3-34",
+   "p3-35",
+   "p3-36",
+   "p3-37",
+   "p3-38",
+   "p3-39",
+   "p4-1",
+   "p4-2",
+   "p4-3",
+   "p4-4",
+   "p4-5",
+   "p4-6",
+   "p4-7",
+   "p4-8",
+   "p4-9",
+   "p4-10",
+   "p4-11",
+   "p4-12",
+   "p4-13",
+   "p4-14",
+   "p4-15",
+   "p4-16",
+   "p4-17",
+   "p4-18",
+   "p4-19",
+   "p4-20",
+   "p4-21",
+   "p4-22",
+   "p4-23",
+   "p4-24",
+   "p4-25",
+   "p4-26",
+   "p4-27",
+   "p4-28",
+   "p4-29",
+   "p4-30",
+   "p4-31",
+   "p4-32",
+   "p4-33",
+   "p4-34",
+   "p4-35",
+   "p4-36",
+   "p4-37",
+   "p4-38",
+   "p4-39"
+  ],
+  "totals": [],
+  "decimal_comma": false
+ }
+}

@@ -1,0 +1,169 @@
+{
+ "model": "claude-haiku-5-5",
+ "form": "4506-t",
+ "hard": true,
+ "seconds": 26.4,
+ "dollars": 0.0034804099999999998,
+ "used": [
+  "claude-haiku-5-5"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-1",
+    "text": "{first_name} {last_name}"
+   },
+   {
+    "box": "p1-2",
+    "text": "{tax_id}"
+   },
+   {
+    "box": "p1-5",
+    "text": "{street}, {city}, {region} {postcode}"
+   },
+   {
+    "box": "p1-15",
+    "text": "{phone}"
+   },
+   {
+    "box": "p1-16",
+    "text": "{signature}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-1",
+    "text": "Your full name as it appears on your tax return"
+   },
+   {
+    "box": "p1-2",
+    "text": "Your social security number or taxpayer ID number"
+   },
+   {
+    "box": "p1-3",
+    "text": "Spouse's full name as it appears on the tax return (only for a joint return)"
+   },
+   {
+    "box": "p1-4",
+    "text": "Spouse's social security number or taxpayer ID number (only for a joint return)"
+   },
+   {
+    "box": "p1-5",
+    "text": "Your current address"
+   },
+   {
+    "box": "p1-6",
+    "text": "Previous address, if different from your current address"
+   },
+   {
+    "box": "p1-7",
+    "text": "Customer file number, if you have one"
+   },
+   {
+    "box": "p1-8",
+    "text": "Tax form number (for example 1040, 1065 or 1120)"
+   },
+   {
+    "box": "p1-9",
+    "text": "Tick if this is the transcript type you need"
+   },
+   {
+    "box": "p1-10",
+    "text": "Tick if this is the transcript type you need"
+   },
+   {
+    "box": "p1-11",
+    "text": "Tick if this is the transcript type you need"
+   },
+   {
+    "box": "p1-12",
+    "text": "Tick if this is the transcript type you need"
+   },
+   {
+    "box": "p1-13",
+    "text": "Tick if this is the transcript type you need"
+   },
+   {
+    "box": "p1-14",
+    "text": "Do you confirm you have read the attestation and have the authority to sign this request?"
+   },
+   {
+    "box": "p1-15",
+    "text": "Phone number of the taxpayer named on line 1 or 2"
+   },
+   {
+    "box": "p1-16",
+    "text": "Your signature"
+   },
+   {
+    "box": "p1-17",
+    "text": "First period end date: month (MM)"
+   },
+   {
+    "box": "p1-18",
+    "text": "First period end date: day (DD)"
+   },
+   {
+    "box": "p1-19",
+    "text": "First period end date: year (YYYY)"
+   },
+   {
+    "box": "p1-20",
+    "text": "Second period end date: month (MM)"
+   },
+   {
+    "box": "p1-21",
+    "text": "Second period end date: day (DD)"
+   },
+   {
+    "box": "p1-22",
+    "text": "Second period end date: year (YYYY)"
+   },
+   {
+    "box": "p1-23",
+    "text": "Third period end date: month (MM)"
+   },
+   {
+    "box": "p1-24",
+    "text": "Third period end date: day (DD)"
+   },
+   {
+    "box": "p1-25",
+    "text": "Third period end date: year (YYYY)"
+   },
+   {
+    "box": "p1-26",
+    "text": "Fourth period end date: month (MM)"
+   },
+   {
+    "box": "p1-27",
+    "text": "Fourth period end date: day (DD)"
+   },
+   {
+    "box": "p1-28",
+    "text": "Fourth period end date: year (YYYY)"
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-1",
+    "text": "Your details"
+   },
+   {
+    "box": "p1-8",
+    "text": "Transcript request"
+   },
+   {
+    "box": "p1-15",
+    "text": "Contact and signature"
+   },
+   {
+    "box": "p1-17",
+    "text": "Periods requested"
+   }
+  ],
+  "leave_out": [],
+  "totals": [],
+  "decimal_comma": false
+ }
+}

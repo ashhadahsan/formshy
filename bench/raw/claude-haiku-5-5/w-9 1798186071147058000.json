@@ -1,0 +1,159 @@
+{
+ "model": "claude-haiku-5-5",
+ "form": "w-9",
+ "hard": false,
+ "seconds": 33.5,
+ "dollars": 0.00440636,
+ "used": [
+  "claude-haiku-5-5"
+ ],
+ "plan": {
+  "answers": [
+   {
+    "box": "p1-1",
+    "text": "{first_name} {last_name}"
+   },
+   {
+    "box": "p1-15",
+    "text": "{street}"
+   },
+   {
+    "box": "p1-16",
+    "text": "{city}, {region} {postcode}"
+   },
+   {
+    "box": "p1-19",
+    "text": "{tax_id:1-3}"
+   },
+   {
+    "box": "p1-20",
+    "text": "{tax_id:4-5}"
+   },
+   {
+    "box": "p1-21",
+    "text": "{tax_id:6-9}"
+   }
+  ],
+  "questions": [
+   {
+    "box": "p1-1",
+    "text": "What is your full name?"
+   },
+   {
+    "box": "p1-2",
+    "text": "What is your business name, if it is different from your name?"
+   },
+   {
+    "box": "p1-3",
+    "text": "Are you an individual or sole proprietor?"
+   },
+   {
+    "box": "p1-4",
+    "text": "Is your business a C corporation?"
+   },
+   {
+    "box": "p1-5",
+    "text": "Is your business an S corporation?"
+   },
+   {
+    "box": "p1-6",
+    "text": "Is your business a partnership?"
+   },
+   {
+    "box": "p1-7",
+    "text": "Is your business a trust or estate?"
+   },
+   {
+    "box": "p1-8",
+    "text": "Is your business a limited liability company (LLC)?"
+   },
+   {
+    "box": "p1-9",
+    "text": "If you chose LLC, which tax code applies: C, S or P?"
+   },
+   {
+    "box": "p1-10",
+    "text": "Is your business classified as something else?"
+   },
+   {
+    "box": "p1-11",
+    "text": "If you chose Other, what is the tax classification code?"
+   },
+   {
+    "box": "p1-12",
+    "text": "Do you have accounts held outside the United States?"
+   },
+   {
+    "box": "p1-13",
+    "text": "Do you have an exempt payee code? If so, what is it?"
+   },
+   {
+    "box": "p1-14",
+    "text": "Do you have a FATCA reporting exemption code? If so, what is it?"
+   },
+   {
+    "box": "p1-15",
+    "text": "What is your street address, including any apartment or suite number?"
+   },
+   {
+    "box": "p1-16",
+    "text": "What is your city, state and ZIP code?"
+   },
+   {
+    "box": "p1-18",
+    "text": "What account numbers should be listed, if any?"
+   },
+   {
+    "box": "p1-19",
+    "text": "What is your Social Security number? Enter the first three digits."
+   },
+   {
+    "box": "p1-20",
+    "text": "Enter the middle two digits of your Social Security number."
+   },
+   {
+    "box": "p1-21",
+    "text": "Enter the last four digits of your Social Security number."
+   },
+   {
+    "box": "p1-22",
+    "text": "If you have an employer identification number (EIN) instead, enter the first two digits."
+   },
+   {
+    "box": "p1-23",
+    "text": "Enter the remaining seven digits of your EIN, if you have one."
+   }
+  ],
+  "headings": [
+   {
+    "box": "p1-1",
+    "text": "Your name"
+   },
+   {
+    "box": "p1-3",
+    "text": "Tax classification"
+   },
+   {
+    "box": "p1-13",
+    "text": "Exemption codes"
+   },
+   {
+    "box": "p1-15",
+    "text": "Your address"
+   },
+   {
+    "box": "p1-18",
+    "text": "Account numbers"
+   },
+   {
+    "box": "p1-19",
+    "text": "Taxpayer identification number"
+   }
+  ],
+  "leave_out": [
+   "p1-17"
+  ],
+  "totals": [],
+  "decimal_comma": false
+ }
+}
