@@ -2,7 +2,7 @@
 
 **Turn a PDF form into a web page.** Your AI assistant asks the questions in plain words and in your language, and never sees your answers.
 
-![A PDF tax return turns into a web page with named steps and plain questions. Then: totals that add up by themselves, questions in English, Urdu and Spanish, a paper form filled from a photo, a signature, and 20 forms from one spreadsheet](https://ashhadahsan.github.io/formshy/tour.gif)
+![A PDF tax return turns into a web page with named steps and plain questions. Then a French visa form is dropped into the desktop app and comes back with questions in English. After that: totals that add up by themselves, questions in Urdu and Spanish, a signature, a paper form filled from a photo, and 20 forms from one spreadsheet](https://ashhadahsan.github.io/formshy/tour.gif?v=0.4.0)
 
 Real runs, sped up, with made-up people. [See each feature on the product page](https://ashhadahsan.github.io/formshy/).
 
