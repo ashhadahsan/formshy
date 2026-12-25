@@ -1,7 +1,10 @@
 """Read the boxes of a PDF form, and write a filled copy."""
 
+import logging
 import re
 import secrets
+import unicodedata
+from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import wraps
@@ -12,7 +15,6 @@ from typing import Any, ParamSpec, TypeVar
 
 import pypdfium2 as pdfium  # type: ignore[import-untyped]
 from pypdf import PdfReader, PdfWriter
-from pypdf._codecs.core_font_metrics import CORE_FONT_METRICS
 from pypdf.errors import PyPdfError
 from pypdf.generic import (
     ArrayObject,
@@ -22,13 +24,14 @@ from pypdf.generic import (
     TextStringObject,
 )
 
+from . import letters
 from .flat import add_boxes, hide
 
 HIDDEN, NO_VIEW = 1 << 1, 1 << 5
 READ_ONLY, MULTILINE, RADIO, PUSH = 1, 1 << 12, 1 << 15, 1 << 16
 COMB = 1 << 24
 FONT, SMALLEST = "/FormshyHelv", 4.5
-HELVETICA = CORE_FONT_METRICS["Helvetica"]
+logging.getLogger("pypdf").setLevel(logging.ERROR)  # Its warnings repeat answers.
 _drawing = RLock()
 
 
@@ -100,7 +103,29 @@ def _name(widget: Any) -> str:
     return ".".join(reversed(parts))
 
 
-def _around(text: Any, rect: list[float], tick: bool) -> str:
+def _under(text: Any, rect: list[float], others: list[list[float]]) -> bool:
+    """Whether the label is printed under the box, as with "Signature" and "Title".
+
+    It is if it starts where the box does, and is nearer than what's above. Unless
+    there's another box under it, because then it's the label of that one.
+    """
+    x0, y0, x1, y1 = rect
+    down, up, low = 9.0, 0.0, 0.0
+    for index in range(text.count_rects()):
+        left, bottom, right, top = text.get_rect(index)
+        if right <= x0 or left >= x1:
+            continue
+        if -3 <= y0 - top <= min(2.5, down) and abs(left - x0) <= 3:
+            down, low = y0 - top, bottom
+        if -3 <= bottom - y1 < 12:
+            up = min(up or 99, bottom - y1)
+    return up > 1.5 * max(down, 0.5) and not any(
+        left < x1 and right > x0 and low - 14 < top <= y0
+        for left, _, right, top in others
+    )
+
+
+def _around(text: Any, rect: list[float], tick: bool, others: list[list[float]]) -> str:
     """The words next to a box that has no label of its own."""
     x0, y0, x1, y1 = rect
 
@@ -111,7 +136,10 @@ def _around(text: Any, rect: list[float], tick: bool) -> str:
     left = tidy(words(x0 - 260, y0 - 1, x0, y1 + 1)[-110:])
     above = tidy(words(x0 - 3, y1, max(x1, x0 + 200), y1 + 22)[:140])
     right = tidy(words(x1, y0 - 1, x1 + 230, y1 + 1)[:110]) if tick else ""
-    places = (("right", right), ("left", left), ("above", above))
+    below = ""
+    if not tick and _under(text, rect, others):
+        below = tidy(words(x0 - 3, y0 - 12, max(x1, x0 + 200), y0)[:90])
+    places = ("right", right), ("left", left), ("below", below), ("above", above)
     return " / ".join(f"{where}: {what}" for where, what in places if what)
 
 
@@ -121,6 +149,12 @@ def _widgets(pages: Any) -> Iterator[tuple[int, int, Any]]:
             widget = item.get_object()
             if widget.get("/Subtype") == "/Widget":
                 yield page, number, widget
+
+
+def _place(widget: Any) -> list[float]:
+    """Left, bottom, right and top. Some forms give the corners the other way round."""
+    x0, y0, x1, y1 = (float(x) for x in widget["/Rect"])
+    return [min(x0, x1), min(y0, y1), max(x0, x1), max(y0, y1)]
 
 
 def open_form(path: Path) -> PdfReader:
@@ -148,18 +182,15 @@ def open_form(path: Path) -> PdfReader:
 def boxes(path: Path) -> list[Box]:
     """Every box a person could fill in, in page order. Never says what's in one."""
     reader = open_form(path)
+    places: dict[int, list[list[float]]] = {}
+    for page, _, widget in _widgets(reader.pages):
+        places.setdefault(page, []).append(_place(widget))
     document = pdfium.PdfDocument(path)
     texts: dict[int, Any] = {}
     found: list[Box] = []
     for page, number, widget in _widgets(reader.pages):
         flags = int(_up(widget, "/Ff") or 0)
-        rect = [float(x) for x in widget["/Rect"]]
-        rect = [
-            min(rect[0], rect[2]),
-            min(rect[1], rect[3]),
-            max(rect[0], rect[2]),
-            max(rect[1], rect[3]),
-        ]
+        rect = _place(widget)
         unseen = int(widget.get("/F", 0)) & (HIDDEN | NO_VIEW)
         if (
             unseen
@@ -194,7 +225,7 @@ def boxes(path: Path) -> list[Box]:
         if not label:
             if page not in texts:
                 texts[page] = document[page].get_textpage()
-            label = _around(texts[page], rect, bool(state))
+            label = _around(texts[page], rect, bool(state), places[page])
             # What the form's maker called it. Often telling, sometimes just f1_01.
             called = tidy(re.sub(r"\[\d+\]", "", _name(widget)).split("#")[-1], 200)
             if re.search(r"[^\W\d_]{3}", called):
@@ -226,6 +257,7 @@ def boxes(path: Path) -> list[Box]:
 
 def _fit(box: Box, value: str) -> str:
     """The value as it goes into the box, or an error that doesn't repeat it."""
+    value = unicodedata.normalize("NFC", value)  # Macs may give an é in two parts.
     if box.kind in ("tick", "radio"):
         if value.lower() not in ("yes", "no"):
             raise FormError("a tick box takes yes or no")
@@ -239,10 +271,8 @@ def _fit(box: Box, value: str) -> str:
         value = re.sub(r"\W|_", "", value)  # 123-45-6789 in a box for 9 digits.
     if box.max_length and len(value) > box.max_length:
         raise FormError(f"too long, it only fits {box.max_length} characters")
-    try:
-        value.encode("cp1252")
-    except UnicodeEncodeError:
-        raise FormError("has letters I can't write in a PDF yet") from None
+    if letters.font_for(value) is None:
+        raise FormError("has letters I can't write in a PDF yet")
     return value
 
 
@@ -278,28 +308,23 @@ def _defuse(writer: PdfWriter) -> None:
                 field = parent.get_object() if parent and not is_link else None
 
 
-def _width(text: str) -> float:
-    """How wide a text is in Helvetica, at size 1."""
-    widths = HELVETICA.character_widths
-    return sum(widths.get(x, widths["default"]) for x in text) / 1000
-
-
 def _lay_out(text: str, width: float, height: float, lines: bool) -> tuple[str, float]:
     """The text, split into lines if the box takes them, and a size that fits."""
     width, height = width - 5, height - 2
+    font = letters.font_for(text) or ""
     if not lines:
-        size = min(11.0, height * 0.8, width / max(_width(text), 0.01))
+        size = min(11.0, height * 0.8, width / max(letters.width(text, font), 0.01))
         return text, round(size, 1)
     size = 10.5
     while size > SMALLEST:
         rows = [""]
         for word in text.split():
             longer = f"{rows[-1]} {word}".strip()
-            if _width(longer) * size <= width or not rows[-1]:
+            if letters.width(longer, font) * size <= width or not rows[-1]:
                 rows[-1] = longer
             else:
                 rows.append(word)
-        fits_across = all(_width(row) * size <= width for row in rows)
+        fits_across = all(letters.width(row, font) * size <= width for row in rows)
         if fits_across and len(rows) * size * 1.4 <= height:
             return "\n".join(rows), size
         size -= 0.5
@@ -310,7 +335,8 @@ def _prepare(writer: PdfWriter, values: dict[str, str]) -> set[str]:
     """Give each text box our own font, at a size that fits what goes in it.
 
     A form's own font may lack the letters, and then readers draw nonsense. Changes
-    values to have line breaks. Returns the fields where the text can't fit.
+    values to have line breaks. Returns the fields where the text
+    can't fit.
     """
     form: Any = writer.root_object["/AcroForm"].get_object()
     fonts: Any = form.setdefault(NameObject("/DR"), DictionaryObject()).get_object()
@@ -322,6 +348,10 @@ def _prepare(writer: PdfWriter, values: dict[str, str]) -> set[str]:
             {NameObject(f"/{k}"): NameObject(f"/{v}") for k, v in font.items()}
         )
     )
+    chosen = {name: letters.font_for(value) or "" for name, value in values.items()}
+    for ours in sorted(set(chosen.values()) - {""}):
+        text = "".join(values[name] for name in chosen if chosen[name] == ours)
+        letters.embed(writer, fonts, ours, text)
     too_long = set()
     for _, _, widget in _widgets(writer.pages):
         name = _name(widget)
@@ -339,7 +369,8 @@ def _prepare(writer: PdfWriter, values: dict[str, str]) -> set[str]:
             values[name], size = _lay_out(values[name], width, height, lines)
         if size < SMALLEST:
             too_long.add(name)
-        widget[NameObject("/DA")] = TextStringObject(f"{FONT} {size} Tf 0 g")
+        look = f"/{chosen[name]}" if chosen[name] else FONT
+        widget[NameObject("/DA")] = TextStringObject(f"{look} {size} Tf 0 g")
     return too_long
 
 
@@ -360,12 +391,26 @@ def _put(writer: PdfWriter, values: dict[str, str]) -> None:
                 renamed[id(field)] = field, field["/T"]
                 unique = TextStringObject(f"formshy-{secrets.token_hex(16)}")
                 field[NameObject("/T")] = unique
-    ready = {_name(widget): values[name] for widget, name in targets if name in values}
+    ready = {
+        _name(widget): letters.drawn(values[name])
+        for widget, name in targets
+        if name in values
+    }
     writer.update_page_form_field_values(
         list(writer.pages), ready, auto_regenerate=False
     )
+    for widget, name in targets:  # What it says, and not how it's drawn.
+        if name in values and not letters.usual(values[name]):
+            field = widget
+            while "/V" not in field:
+                field = field["/Parent"].get_object()
+            field[NameObject("/V")] = TextStringObject(values[name])
     for field, name in renamed.values():
         field[NameObject("/T")] = name
+
+
+def _plain(text: str) -> str:
+    return unicodedata.normalize("NFKC", text)
 
 
 def _misdrawn(data: bytes, known: dict[str, Box], values: dict[str, str]) -> list[str]:
@@ -378,13 +423,13 @@ def _misdrawn(data: bytes, known: dict[str, Box], values: dict[str, str]) -> lis
         for page, number, widget in _widgets(PdfReader(BytesIO(data)).pages)
     }
     pages: dict[int, Any] = {}
-    letters: dict[int, list[tuple[float, ...]]] = {}
+    spots: dict[int, list[tuple[float, ...]]] = {}
     for key, value in values.items():
         page = known[key].page - 1
         if page not in pages:
             document[page].flatten()  # Turns the boxes into ordinary text.
             text = pages[page] = document[page].get_textpage()
-            letters[page] = [
+            spots[page] = [
                 text.get_charbox(i, loose=True)
                 for i in range(text.count_chars())
                 if text.get_text_range(i, 1).strip()
@@ -393,14 +438,18 @@ def _misdrawn(data: bytes, known: dict[str, Box], values: dict[str, str]) -> lis
         x0, x1 = min(x0, x1) - 1, max(x0, x1) + 1
         y0, y1 = min(y0, y1) - 2, max(y0, y1) + 2
         seen = re.sub(r"\s", "", pages[page].get_text_bounded(x0, y0, x1, y1))
+        shown = re.sub(r"\s", "", letters.drawn(value))
         wanted = re.sub(r"\s", "", value)
         # Letters on top of each other read fine, so count the places they start.
         starts = {
             (round(left, 1), round(low))
-            for left, low, right, high in letters[page]
+            for left, low, right, high in spots[page]
             if x0 <= (left + right) / 2 <= x1 and y0 <= (low + high) / 2 <= y1
         }
-        if wanted not in seen or len(starts) < len(wanted):
+        there = wanted in seen
+        if not letters.usual(value):  # Right-to-left text comes back in any order.
+            there = Counter(_plain(shown)) <= Counter(_plain(seen))
+        if not there or len(starts) < len(shown):
             wrong.append(key)
     document.close()
     return wrong

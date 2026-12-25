@@ -48,6 +48,11 @@ all.items.add(new File([bytes], "My W-9.pdf", { type: "application/pdf" }));
 const drop = { dataTransfer: all, bubbles: true, cancelable: true };
 window.dispatchEvent(new DragEvent("drop", drop));
 """
+LANGUAGE = """
+const language = document.getElementById("language");
+language.value = "Spanish";
+language.dispatchEvent(new Event("change"));
+"""
 DRAW = """
 const pad = document.getElementById("pad"), box = pad.getBoundingClientRect();
 pad.setPointerCapture = () => {};
@@ -223,6 +228,8 @@ def main(program: str, out: Path) -> None:
         click(".form form button")
         see("home")
         assert "saved" in run("return document.querySelector('.news').textContent")
+        # In English it knows the W-9 by itself, and never asks the AI.
+        run(LANGUAGE)
         run(DROP % base64.b64encode(FORM.read_bytes()).decode())
         see("busy")
         assert black_windows() == before, black_windows()

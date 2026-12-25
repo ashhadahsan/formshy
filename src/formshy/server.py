@@ -43,6 +43,12 @@ BOXES_PER_CALL = 150
 WAIT = 45.0
 BOXED = " - with boxes"  # A copy of a form on paper, with boxes added.
 OWN = {"signature", "today"}  # Names that aren't details the person types.
+THEIRS = (
+    "All of these are about the person themselves. For their family, put spouse_, "
+    "mother_, father_, child1_ or child2_ in front, such as spouse_first_name. Never "
+    "put the person's own details in a box about someone else. tax_id is also the US "
+    "social security number."
+)
 
 mcp = FastMCP(
     name="Formshy",
@@ -176,6 +182,7 @@ def read_form(
         + (", ".join(name for name, value in saved.items() if not value) or "none")
         + "\nNot saved yet: "
         + (", ".join(unsaved) or "none")
+        + f"\n{THEIRS}"
         + "".join(f"\n{name} is one of: {', '.join(x)}" for name, x in OPTIONS.items())
     )
 
@@ -281,6 +288,7 @@ def ask_for_details(
             max_length=30,
             description="What the form needs, such as passport_number. Make up new "
             "names in the same style for anything else, such as mother_maiden_name. "
+            "Details of family start with spouse_, mother_, father_ or child1_. "
             "End dates in _date. Empty to let the person edit everything.",
         ),
     ],
@@ -493,7 +501,9 @@ def begin(
                 name=_title(form),
                 folder=str(form.parent.absolute()),
                 values={**already, **fill_in(answers, saved)},
-                questions={key: tidy(text, 300) for key, text in questions.items()},
+                questions={
+                    key: " ".join(text.split())[:300] for key, text in questions.items()
+                },
                 headings={key: tidy(text, 60) for key, text in headings.items()},
                 left_out=leave_out,
                 sign_at=here,
@@ -777,6 +787,40 @@ def fill_forms(
     ] = None,
 ) -> str:
     """Write one filled copy per row of a sheet, in a new folder next to the form."""
+    done = everyone(
+        *(path, sheet_path, answers, file_name, sheet, day_first, continue_in)
+    )
+    lines = [f'Filled {len(done.made)} copies, in the folder "{done.folder.name}".']
+    if done.left:
+        lines.append(
+            f"{_rows(done.left)} still to do: call fill_forms again with the "
+            f'same answers and continue_in="{done.folder.name}".'
+        )
+    if done.empty:
+        count = (f"{name} in {_rows(n)}" for name, n in done.empty.items())
+        lines.append(f"Empty in the sheet: {', '.join(count)}.")
+    for (what, why), number in done.problems.items():
+        lines.append(f"Problem with {what}, in {_rows(number)}: {why}.")
+    lines.append(
+        "The folder and the first copy are open on their screen. Ask the person to "
+        "check the first copy box by box, because a mistake there is in all of them. "
+        f'Then "{bulk.LIST}" in the folder, which says per row what was empty or needs '
+        "a look, also where no tick or choice matched. You can't see it. If ticks are "
+        "missing, ask which words the sheet uses. Each person signs their own copy."
+    )
+    return "\n".join(lines)
+
+
+def everyone(
+    path: str,
+    sheet_path: str,
+    answers: dict[str, str],
+    file_name: str,
+    sheet: int,
+    day_first: bool | None,
+    continue_in: str | None,
+) -> bulk.Done:
+    """Fill in the form for as many rows as the time allows. Errors are for the AI."""
     answers = _trimmed(answers)
     found = _sheet(sheet_path, sheet, day_first)
     texts = [*answers.values(), file_name]
@@ -816,25 +860,7 @@ def fill_forms(
     if done.made and not continue_in:
         page.open_it(str(copies))
         page.open_it(str(done.made[0]))
-    lines = [f'Filled {len(done.made)} copies, in the folder "{copies.name}".']
-    if done.left:
-        lines.append(
-            f"{_rows(done.left)} still to do: call fill_forms again with the "
-            f'same answers and continue_in="{copies.name}".'
-        )
-    if done.empty:
-        count = (f"{name} in {_rows(n)}" for name, n in done.empty.items())
-        lines.append(f"Empty in the sheet: {', '.join(count)}.")
-    for (what, why), number in done.problems.items():
-        lines.append(f"Problem with {what}, in {_rows(number)}: {why}.")
-    lines.append(
-        "The folder and the first copy are open on their screen. Ask the person to "
-        "check the first copy box by box, because a mistake there is in all of them. "
-        f'Then "{bulk.LIST}" in the folder, which says per row what was empty or needs '
-        "a look, also where no tick or choice matched. You can't see it. If ticks are "
-        "missing, ask which words the sheet uses. Each person signs their own copy."
-    )
-    return "\n".join(lines)
+    return done
 
 
 def main() -> None:

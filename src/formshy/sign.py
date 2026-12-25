@@ -7,6 +7,7 @@ where the signature goes, and that's all it can do.
 import ctypes
 import re
 import struct
+import unicodedata
 import zlib
 from collections.abc import Iterable
 from dataclasses import dataclass, field
@@ -28,13 +29,16 @@ from pypdf.generic import (
     RectangleObject,
     StreamObject,
 )
+from pypdf.generic._font import Font
 
+from . import letters
 from .form import FormError, _defuse, _own_value, _up, _widgets, alone, free
 
 SHARP = 1100  # How many dots wide the person sees a page.
 FINE = 10_000
 DATE_SIZE = 11
 Point = tuple[float, float]
+_Fonts = dict[str, Font]
 
 
 class Ink(BaseModel):
@@ -205,9 +209,13 @@ def _numbers(*values: float) -> str:
 
 
 def draw_on(
-    writer: PdfWriter, page: Any, what: bytes, images: dict[str, Any] | None = None
+    writer: PdfWriter,
+    page: Any,
+    what: bytes,
+    images: dict[str, Any] | None = None,
+    fonts: DictionaryObject | None = None,
 ) -> None:
-    """Draw on top of a page. The font is /FHelv."""
+    """Draw on top of a page. The font is /FHelv, next to the ones that are given."""
     font = {"Type": "Font", "Subtype": "Type1", "BaseFont": "Helvetica"}
     font["Encoding"] = "WinAnsiEncoding"
     helvetica = DictionaryObject(
@@ -224,7 +232,7 @@ def draw_on(
                 {NameObject(name): image for name, image in (images or {}).items()}
             ),
             NameObject("/Font"): DictionaryObject(
-                {NameObject("/FHelv"): writer._add_object(helvetica)}
+                {NameObject("/FHelv"): writer._add_object(helvetica), **(fonts or {})}
             ),
         }
     )
@@ -251,19 +259,32 @@ def _picture(writer: PdfWriter, ink: Ink) -> Any:
     return writer._add_object(black)
 
 
-def _layer(page: Page, ink: Ink, marks: list[Mark]) -> bytes:
+def _embed(writer: PdfWriter, marks: list[Mark], fonts: DictionaryObject) -> _Fonts:
+    """Our own fonts, for typed text that Helvetica doesn't have the letters for."""
+    texts: dict[str, str] = {}
+    for mark in marks:
+        text = unicodedata.normalize("NFC", mark.text)
+        if (name := letters.font_for(text)) is None:
+            raise FormError("The text has letters I can't write yet.")
+        if name:
+            texts[name] = texts.get(name, "") + text
+    return {x: letters.embed(writer, fonts, x, text) for x, text in texts.items()}
+
+
+def _layer(page: Page, ink: Ink, marks: list[Mark], fonts: _Fonts) -> bytes:
     """What to draw on one page."""
     (a, b), (c, d) = page.across, page.down
     parts = []
     for mark in marks:
         x, y = page.inside(mark.x, mark.y)
         if mark.text:
-            try:
-                letters = mark.text.encode("cp1252").hex()
-            except UnicodeEncodeError:
-                raise FormError("The text has letters I can't write yet.") from None
+            text = unicodedata.normalize("NFC", mark.text)
+            if name := letters.font_for(text):
+                codes = letters.codes(fonts[name], text)
+            else:
+                name, codes = "FHelv", text.encode("cp1252").hex()
             place = _numbers(a, b, -c, -d, x, y)
-            parts.append(f"BT /FHelv {DATE_SIZE} Tf 0 g {place} Tm <{letters}> Tj ET")
+            parts.append(f"BT /{name} {DATE_SIZE} Tf 0 g {place} Tm <{codes}> Tj ET")
         else:
             wide, tall = mark.width, mark.width * ink.height / ink.width
             place = _numbers(a * wide, b * wide, -c * tall, -d * tall, x, y)
@@ -293,13 +314,15 @@ def sign(job: Signing, ink: Ink, marks: list[Mark]) -> None:
         raise FormError("There is no such page.")
     writer = PdfWriter(clone_from=PdfReader(BytesIO(job.data)))
     _defuse(writer)
-    picture = _picture(writer, ink)
+    picture, embedded = _picture(writer, ink), DictionaryObject()
+    fonts = _embed(writer, marks, embedded)
     for number, page in enumerate(job.pages, 1):
         if not (here := [mark for mark in marks if mark.page == number]):
             continue
         target = writer.pages[number - 1]
         _make_room(target, page, ink, here)
-        draw_on(writer, target, _layer(page, ink, here), {"/FInk": picture})
+        what = _layer(page, ink, here, fonts)
+        draw_on(writer, target, what, {"/FInk": picture}, embedded)
     for _, _, widget in _widgets(writer.pages):
         fixed: Any = widget
         while fixed is not None:

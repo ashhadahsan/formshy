@@ -19,16 +19,23 @@ Use it as [an app of its own](#the-desktop-app) on Windows, Mac or Linux, or [ad
 | [**Ubuntu and Debian**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.deb) | Ubuntu 22.04 or later, Intel or AMD |
 | [**Other Linux**](https://github.com/ashhadahsan/formshy/releases/latest/download/Formshy-Linux.AppImage) | An AppImage. Allow it to run as a program first |
 
-You also need [Codex](https://developers.openai.com/codex/cli) or [Claude Code](https://code.claude.com/docs/en/setup) on the same computer, signed in. Formshy runs it to write the questions.
+Open Formshy and drop in an empty form. It becomes a web page that you fill in, sign and save.
 
-Open Formshy and drop in an empty PDF form. After about a minute it's a web page that you fill in, sign and save. The AI gets the words on the form and the names of your saved details, such as "passport number". It runs with its tools turned off, so it can't open your files, and it never gets what you type.
+**With an AI tool**, the questions are in plain words and in your language, and your saved details are already in the right places. That takes about a minute. Formshy uses [Codex](https://developers.openai.com/codex/cli) or [Claude Code](https://code.claude.com/docs/en/setup) if one is on the same computer and signed in. The AI gets the words on the form and the names of your saved details, such as "passport number". It runs with its tools turned off, so it can't open your files, and it never gets what you type.
+
+**Without one**, the questions are the words printed on the form, and you pick your saved details from a list as you type. The US forms W-9, I-9 and 4506-T open at once with plain questions in English, because Formshy already knows them.
+
+You can also drop in:
+
+- **Photos of a paper form**, one per page. The AI tool looks at them to see where the answers go.
+- **A form together with an Excel sheet** with one person per row. You get a filled copy for each of them. The AI tool sees the column names and none of the rows. [More about sheets](#fill-in-one-form-for-many-people)
 
 **Your computer warns you the first time**, because the app isn't signed with a paid certificate yet:
 
 - **Windows:** click "More info", then "Run anyway".
 - **Mac:** open it once and close the warning. Then go to System Settings, Privacy & Security, and click "Open Anyway".
 
-The app takes PDFs. For photos of paper forms, for a spreadsheet of people, or to let the AI fill in a whole form for you, add Formshy to your AI app instead.
+To let the AI fill in a whole form for you in a chat, add Formshy to your AI app instead.
 
 This is the first version of the app. It was tested on Windows and on Ubuntu 22.04, 24.04 and 26.04 by a script that installs it, fills in a form and signs it, and with real Codex and Claude Code on a Mac.
 
@@ -75,7 +82,9 @@ Formshy isn't a tax adviser. It only does the sums that are printed on the form.
 
 ### Forms in another language
 
-The form can be in one language and the questions in yours. Say "I don't speak French, ask me in English". It was tried on a French visa form with the questions in English and in Urdu, and on a US tax form in Spanish. The buttons on the page are in English, and the answers have to be in Latin letters for now.
+The form can be in one language and the questions in yours. Say "I don't speak French, ask me in English". It was tried on a French visa form with the questions in English and in Urdu, and on a US tax form in Spanish. The buttons on the page are in English.
+
+Answers can be in Latin letters with any accents (Łukasz, Yağmur, Nguyễn), and in Greek, Cyrillic, Hebrew, Arabic, Persian and Urdu.
 
 ## Or let the assistant fill it in
 
@@ -92,6 +101,10 @@ claude --tools "" "Fill in this form for me: /path/to/form.pdf"
 3. The filled copy opens for you to check. Your original stays as it is.
 
 **Many assistants can open files by themselves.** Formshy tells them not to open the finished form, but they could. In Claude Code, `--tools ""` stops that. In other apps, turn off the tools that read files or run commands while you fill in a form, if the app lets you. The same goes for any other tool you've connected that can read your files.
+
+### Forms about your family
+
+Visa forms also ask about your husband or wife, your children and your parents. You can save their details too, each under their own name. Ask for "my wife's details" or "both children", or open [your details](#what-the-assistant-sees) and fill them in there.
 
 ### Paper forms
 
@@ -149,11 +162,16 @@ To see or change your details:
 uvx --from git+https://github.com/ashhadahsan/formshy@v0.4.0 formshy details
 ```
 
+### Back up, or move to another computer
+
+At the bottom of the page with your details you can save a backup: one file with your details, your signature and all your forms, locked with a password you choose. On the other computer, open the same page and put it back. Nobody can open the file without the password, and nobody can reset it.
+
 ## What it can't do yet
 
 This is an early version, so always check a form before you send it.
 
-- **Letters outside the Latin alphabet**, such as Chinese, Arabic or Cyrillic. It leaves those boxes empty and says so.
+- **Chinese, Japanese, Korean, Hindi, Thai and other letters it has no font for.** It leaves those boxes empty and says so.
+- **Update itself.** The app has a link that shows whether there's a newer version.
 - **Forms with a digital signature in them.** Any change would break it, so it refuses those.
 - **Crumpled or slanted photos.** The answers go in straight, so they can land beside the line.
 
@@ -171,4 +189,4 @@ uv run app/build.py             # makes the desktop app, needs Rust and Node too
 
 Ideas and problems are welcome as issues. Please don't attach a form with real details on it.
 
-[MIT licence](LICENSE)
+[MIT licence](LICENSE). The fonts for other letters are [Noto Sans Arabic](src/formshy/data/NotoSansArabic-LICENSE.txt) and [DejaVu Sans](src/formshy/data/DejaVuSans-LICENSE.txt), under their own free licences.

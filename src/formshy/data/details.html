@@ -149,21 +149,23 @@
     <p class="news" role="status">$note</p>
     <p class="wrong" id="failed" role="alert">$trouble</p>
     <button type="button" class="no" id="retry" $again>Try again</button>
-    <div $none>
-      <p>Formshy uses an AI tool you already have to write the questions. Set up one of these, then check again:</p>
-      <ul>$missing</ul>
-      <button type="button" id="look">Check again</button>
-    </div>
-    <div $some>
-      <label class="drop" id="drop">Drop your PDF form here<span>or click to choose it</span><input type="file" id="pdf" accept=".pdf"></label>
-      <p class="hint">Choose an empty form. $tool reads the form to write the questions, so anything already
-        filled in on it could be read too. It never gets what you type here.</p>
+    <div>
+      <label class="drop" id="drop">Drop your form here<span>A PDF, or photos of a paper form. Or click to choose.</span><input type="file" id="pdf" accept=".pdf,image/*,.xlsx" multiple></label>
+      <p class="hint">Choose an empty form. $reads</p>
+      <p class="hint">To fill it in for many people, choose an Excel sheet with one person per row together with the form.</p>
       <div class="pair">
         <label>Language of the questions<input id="language" value="$language" maxlength="40" autocomplete="off"></label>
         <label>Who writes them<select id="tool">$tools</select></label>
       </div>
     </div>
+    <div $none>
+      <p>An AI tool writes clearer questions, and puts your saved details in the right places. Formshy can use one of
+        these if you have it:</p>
+      <ul>$missing</ul>
+      <button type="button" class="no" id="look">Check again</button>
+    </div>
     <button type="button" class="no" id="mine">Your saved details</button>
+    <p class="hint">This is Formshy $version. <button type="button" class="link" id="newer">See if there's a newer one</button></p>
   </section>
   <section class="busy" id="busy">
     <h1>Writing the questions</h1>
@@ -174,6 +176,7 @@
   </section>
   <section class="form">
     <h1>$title</h1>
+    <p class="news" role="status">$note</p>
     <p>Encrypted, and saved on this computer only. They go on your forms without the AI seeing them. Leave
       anything blank that you don't want on forms.</p>
     <form method="post" autocomplete="off">
@@ -182,6 +185,16 @@
       $sections
       <button>Save</button>
     </form>
+    <details id="everything" $everything><summary>Backup, or move to another computer</summary>
+      <p>One file with your details, your signature and all your forms, locked with a password you choose. Nobody can
+        open it without that password, and nobody can reset it.</p>
+      <label>Password for the backup, at least 10 characters<input id="lock" type="password" autocomplete="new-password"></label>
+      <button type="button" class="no" id="pack">Save a backup</button>
+      <label>Or put a backup back on this computer<input id="packed" type="file" accept=".formshy"></label>
+      <label>Its password<input id="key" type="password" autocomplete="off"></label>
+      <button type="button" class="no" id="unpack">Put it back</button>
+      <p id="packs" role="status"></p>
+    </details>
   </section>
   <section class="check">
     <h1>Are these column names?</h1>
@@ -189,6 +202,7 @@
       nobody's details from the rows below.</p>
     <ul>$titles</ul>
     <form method="post">
+      <label $dates>In a date like 3/2, which comes first?<select name="day_first"><option value="yes">The day: 3 February</option><option value="no">The month: March 2</option></select></label>
       <button name="column_names" value="yes">Yes, these are column names</button>
       <button class="no" name="column_names" value="no">No, this is a person's data</button>
     </form>

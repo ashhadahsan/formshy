@@ -1,0 +1,36 @@
+{
+ "questions": {
+  "p1-1": "What is your name, or the entity's name? (For a sole proprietor or disregarded entity, give the owner's name.)",
+  "p1-2": "What is your business or disregarded entity name, if different from the name above?",
+  "p1-3": "Are you an individual or sole proprietor? (Tick only one tax classification.)",
+  "p1-4": "Is the entity a C corporation?",
+  "p1-5": "Is the entity an S corporation?",
+  "p1-6": "Is the entity a partnership?",
+  "p1-7": "Is the entity a trust or estate?",
+  "p1-8": "Is the entity a limited liability company (LLC)?",
+  "p1-9": "If an LLC, what is its tax classification? (C = C corporation, S = S corporation, P = partnership. For a disregarded entity, tick the owner's classification instead.)",
+  "p1-10": "Is your tax classification something else?",
+  "p1-11": "If something else, what is your tax classification?",
+  "p1-12": "Are you a partnership, trust or estate with any foreign partners, owners or beneficiaries, and giving this form to a partnership, trust or estate you own part of?",
+  "p1-13": "What is your exempt payee code, if you have one? (Only certain entities, not individuals.)",
+  "p1-14": "What is your exemption code from FATCA (foreign account) reporting, if any? (For accounts held outside the United States.)",
+  "p1-15": "What is your street address, including apartment or suite number?",
+  "p1-16": "What are your city, state and ZIP code?",
+  "p1-18": "Which account numbers do you want to list? (Optional)",
+  "p1-19": "Social Security number: first 3 digits (leave blank if using an employer ID number)",
+  "p1-20": "Social Security number: middle 2 digits",
+  "p1-21": "Social Security number: last 4 digits",
+  "p1-22": "Employer identification number: first 2 digits (leave blank if using a Social Security number)",
+  "p1-23": "Employer identification number: last 7 digits"
+ },
+ "headings": {
+  "p1-1": "Your name",
+  "p1-3": "Federal tax classification",
+  "p1-13": "Exemption codes",
+  "p1-15": "Address and accounts",
+  "p1-19": "Taxpayer identification number"
+ },
+ "leave_out": [
+  "p1-17"
+ ]
+}

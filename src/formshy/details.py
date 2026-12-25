@@ -11,6 +11,7 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -53,6 +54,15 @@ OPTIONS = {
         "Widowed",
     ],
 }
+# Other people on a form, and what to offer for them. Their details have the person in
+# front, like spouse_first_name and child2_date_of_birth.
+PEOPLE: dict[str, tuple[str, list[str]]] = {
+    "spouse": ("Husband, wife or partner", list(GROUPS)),
+    "child": ("Child", ["Name", "Birth", "Passport and ID"]),
+    "mother": ("Mother", ["Name", "Birth"]),
+    "father": ("Father", ["Name", "Birth"]),
+}
+PERSON = re.compile(r"(spouse|mother|father|child([1-9]))_(\w+)")
 NAME = re.compile(r"[a-z][a-z0-9_]{1,40}")
 TICK_IF = re.compile(r"\{(\w+)=([^{}]+)\}")
 PART = re.compile(r"\{\w+:\d+-\d+\}")
@@ -77,7 +87,34 @@ class LockedError(Exception):
     """The saved details can't be opened. Says what the person can do."""
 
 
+def whose(name: str) -> tuple[str, str]:
+    """The person a detail is about, and which one: ("spouse", "first_name")."""
+    found = PERSON.fullmatch(name)
+    return (found[1], found[3]) if found else ("", name)
+
+
+def others(saved: Iterable[str]) -> dict[str, list[str]]:
+    """What to ask about other people, by title. Always has room for one more child."""
+    names = {whose(name)[0]: 1 for name in saved}
+    children = max((int(x[5:]) for x in names if x.startswith("child")), default=0)
+    found = {}
+    for person, (title, groups) in PEOPLE.items():
+        usual = [name for group in groups for name in GROUPS[group]]
+        numbers = range(1, min(children + 1, 9) + 1) if person == "child" else [""]
+        for number in numbers:
+            who = f"{person}{number}"
+            own = [whose(name)[1] for name in saved if whose(name)[0] == who]
+            every = dict.fromkeys([*usual, *own])
+            found[f"{title} {number}".strip()] = [f"{who}_{x}" for x in every]
+    return found
+
+
+def options(name: str) -> list[str]:
+    return OPTIONS.get(whose(name)[1], [])
+
+
 def is_date(name: str) -> bool:
+    name = whose(name)[1]
     return name.endswith("_date") or name.startswith("date_of_")
 
 

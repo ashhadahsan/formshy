@@ -49,7 +49,7 @@ def main() -> None:
     for name in names:
         text = prompt(bare(name) if hard else form(name), "English")
         job, since = Job(model=model), time.time()
-        plan = ai.ask("claude", text, job)
+        plan = ai.ask("claude", text, job, ai.Plan)
         said = json.loads(job.said)
         run = {
             **{"model": model, "form": name, "hard": hard},

@@ -5,8 +5,9 @@ from itertools import combinations
 from pathlib import Path
 
 import pytest
-from score import HERE, PEOPLE, judge, score
+from score import HERE, PEOPLE, gold, judge, score
 
+from formshy.app import READY, fingerprint
 from formshy.details import GROUPS
 from formshy.form import Box, boxes
 
@@ -84,3 +85,22 @@ def test_right_answers_are_right() -> None:
     assert found.keys() == right.keys()
     total, _ = score(found, right, {key: one[0] for key, one in right.items()})
     assert (total["right"], total["missed"], total["wrong"]) == (7, 0, 0)
+
+
+@pytest.mark.skipif(
+    not all((HERE / f"forms/{x.stem}.pdf").exists() for x in HERE.glob("ready/*")),
+    reason="run.py or ready.py downloads the forms",
+)
+def test_the_forms_the_app_knows_are_up_to_date() -> None:
+    """Run bench/ready.py if not."""
+    ready = json.loads(READY.read_text("utf-8"))
+    assert {plan["form"] for plan in ready.values()} == {"w-9", "4506-t", "i-9"}
+    for blank, plan in ready.items():
+        found, right = gold(plan["form"])
+        assert blank == fingerprint([*found.values()])
+        _, how = score(found, right, plan["answers"])
+        needed = {x for x in found if judge(found[x], right[x], "") == "missed"}
+        assert {how[key] for key in needed} == {"right"}
+        assert not {key for key, one in how.items() if one == "wrong"}
+        asked = {*plan["questions"], *plan["leave_out"]}
+        assert asked == found.keys()

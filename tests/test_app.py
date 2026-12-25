@@ -1,5 +1,6 @@
 """The desktop app: the person's own AI tool writes the questions, and sees no more."""
 
+import base64
 import json
 import os
 import re
@@ -15,9 +16,10 @@ import keyring
 import pytest
 from pypdf import PdfReader, PdfWriter
 from test_all import JANE, everything, w9
-from test_page import BLACK, Person
+from test_page import BLACK, Person, photo
+from test_sheet import _sheet
 
-from formshy import ai, app, details, server
+from formshy import ai, app, details, page, server
 
 __all__ = ["w9"]
 FAKE = """#!{python}
@@ -45,6 +47,8 @@ if "exec" in sys.argv:
 else:
     print(json.dumps({{"is_error": False, "structured_output": answer}}))
 """
+SPOT = {"kind": "text", "label": "Name", "letters": 0}
+SPOT |= {"left": 100, "top": 100, "right": 500, "bottom": 140}
 PLAN: dict[str, Any] = {
     "answers": [{"box": "p1-1", "text": "{first_name}"}],
     "questions": [{"box": "p1-1", "text": "What is your name?"}],
@@ -134,9 +138,21 @@ class Window(Person):
         self.browser = httpx.Client(follow_redirects=True)
         self.go()
 
-    def drop(self, form: Path) -> int:
-        name, body = {"X-File-Name": form.name}, form.read_bytes()
-        return self.browser.post(self.url, content=body, headers=name).status_code
+    def drop(self, *what: Path | bytes) -> int:
+        """A form, and then a sheet if there is one. Or photos of a form."""
+        form, *sheets = [x for x in what if isinstance(x, Path)] or [Path("a.jpg")]
+        headers = {"X-File-Name": form.name} | ({"X-More": "yes"} if sheets else {})
+        if photos := [x for x in what if isinstance(x, bytes)]:
+            headers["X-Photos"] = ",".join(str(len(x)) for x in photos)
+        body = b"".join(photos) or form.read_bytes()
+        said = self.browser.post(self.url, content=body, headers=headers).status_code
+        for sheet in sheets if said == 200 else []:
+            headers = {"X-File-Name": sheet.name}
+            body = sheet.read_bytes()
+            said = self.browser.post(
+                self.url, content=body, headers=headers
+            ).status_code
+        return said
 
     def wait(self) -> str:
         """Until the questions are there, or something went wrong."""
@@ -148,8 +164,18 @@ class Window(Person):
 
 
 @pytest.fixture
-def window() -> Iterator[Callable[[], Window]]:
+def knows(monkeypatch: pytest.MonkeyPatch) -> None:
+    """It knows the forms it comes with. In other tests it asks the AI for them too."""
+    monkeypatch.setattr(app, "READY", page.DATA / "ready.json")
+
+
+@pytest.fixture
+def window(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Callable[[], Window]]:
     windows: list[Window] = []
+    (tmp_path / "ready.json").write_text("{}")
+    monkeypatch.setattr(app, "READY", tmp_path / "ready.json")
 
     def new() -> Window:
         windows.append(Window())
@@ -288,10 +314,10 @@ def test_setting_up_a_tool(
     text = mine.see()
     assert "codex login" in text
     assert "https://code.claude.com/docs/en/setup" in text
-    assert re.search(r"<div hidden>\s*<label class=\"drop\"", text)
+    assert re.search(r"<div >\s*<p>An AI tool writes clearer questions", text)
     (fake.folder / "signed in").touch()
     assert mine.step("check") == {}
-    assert re.search(r"<div >\s*<label class=\"drop\"", mine.see())
+    assert re.search(r"<div hidden>\s*<p>An AI tool writes clearer", mine.see())
 
 
 @pytest.mark.parametrize(
@@ -316,22 +342,98 @@ def test_codex_with_the_persons_own_provider(
     assert ai.TOOLS["codex"].state() == state
 
 
-def test_a_scan_is_explained_without_asking_the_ai(
-    fake: Fake, tmp_path: Path, window: Callable[[], Window]
+def test_a_scan_needs_an_ai(
+    tmp_path: Path, fake: Fake, window: Callable[[], Window]
 ) -> None:
-    fake.install("codex")
-    fake.answers()
-    scan = tmp_path / "scan.pdf"
-    writer = PdfWriter()
-    writer.add_blank_page(300, 300)
-    writer.write(scan)
     mine = window()
-    mine.drop(scan)
+    assert mine.drop(photo(600, 800)) == 200
     mine.settle()
-    text = mine.see()
-    assert "can&#x27;t do those yet" in text
-    assert "add_boxes" not in text
+    assert "takes an AI tool to see where" in mine.see()
+
+
+@pytest.mark.parametrize("tool", ["codex", "claude"])
+def test_photos_of_a_paper_form(
+    tool: str, fake: Fake, window: Callable[[], Window]
+) -> None:
+    fake.install(tool)
+    outside = SPOT | {"right": 9999}
+    ask = {"box": "p1-1", "text": "What is your name?"}
+    plan = PLAN | {"answers": [], "questions": [ask], "headings": []}
+    # The first page takes two tries, and there's nothing to fill in on the second.
+    fake.answers({"spots": [outside]}, {"spots": [SPOT]}, {"spots": []}, plan)
+    mine = window()
+    assert mine.drop(photo(600, 800), photo(600, 800)) == 200
+    assert mine.wait() == "fill"
+    (asked,) = mine.form()["fields"]
+    assert asked["ask"] == "What is your name?"
+    pages = fake.heard()
+    assert "isn't inside the picture" in pages[1]["text"]
+    assert "page 2 of 2" in pages[2]["text"]
+    if tool == "codex":
+        assert pages[0]["args"][pages[0]["args"].index("--image") + 1]
+        assert "--image" not in pages[3]["args"]
+    else:
+        said = json.loads(pages[0]["text"])["message"]["content"][0]["source"]
+        assert base64.b64decode(said["data"]).startswith(b"\x89PNG")
+        assert pages[0]["args"][pages[0]["args"].index("--tools") + 1] == ""
+
+
+def test_a_form_for_everyone_on_a_sheet(
+    w9: Path, home: Path, fake: Fake, window: Callable[[], Window]
+) -> None:
+    rows = ["Last name", "Born"], ["Doe", "03/02/1990"], ["Roe", "04/05/1991"]
+    people = _sheet(home, *map(list, rows))
+    fake.install("codex")
+    born = {"box": "p1-2", "text": "{born:YYYY-MM-DD}"}
+    good = {"answers": [{"box": "p1-1", "text": "{last_name}"}, born]}
+    bad = {"answers": [{"box": "p1-1", "text": "{surname}"}]}
+    name = {"file_name": "{last_name}"}
+    fake.answers(bad | name, good | name)
+    mine = window()
+    assert mine.drop(w9, people) == 200
+    assert mine.view() == "check"
+    assert "<li>Last name</li>" in mine.text and "Doe" not in mine.text
+    assert re.search(r"<label >In a date like 3/2", mine.text)
+    mine.browser.post(mine.url, data={"column_names": "yes", "day_first": "no"})
+    mine.settle()
+    assert "Filled in 2 copies" in mine.see()
+    (folder,) = [x for x in page.files().iterdir() if x.is_dir()]
+    fields = PdfReader(next(folder.glob("*Doe.pdf"))).get_fields() or {}
+    assert {"Doe", "1990-03-02"} <= {field.get("/V") for field in fields.values()}
+    heard = json.dumps(fake.heard())
+    assert "no column surname" in heard and "Doe" not in heard
+    # The next form is for the person themselves again.
+    fake.answers(PLAN, PLAN, PLAN)
+    mine.drop(w9)
+    assert mine.wait() == "fill"
+
+
+def test_a_sheet_is_never_left_over(
+    w9: Path, home: Path, fake: Fake, window: Callable[[], Window]
+) -> None:
+    people, bad = _sheet(home, ["Last name"], ["Doe"]), home / "form.pdf"
+    bad.write_text("not a PDF")
+    fake.install("codex")
+    fake.answers(PLAN)
+    mine = window()
+    assert mine.drop(bad, people) == 415 and mine.view() == "home"
+    mine.drop(w9)
+    assert mine.wait() == "fill"
+
+
+def test_a_sheet_without_column_names(
+    w9: Path, home: Path, fake: Fake, window: Callable[[], Window]
+) -> None:
+    people = _sheet(home, ["Doe", "Berlin"], ["Roe", "Bonn"])
+    mine = window()
+    mine.drop(w9, people)
+    after = mine.browser.post(mine.url, data={"column_names": "no"}).text
+    assert "Add a first row" in after and mine.view() == "home"
     assert not fake.heard()
+    mine.drop(w9, people)
+    after = mine.browser.post(mine.url, data={"column_names": "yes"}).text
+    mine.settle()
+    assert "has to say which column goes where" in after + mine.see()
 
 
 def test_choices_are_remembered(fake: Fake, window: Callable[[], Window]) -> None:
@@ -440,10 +542,10 @@ def test_a_key_that_only_the_shell_has(
     asked = shell(tmp_path, monkeypatch, "")
     fake.install("codex")
     fake.answers("There's no key", PLAN, "Still no", PLAN)
-    assert ai.ask("codex", "form", ai.Job()).questions
+    assert ai.ask("codex", "form", ai.Job(), ai.Plan).questions
     assert asked.exists()
     with pytest.raises(ai.AIError, match="Still no"):  # The shell can't help twice.
-        ai.ask("codex", "form", ai.Job())
+        ai.ask("codex", "form", ai.Job(), ai.Plan)
 
 
 @on_windows
@@ -487,3 +589,48 @@ def test_the_program_ends_with_the_window(
 
 assert everything
 assert BLACK
+
+
+def test_a_known_form_needs_no_ai(
+    w9: Path, fake: Fake, window: Callable[[], Window], knows: None
+) -> None:
+    details.save(JANE)
+    fake.install("codex")
+    mine = window()
+    mine.drop(w9)
+    assert mine.wait() == "fill"
+    assert not fake.heard()
+    first = mine.form()["fields"][0]
+    assert first["heading"] == "Your name" and "What is your name" in first["ask"]
+    assert mine.form()["values"]["p1-1"] == "Jane Example"
+    # The questions are in English, so for another language it takes the AI.
+    fake.answers(PLAN)
+    mine.step("history")
+    mine.step("settings", values={"language": "German", "tool": "codex"})
+    mine.drop(w9)
+    assert mine.wait() == "fill" and len(fake.heard()) == 1
+
+
+def test_any_form_works_without_an_ai(
+    w9: Path, fake: Fake, window: Callable[[], Window]
+) -> None:
+    details.save(JANE)
+    mine = window()
+    assert "No AI is used" in mine.text and "Check again" in mine.text
+    mine.drop(w9)
+    assert mine.wait() == "fill"
+    form = mine.form()
+    assert form["fields"][0]["ask"].startswith("1 Name of entity/individual")
+    assert not any(form["values"].values())
+    assert ["Jane", "First name"] in form["mine"]
+    assert ["02/03/1990", "Date of birth"] in form["mine"]
+    # Someone who has a tool can also choose this, and it stays that way.
+    fake.install("codex")
+    mine.step("history")
+    mine.step("check")
+    assert mine.app.settings["tool"] == "codex"
+    mine.step("settings", values={"language": "English", "tool": "none"})
+    mine.step("check")
+    assert mine.app.settings["tool"] == "none"
+    mine.drop(w9)
+    assert mine.wait() == "fill" and not fake.heard()
